@@ -5,7 +5,7 @@
 import { CONFIG } from '../config/index.js';
 import { ErrorHandler } from '../core/errorHandler/index.js';
 import virtualDomManager from '../core/virtualDom/index.js';
-import { elementTranslator } from './elementTranslator.js';
+import { elementTranslator } from './elementTranslator/index.js';
 
 export async function processElementsInBatches(inputElements, getCurrentPageModeConfig) {
   const elements = virtualDomManager.processElements(inputElements);

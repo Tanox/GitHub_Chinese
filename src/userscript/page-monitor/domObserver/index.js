@@ -3,14 +3,11 @@
  * @file pageMonitor/domObserver.js
  */
 
-import { CONFIG } from '../config/index.js';
-import {
-  isElementImportant,
-  isElementIgnored,
-  isMutationContentRelated,
-} from './domObserver.utils.js';
-import { setupDomObserver } from './domObserver/setup.js';
-import { shouldTriggerTranslation, detectImportantChanges } from './domObserver/trigger.js';
+import { CONFIG } from '../../config/index.js';
+import { isElementImportant, isElementIgnored } from './elementChecker.js';
+import { isMutationContentRelated } from './mutationAnalyzer.js';
+import { setupDomObserver } from './setup.js';
+import { shouldTriggerTranslation, detectImportantChanges } from './trigger.js';
 
 export const domObserver = {
   observer: null,

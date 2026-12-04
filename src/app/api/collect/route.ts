@@ -11,7 +11,7 @@ import { processRawData } from '@/lib/collector-logic';
 import { createSseResponse } from '@/lib/sse-stream';
 import { checkApiAccess } from '@/lib/api-guard';
 import { proxyCollectRequest } from '@/lib/collect-service-client';
-import { MAX_COLLECT_BODY_BYTES, readLimitedBody } from '@/lib/request-body-limit';
+import { MAX_COLLECT_BODY_BYTES, readLimitedBody } from '@/lib/request-body/limit';
 
 export const runtime = 'nodejs';
 

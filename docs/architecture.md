@@ -61,7 +61,7 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 #### 2.1.2 子模块组成
 - **dictionaryManager.js**：管理翻译词典的加载、查询和更新
 - **elementSelector.js**：选择需要翻译的 DOM 元素
-- **elementTranslator.js**：执行元素翻译的核心实现
+- **elementTranslator/**：执行元素翻译的核心实现（`index.js` 门面 + `stats.js` / `critical.js` 分片）
   - 预检查翻译匹配优化
   - 无匹配时返回 false，不修改 DOM
 - **partialTranslator.js**：使用 Trie 树进行部分匹配翻译
@@ -361,7 +361,7 @@ GitHub_Chinese/
 │   │   ├── core/                     # cacheManager / errorHandler(+/*) / trie / virtualDom(+/*) / virtualNode
 │   │   ├── translation-core/         # 翻译核心引擎
 │   │   │   ├── dictionaryManager.js  # 词典加载、哈希索引、Trie 与缓存查询
-│   │   │   ├── elementTranslator.js (+elementTranslator/)  # 单元素翻译（stats / critical）
+│   │   │   ├── elementTranslator/    # 门面 index.js + stats / critical 分片（单元素翻译）
 │   │   │   ├── partialTranslator.js  # Trie 部分匹配
 │   │   │   ├── selectorUtils/        # patterns / matchers
 │   │   │   ├── batchProcessor.js / cacheController.js / translator.js / lifecycle.js
@@ -376,7 +376,7 @@ GitHub_Chinese/
 │   ├── components/                   # Shell / TopNav（服务端）、navItems（导航源）、CollectorConsole（客户端岛）、叶组件
 │   ├── hooks/useCollector.ts         # 采集状态管理
 │   ├── lib/                          # collector-core.js / dictionary-processor.js / collector-logic.ts / project-metrics.ts 等
-│   ├── utils/                        # functionUtils / stringUtils(+string/) / domUtils / urlUtils / securityUtils / tools
+│   ├── utils/                        # functionUtils / securityUtils / string 分片（JSON / regex / security）；tools/ 仅工作台侧 dictionaryStats + stringExtractor
 │   ├── types/                        # puppeteer-core.d.ts 等最小类型声明
 │   └── proxy.ts                      # 安全响应头（Next 16 起取代 middleware）
 ├── prototype/                        # 设计系统与高保真原型（单文件自包含 HTML，与应用代码分离）
@@ -472,7 +472,8 @@ GitHub_Chinese/
 
 架构边界：Next 仅处理 `app` / `components` / `lib` / `hooks` / `types` / `proxy.ts`；
 用户脚本核心 `.js` 由 `scripts/build/build.cjs` 独立构建，二者互不打包
-（`scripts/build/build.cjs` 依 `NEXT_ONLY_SEGMENTS` 跳过 `app`/`components`/`lib`/`hooks`/`server` 目录）。
+（`scripts/build/moduleGraph.cjs` 以 `USERSCRIPT_ROOT_SEGMENTS` 白名单只放行 `userscript`/`dictionaries`/`utils`，
+其余根级目录一律不打包；出现未登记根级目录时构建告警）。
 
 ---
 

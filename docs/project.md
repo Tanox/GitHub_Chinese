@@ -35,9 +35,9 @@ GitHub_Chinese/
 │   ├── userscript/                   # 用户脚本引擎
 │   │   ├── main/                     # 入口 index.js + 生命周期编排 lifecycle.js
 │   │   ├── core/                     # 基础设施（缓存 / 错误 / Trie / 虚拟 DOM）
-│   │   ├── translation-core/         # 翻译核心引擎
-│   │   ├── page-monitor/             # DOM 与路由监听
-│   │   ├── ui/                       # 配置界面（configUI/）与样式分片（styles/configUI/）
+│   │   ├── translation-core/         # 翻译核心引擎（elementTranslator/ 为目录门面 index.js + critical/stats 分片）
+│   │   ├── page-monitor/             # DOM 与路由监听（domObserver/ 为目录门面 index.js + config/constants/setup/trigger/elementChecker/mutationAnalyzer）
+│   │   ├── ui/                       # 配置界面（configUI/ 门面 index.js）与样式分片（styles/configUI/ 门面 index.js）
 │   │   ├── config/                   # 全局配置与配置分片（performance / selectors / elements）
 │   │   ├── versionChecker/           # 远程版本抓取
 │   │   ├── updateNotification/       # 更新通知 UI
@@ -57,8 +57,8 @@ GitHub_Chinese/
 │   │   └── robots.ts / sitemap.ts    # SEO
 │   ├── components/                   # Shell / TopNav（服务端）+ navItems（导航源）+ CollectorConsole（客户端岛）+ Dashboard / DataCenter / PreviewTable / ScriptInjector（叶组件）
 │   ├── hooks/                        # useCollector.ts（状态 Hook）+ collector-types / constants / sse.ts（拆分模块）
-│   ├── lib/                          # 采集内核：collector-core / dictionary-processor / extract-page-text / page-navigation / collector-logic / request-body / url-guard（SSRF）/ browser-resolver / browser-semaphore / collect-codes / coverage-report / sse-stream / api-guard（鉴权限流）/ batch-collector / project-metrics
-│   ├── utils/                        # 双端通用工具（string/、tools/ 分片）
+│   ├── lib/                          # 采集内核：collector-core / dictionary-processor / extract-page-text / page-navigation / collector-logic / request-body/（index.js + limit.ts）/ url-guard（SSRF）/ browser-resolver / browser-semaphore / collect-codes / coverage-report / sse-stream / api-guard（鉴权限流）/ batch-collector / project-metrics
+│   ├── utils/                        # 双端通用工具（functionUtils / securityUtils / string 分片；tools/ 仅保留工作台侧 dictionaryStats + stringExtractor）
 │   ├── types/puppeteer-core.d.ts     # 可选依赖类型声明
 │   └── proxy.ts                      # 安全响应头 + nonce CSP（Next 16 起取代 middleware）
 ├── prototype/                        # 高保真原型（单文件自包含 HTML，CSS 内联、无服务器）
@@ -94,7 +94,7 @@ GitHub_Chinese/
 
 - `dictionaryManager.js`：词典加载、哈希索引、Trie 树与缓存查询
 - `elementSelector.js` / `selectorUtils`：筛选需要翻译的元素
-- `elementTranslator.js`（+ `elementTranslator/stats.js`、`critical.js`）：单元素翻译与关键区域兜底翻译
+- `elementTranslator/`（`index.js` 门面 + `stats.js`、`critical.js` 分片）：单元素翻译与关键区域兜底翻译
 - `partialTranslator.js`：基于 Trie 树的部分匹配翻译
 - `translator.js` / `batchProcessor.js`：翻译编排与分批执行
 - `pageModeDetector.js`：识别当前页面模式（Code / Issue / PR / Explore 等）
@@ -203,16 +203,16 @@ npm test                  # lint → lint:length → build → test:unit
 
 ### 量化指标
 
-量化指标随发版由对应命令实算，**禁止手填**（最近实算：v1.13.30 发版；每次发版重新实算）：
+量化指标随发版由对应命令实算，**禁止手填**（最近实算：2026-12-04 结构性重构 REF-1~REF-8 完成后；每次发版重新实算）：
 
 | 指标 | 数值 | 采集方式 |
 |------|------|---------|
-| `src/` 源码文件数 | 180 | 递归统计 `.js/.cjs/.mjs/.ts/.tsx/.css` |
-| `src/` 源码总行数 | 15009 | 同上 |
-| 用户脚本纳入模块数 | 92 | `node build.cjs` 输出 |
-| 用户脚本孤立模块数 | 1（`src/utils/logger.js`） | 同上 |
+| `src/` 源码文件数 | 177 | 递归统计 `.js/.cjs/.mjs/.ts/.tsx/.css` |
+| `src/` 源码总行数 | 14902 | 同上 |
+| 用户脚本纳入模块数 | 83 | `node scripts/build/build.cjs` 输出 |
+| 用户脚本孤立模块数 | 3（`utils/logger.js`、`utils/tools/dictionaryStats.js`、`utils/tools/stringExtractor.js`，均为工作台侧活代码） | 同上 |
 | 构建期循环引用 | 0 | 同上 |
-| 用户脚本产物大小 | 197.90 KB（build.cjs 输出） | `build/GitHub_zh-cn.user.js` |
+| 用户脚本产物大小 | 190.74 KB（build.cjs 输出） | `build/GitHub_zh-cn.user.js` |
 | 翻译词典词条数 | 459 | `mergeAllDictionaries()` 合并计数 |
 | 词典模块数 | 12 | `src/dictionaries/**/*.js` |
 | 原型资源数 | 3 个自包含 HTML（prototype / wireframes / app） | `prototype/` |
@@ -220,9 +220,9 @@ npm test                  # lint → lint:length → build → test:unit
 | 代码检查 | 0 error / 0 warning | `npm run lint` |
 | 类型检查 | 通过（strict 模式，0 错误） | `npm run typecheck` |
 | 产物校验 | 通过（build.cjs 生成成功，vm 编译校验通过） | `npm run build:userscript` |
-| 单元测试 | 170 用例全部通过（含 a11y 自动化） | `node --test` |
+| 单元测试 | 178 用例全部通过（含 a11y 自动化） | `node --test` |
 | 超长代码文件（>200 行） | 0（含 CSS，行数门禁覆盖 js/cjs/mjs/ts/tsx/css） | `npm run lint:length` |
-| Next 构建 | 通过（npm test 全流水线绿灯） | `npm run build:web` |
+| Next 构建 | 通过（同上一次全流水线绿灯） | `npm run build:web` |
 
 > 工作台「项目概览」页（`/overview`）已把多数指标改为服务端实时统计，不再依赖本文档的手工数字。
 
@@ -232,7 +232,7 @@ npm test                  # lint → lint:length → build → test:unit
 
 - **用户脚本引擎**：静态/动态翻译、Trie 部分匹配、LRU 缓存/虚拟 DOM/批处理、配置面板 + 性能监控、浮动入口 + 菜单命令、自动更新、输入净化。
 - **采集工作台**：探针一键复制、文本粘贴/批量 URL 采集（Headless）、词条预览表、实时处理中心（进度/终端日志）、智能清洗/导出 JSON、五页互通与响应式顶部导航、项目概览（实时指标）、**覆盖率/缺口看板（/coverage，T22）**、词典助手与管理台（/dictionary、/dictionary/manage）。（设计系统展示保留于原型 `prototype/app.html` 的 /design 页，应用路由已裁撤。）
-- **工程化**：依赖图构建 + 循环/孤立检测、产物校验（`npm run validate`）、ESLint（Flat）/Prettier/Husky/lint-staged、CI/CD（lint→build/integration/security→release/deploy-pages/notify）、GitHub Pages 部署、TS 严格模式、`middleware`→`proxy` 迁移、语义化 `id`、单文件 ≤200 行、Node 内置 test runner（162 用例）、a11y 自动化检查。
+- **工程化**：依赖图构建 + 循环/孤立检测、产物校验（`npm run validate`）、ESLint（Flat）/Prettier/Husky/lint-staged、CI/CD（lint→build/integration/security→release/deploy-pages/notify）、GitHub Pages 部署、TS 严格模式、`middleware`→`proxy` 迁移、语义化 `id`、单文件 ≤200 行、Node 内置 test runner（178 用例）、a11y 自动化检查。
 
 ### 活动任务
 

@@ -7,7 +7,7 @@
  * @description 监控翻译性能数据
  */
 import { CONFIG } from '../config/index.js';
-import { elementTranslator } from './elementTranslator.js';
+import { elementTranslator } from './elementTranslator/index.js';
 
 export const performanceMonitor = {
   get performanceData() {

@@ -2,12 +2,12 @@
  * 元素翻译模块
  * @file translationCore/elementTranslator.js
  */
-import { CONFIG } from '../config/index.js';
-import virtualDomManager from '../core/virtualDom/index.js';
-import { dictionaryManager } from './dictionaryManager.js';
-import { elementSelector } from './elementSelector.js';
-import { initialPerformanceData } from './elementTranslator/stats.js';
-import { translateCriticalElements } from './elementTranslator/critical.js';
+import { CONFIG } from '../../config/index.js';
+import virtualDomManager from '../../core/virtualDom/index.js';
+import { dictionaryManager } from '../dictionaryManager.js';
+import { elementSelector } from '../elementSelector.js';
+import { initialPerformanceData } from './stats.js';
+import { translateCriticalElements } from './critical.js';
 
 export const elementTranslator = {
   performanceData: { ...initialPerformanceData },

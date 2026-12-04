@@ -7,8 +7,9 @@
  * @description 页面监控主入口，整合所有子模块
  */
 import { CONFIG } from '../config/index.js';
+import { registerPageUnloadHandler } from '../core/pageLifecycle.js';
 import { pathListener } from './pathListener.js';
-import { domObserver } from './domObserver.js';
+import { domObserver } from './domObserver/index.js';
 import { translationTrigger } from './translationTrigger.js';
 import { pageMonitorCache } from './cacheManager.js';
 
@@ -45,20 +46,9 @@ export const pageMonitor = {
       this.cleanup();
     };
 
-    pageMonitorCache.addEventListener({
-      target: window,
-      type: 'beforeunload',
-      handler: unloadHandler,
-    });
-    pageMonitorCache.addEventListener({
-      target: window,
-      type: 'unload',
-      handler: unloadHandler,
-    });
-    pageMonitorCache.addEventListener({
-      target: window,
-      type: 'pagehide',
-      handler: unloadHandler,
+    // 保留 pageMonitorCache 的监听器登记，便于 stop() 时统一移除
+    registerPageUnloadHandler(unloadHandler, (type, handler) => {
+      pageMonitorCache.addEventListener({ target: window, type, handler });
     });
   },
 

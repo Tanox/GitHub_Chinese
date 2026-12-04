@@ -3,15 +3,15 @@
  * @file src/userscript/translation-core/lifecycle.js
  */
 
+import { registerPageUnloadHandler } from '../core/pageLifecycle.js';
+
 export function setupPageUnloadHandler(translationCore) {
   const unloadHandler = () => {
     translationCore.isPageUnloading = true;
     translationCore.cleanup();
   };
 
-  window.addEventListener('beforeunload', unloadHandler);
-  window.addEventListener('unload', unloadHandler);
-  window.addEventListener('pagehide', unloadHandler);
+  registerPageUnloadHandler(unloadHandler);
 
   return unloadHandler;
 }

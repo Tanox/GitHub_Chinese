@@ -3,7 +3,8 @@
  * @file versionChecker.js
  */
 import { CONFIG } from '../config/index.js';
-import { utils } from '../../utils/utils.js';
+import { sanitizeErrorMessage } from '../../utils/string/security.js';
+import { safeJSONParse, safeJSONStringify } from '../../utils/string/json.js';
 import { extractVersion, isNewerVersion } from '../versionUtils.js';
 import {
   showUpdateNotification,
@@ -67,7 +68,7 @@ const versionChecker = {
 
       return false;
     } catch (error) {
-      const sanitizedError = utils.sanitizeErrorMessage(error);
+      const sanitizedError = sanitizeErrorMessage(error);
       const errorMsg = `[GitHub 中文翻译] 检查更新时发生错误: ${sanitizedError}`;
       if (CONFIG.debugMode) {
         console.error(errorMsg);
@@ -97,7 +98,7 @@ const versionChecker = {
         currentVersion: CONFIG.version,
       };
 
-      localStorage.setItem('githubZhCachedVersion', utils.safeJSONStringify(cacheData));
+      localStorage.setItem('githubZhCachedVersion', safeJSONStringify(cacheData));
 
       if (CONFIG.debugMode) {
         console.log(
@@ -116,7 +117,7 @@ const versionChecker = {
 
   getCachedVersion() {
     try {
-      const cachedData = utils.safeJSONParse(localStorage.getItem('githubZhCachedVersion'));
+      const cachedData = safeJSONParse(localStorage.getItem('githubZhCachedVersion'));
       return cachedData;
     } catch (_error) {
       return null;

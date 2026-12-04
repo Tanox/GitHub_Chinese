@@ -3,9 +3,9 @@
  * @file configUI.styles.js
  */
 
-import { baseStyles } from './configUI/base.js';
-import { componentStyles } from './configUI/components.js';
-import { buttonStyles } from './configUI/buttons.js';
+import { baseStyles } from './base.js';
+import { componentStyles } from './components.js';
+import { buttonStyles } from './buttons.js';
 
 /**
  * 获取配置界面的完整样式

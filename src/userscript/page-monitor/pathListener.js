@@ -7,7 +7,7 @@
  * @description 监听URL路径变化
  */
 import { CONFIG } from '../config/index.js';
-import { utils } from '../../utils/utils.js';
+import { debounce } from '../../utils/functionUtils.js';
 import { pageMonitorCache } from './cacheManager.js';
 
 export const pathListener = {
@@ -33,7 +33,7 @@ export const pathListener = {
   },
 
   setupPathListener() {
-    const popstateHandler = utils.debounce(() => {
+    const popstateHandler = debounce(() => {
       const currentPath = window.location.pathname + window.location.search;
       if (currentPath !== this.lastPath) {
         this.handlePathChange();

@@ -3,7 +3,7 @@
  * @file src/userscript/updateNotification/store.js
  */
 import { CONFIG } from '../config/index.js';
-import { utils } from '../../utils/utils.js';
+import { safeJSONParse } from '../../utils/string/json.js';
 
 const NOTIFICATION_DISMISSED_KEY = 'githubZhUpdateNotificationDismissed';
 const LAST_NOTIFIED_VERSION_KEY = 'githubZhLastNotifiedVersion';
@@ -42,7 +42,7 @@ export const updateStore = {
 
   recordVersionHistory(version) {
     try {
-      let history = utils.safeJSONParse(localStorage.getItem(VERSION_HISTORY_KEY), []);
+      let history = safeJSONParse(localStorage.getItem(VERSION_HISTORY_KEY), []);
       if (!Array.isArray(history)) history = [];
 
       history.push({

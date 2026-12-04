@@ -3,7 +3,8 @@
  * @file src/userscript/ui/configUI/store.js
  */
 import { CONFIG } from '../../config/index.js';
-import { utils } from '../../../utils/utils.js';
+import { sanitizeErrorMessage } from '../../../utils/string/security.js';
+import { obfuscateData, deobfuscateData } from '../../../utils/securityUtils.js';
 
 const CONFIG_STORAGE_KEY = 'github-i18n-config';
 
@@ -14,7 +15,7 @@ export const configStore = {
       if (!saved) return {};
 
       // 尝试解码混淆的数据
-      const decoded = utils.deobfuscateData(saved);
+      const decoded = deobfuscateData(saved);
       if (decoded) {
         return JSON.parse(decoded);
       }
@@ -27,7 +28,7 @@ export const configStore = {
       }
     } catch (error) {
       if (CONFIG.debugMode) {
-        console.error('[GitHub 中文翻译] 加载用户配置失败:', utils.sanitizeErrorMessage(error));
+        console.error('[GitHub 中文翻译] 加载用户配置失败:', sanitizeErrorMessage(error));
       }
       return {};
     }
@@ -37,11 +38,11 @@ export const configStore = {
     try {
       const jsonData = JSON.stringify(settings);
       // 混淆存储配置数据
-      const obfuscatedData = utils.obfuscateData(jsonData);
+      const obfuscatedData = obfuscateData(jsonData);
       localStorage.setItem(CONFIG_STORAGE_KEY, obfuscatedData);
     } catch (error) {
       if (CONFIG.debugMode) {
-        console.error('[GitHub 中文翻译] 保存用户配置失败:', utils.sanitizeErrorMessage(error));
+        console.error('[GitHub 中文翻译] 保存用户配置失败:', sanitizeErrorMessage(error));
       }
     }
   },

@@ -117,4 +117,4 @@ async function sha256Hash(data) {
   }
 }
 
-export { base64Encode, base64Decode, obfuscateData, deobfuscateData, sha256Hash };
+export { obfuscateData, deobfuscateData, sha256Hash };

@@ -1,6 +1,6 @@
 # 已交付任务归档（Task Archive）
 
-> 版本：**v1.13.35** ｜ 更新日期：2026-11-07
+> 版本：**v1.13.35** ｜ 更新日期：2026-12-04
 > 本文件归档 `docs/tasks.md` 中**已交付**的任务，便于追溯。
 > 活跃任务清单见 [`docs/tasks.md`](./tasks.md)（唯一权威来源）。
 
@@ -24,6 +24,7 @@
 | 未编号 | 文档治理：建立 SSOT 体系、重写 `coding-style`/`development`/`README`、修正失真路径与术语、修复 CI/钩子缺口 | v1.13.24 |
 | W5 | 采集工作台 serverless / 无浏览器架构——决议采纳「自托管服务」路径，交付权威文档 `docs/collect-service.md` | v1.13.26 |
 | 未编号 | 全量代码审查：页脚版本 / build 编号规范（10 位 `yymmddhhmm`）落地、SSRF 与 Cookie 域名边界加固、子进程 / SSE / 异步恢复等缺陷修复、语义化 id 补齐、回归测试与文档记忆同步 | v1.13.28 |
+| REF-1~REF-8 | 结构性重构：死代码清理、桶导出拆解、重复实现归并、门面归位、lib 边界固化、构建白名单化、文档回写 | 未发版（重构分支） |
 
 ---
 
@@ -37,6 +38,7 @@
 - **T19 / T20 / T23 / T24 / T25（v1.13.9）**：词库管理台能力统一经「词库管理」页接入；T20 合并入库以「入库补丁」（added/updated 分离）形式产出，供手动入库到 `src/dictionaries/`；T23 历史对比读取 `docs/collect-history.json`，采集流程写入后自动生效。
 - **v1.13.24 文档治理**：详见 `CHANGELOG.md` 1.13.24 节。核心为——单一权威来源（SSOT）分工表 + 统一术语表；编码/开发规范以代码实况为准（修正函数 150 行/参数 5/复杂度 30 等失真数值）；修正失效路径（`main/index.js`、五页路由、`docs/collect-history.json`）；消除 6 处重复定义；修复 `package.json` 的 `main` 路径、`validate` 脚本、缺失的 `.husky/pre-commit`、失效 CODEOWNERS。
 - **W5（v1.13.26）**：维护者决议采纳「自托管服务」路径（三选一：自托管服务 / 无头浏览器池化 / 纯客户端增强）。现状代码已完备——`server/collect-service/`（Express + SSE，复用 `collector-core`）+ `src/lib/collect-service-client.js`（代理与回退）+ 双端令牌契约均有实现与单测覆盖，故零额外核心开发；本轮交付唯一权威文档 `docs/collect-service.md`（部署 / 接口契约 / 鉴权成对配置 / 排查 / 安全建议），并在 `docs/README.md` 索引、`docs/architecture.md` 数据流要点、`docs/project.md` 任务注记中挂接引用。
+- **REF-1~REF-8（2026-12-04，未发版）**：结构性重构，方案与实施偏差见 `docs/refactor-plan.md` §9。核心结果——产物 200.86 KB → 190.74 KB（−5.0%），模块 92 → 83，源码 183 文件 / 15279 行 → 177 文件 / 14902 行；删除桶导出 `utils/utils.js` 与 12 个零使用导出；`describeError` / `delay` / 卸载事件注册 / 采集作用域判定各收敛为单一来源；`elementTranslator` / `domObserver` / 配置面板样式统一为目录门面 `index.js`；`request-body` 成对文件合为目录；构建边界改白名单并对未登记目录告警。门禁：lint / lint:length / typecheck / build:userscript / 178 单测全绿。
 
 ---
 

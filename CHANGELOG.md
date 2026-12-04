@@ -1,4 +1,20 @@
 # Changelog
+## [未发布]
+
+### Changed（结构性重构 REF-1~REF-8）
+- 用户脚本产物体积 200.86 KB → 190.74 KB（−5.0%），纳入模块 92 → 83；来源：删除零引用的 `utils/tools/autoUpdater.js` 与 `utils/tools/index.js`、移除 `build.cjs` 的 `EXTRA_ENTRIES`、拆解 `utils/utils.js` 桶导出（8 处调用改为直接 import，剔除 12 个零使用导出，删除 `stringUtils.js` / `domUtils.js` / `urlUtils.js` / `string/object.js`）。
+- 重复实现收敛：`describeError` 统一到 `lib/collect-errors.js`；`delay` 统一到 `utils/functionUtils.js`；页面卸载事件注册抽为 `core/pageLifecycle.js`；Node 侧文本提取规则抽为 `lib/extract-shared.js`（浏览器侧 `extract-page-text.js` 仍内联，受 `page.evaluate` 序列化约束）。
+- userscript 门面统一为「目录 + `index.js`」：`elementTranslator/index.js`、`domObserver/index.js` + `config.js`、`ui/styles/configUI/index.js`；删除纯转发的 `domObserver.utils.js`。
+- `lib/request-body.js` + `request-body-limit.ts` 合并为 `lib/request-body/{index.js,limit.ts}`，导出契约不变。
+- 构建边界由黑名单改为白名单：`moduleGraph.cjs` 仅放行 `userscript`/`dictionaries`/`utils`，未登记根级目录构建告警且不打包。
+- 规范同步：`coding-style` §1.2 新增门面约定、§8 新增同域后缀约定、§13 更新拆分实践；`architecture` 与 `project` 目录树、构建边界描述与量化指标回写。
+
+### Removed
+- `src/utils/tools/autoUpdater.js`、`src/utils/tools/index.js`、`src/utils/utils.js`、`src/utils/stringUtils.js`、`src/utils/domUtils.js`、`src/utils/urlUtils.js`、`src/utils/string/object.js`。
+
+> 本次重构未变更版本号、未发布；待 Next 构建与集成测试在 CI 全绿后按 SemVer 评估发版。
+
+---
 ## [1.13.35] - 2026-11-22
 
 ### Docs

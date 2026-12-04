@@ -6,7 +6,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractUrls } from '../src/lib/request-body.js';
+import { extractUrls } from '../src/lib/request-body/index.js';
 
 test('extractUrls 拒绝缺失或非数组的 urls', () => {
   for (const body of [{}, { urls: 'not-array' }, { urls: [] }, null, undefined]) {

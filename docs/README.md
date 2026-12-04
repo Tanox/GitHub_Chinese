@@ -65,6 +65,7 @@
 | 原型与页面设计 | [prototype.md](./prototype.md) | 原型文件本身在 `prototype/` |
 | 无浏览器采集（自托管服务）部署与接入 | [collect-service.md](./collect-service.md) | 对应任务 W5：自托管 `server/collect-service` 的部署、接口、接入与排查 |
 | 活动任务清单 | [tasks.md](./tasks.md) | 唯一任务清单 |
+| 结构性重构方案 | [refactor-plan.md](./refactor-plan.md) | REF-1~REF-8 的诊断、阶段与验收基线 |
 | 已交付任务归档 | [tasks-done.md](./tasks-done.md) | 已交付任务追溯，不维护 |
 | 代码审查标准 / 清单 / 流程 / 配置 | [code-review/](./code-review/) | 四个文件分工见下表 |
 | 版本变更记录 | [../CHANGELOG.md](../CHANGELOG.md) | 历史记录不可篡改 |
@@ -99,6 +100,7 @@ docs/
 ├── prototype.md       原型与设计
 ├── tasks.md           活动任务清单
 ├── tasks-done.md      已交付任务归档
+├── refactor-plan.md   结构性重构方案（REF）
 ├── collect-service.md 无浏览器采集自托管部署与接入（W5）
 ├── code-review/       审查标准 / 清单 / 流程 / 配置
 ├── assets/            文档配图
@@ -144,6 +146,7 @@ prototype/             prototype.html / wireframes.html / app.html（自包含�
 | 查看原型与设计令牌 | `prototype.md` + `prototype/*.html` |
 | 部署 / 接入自托管采集服务（无浏览器采集） | `collect-service.md` |
 | 查看当前任务 | `tasks.md` |
+| 推进结构性重构（死代码 / 桶导出 / 门面命名 / 构建边界） | `refactor-plan.md` + `tasks.md` |
 | 查看已交付任务追溯 | `tasks-done.md` |
 
 ## 6. 文档维护义务

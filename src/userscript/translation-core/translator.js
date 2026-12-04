@@ -8,7 +8,7 @@ import { CONFIG } from '../config/index.js';
 import { ErrorHandler } from '../core/errorHandler/index.js';
 import { dictionaryManager } from './dictionaryManager.js';
 import { elementSelector } from './elementSelector.js';
-import { elementTranslator } from './elementTranslator.js';
+import { elementTranslator } from './elementTranslator/index.js';
 import { performanceMonitor } from './performanceMonitor.js';
 import { processElementsInBatches } from './batchProcessor.js';
 

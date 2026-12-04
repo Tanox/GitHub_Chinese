@@ -4,7 +4,7 @@
  */
 
 import { CONFIG } from '../../config/index.js';
-import { addConfigUIStyles } from '../styles/configUI.styles.js';
+import { addConfigUIStyles } from '../styles/configUI/index.js';
 import { updatePerformanceStats } from '../components/perfPanel.js';
 import { configStore } from './store.js';
 import { configRenderer } from './renderer.js';

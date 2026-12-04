@@ -5,7 +5,7 @@
  */
 
 import { CONFIG } from '../../config/index.js';
-import { utils } from '../../../utils/utils.js';
+import { sanitizeErrorMessage } from '../../../utils/string/security.js';
 import {
   ERROR_TYPES,
   DEFAULT_THRESHOLD,
@@ -71,7 +71,7 @@ export const ErrorHandler = {
    * @param {string} type - 错误类型
    */
   logError(context, error, type) {
-    const sanitizedMessage = utils.sanitizeErrorMessage(error);
+    const sanitizedMessage = sanitizeErrorMessage(error);
     const errorMessage = `[GitHub 中文翻译] ${context}时出错 (${type}): ${sanitizedMessage}`;
 
     if (CONFIG.debugMode) {

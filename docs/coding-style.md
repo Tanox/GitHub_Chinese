@@ -81,14 +81,18 @@ userscript/
 ├── core/                   基础设施（LRU 缓存、错误处理、Trie、虚拟 DOM）
 ├── translation-core/       翻译核心（词典管理、元素翻译、部分匹配、性能监控）
 ├── page-monitor/           页面监控（DOM / 路径监听）
-├── ui/                     配置面板（configUI/ 拆为 index/store/renderer/bootstrap）
-│   └── styles/configUI/    配置面板样式分片
+├── ui/                     配置面板（configUI/ 门面 index.js + store/renderer/bootstrap 分片）
+│   └── styles/configUI/    样式门面 index.js + base/buttons/components 分片
 ├── config/                 全局配置与配置分片
 ├── versionChecker/         版本更新检查
 ├── updateNotification/     更新通知 UI
 ├── version.js              单一版本源（VERSION）
 └── versionUtils.js         版本工具
 ```
+
+**门面约定（强制）**：一个域拆分为多个文件时，必须收敛在同名目录内，且门面固定命名为 `index.js`；
+配置命名 `config.js`、常量命名 `constants.js`。禁止「门面文件在目录外 + 同名目录」（如 `domObserver.js` + `domObserver/`）
+以及纯转发的中间层（如只做 re-export 的 `domObserver.utils.js`）。跨模块只允许 import 门面或明确的具体分片。
 
 ### 1.3 新文件归属
 
@@ -111,7 +115,7 @@ userscript/
 | 对象 | 规则 | 示例 |
 |------|------|------|
 | 目录 | kebab-case（`src/userscript/` 内历史模块名为 kebab：`translation-core/`、`page-monitor/`） | `collect-service/` |
-| `src/userscript/`、`src/utils/` 文件 | camelCase | `dictionaryManager.js`、`domUtils.js` |
+| `src/userscript/`、`src/utils/` 文件 | camelCase | `dictionaryManager.js`、`string/regex.js` |
 | `src/lib/` 文件 | kebab-case | `api-guard.ts`、`sse-stream.ts` |
 | `src/app/` 路由与特殊文件 | Next 约定小写 | `page.tsx`、`route.ts`、`layout.tsx`、`not-found.tsx` |
 | 组件文件与导出 | PascalCase | `ScriptInjector.tsx`、`DataCenter.tsx` |
@@ -279,7 +283,9 @@ userscript/
 - `tsconfig.json` 开启 `strict`；`npm run typecheck` 必须零错误。
 - **禁止 `any`**：用 `unknown` + 类型收窄，或定义明确接口。
 - 外部可选依赖无类型时，写最小 `declare module`（见 `src/types/puppeteer-core.d.ts`），并收敛在 `src/types/`。
-- 类型只做声明用途：`src/lib/` 服务端逻辑可 TS 也可 JS（既有混合），**新文件优先 TS**；公共数据结构类型放 `src/hooks/collector-types.ts` 等就近模块。
+- 类型只做声明用途：`src/lib/` 存量以 `.js` + JSDoc 为主，**新文件优先 TS**；公共数据结构类型放 `src/hooks/collector-types.ts` 等就近模块。
+- **同域后缀约定（强制）**：同一业务域不得出现 `foo.js` 与 `foo-bar.ts` 的成对文件，也不得靠后缀区分职责；
+  拆分为目录门面（`lib/request-body/index.js` + `limit.ts`），由 `index.js` 表达域入口。
 
 ### 8.2 React（Next.js 16 App Router）
 
@@ -346,7 +352,8 @@ userscript/
 - 单个**源代码文件** ≤ 200 行，覆盖 `.js / .cjs / .mjs / .ts / .tsx / .css`，由 `npm run lint:length` 强制（门禁 fail 即流水线失败）。
 - 超出时按职责拆分：UI 组件 / hooks / 工具函数 / 类型 / 常量分别成文件；**拆分不得改变外部导出契约**。
 - 文档（`.md`）与原型 HTML 不适用该规则，必须保持完整连贯。
-- 既有拆分实践（新拆分参照）：`utils/string/*`、`utils/tools/*`、`translation-core/elementTranslator/*`、`translation-core/selectorUtils/*`、`page-monitor/domObserver/*`、`ui/configUI/*`、`ui/styles/configUI/*`、`scripts/build/*`、`src/app/styles/*`。
+- 既有拆分实践（新拆分参照）：`utils/string/*`、`translation-core/elementTranslator/*`、`translation-core/selectorUtils/*`、`page-monitor/domObserver/*`、`ui/configUI/*`、`ui/styles/configUI/*`、`lib/request-body/*`、`scripts/build/*`、`src/app/styles/*`。
+- 门面固定为目录内 `index.js`（见 §1.2）；删除纯转发层，调用方直接 import 实际分片。
 
 ---
 

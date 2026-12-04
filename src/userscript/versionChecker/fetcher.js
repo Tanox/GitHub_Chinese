@@ -7,7 +7,9 @@
  *   此前硬编码的占位哈希无法通过真实产物校验且失败仅 warn，属于无效安全控制，已移除。
  */
 import { CONFIG } from '../config/index.js';
-import { utils } from '../../utils/utils.js';
+import { delay } from '../../utils/functionUtils.js';
+import { sha256Hash } from '../../utils/securityUtils.js';
+import { sanitizeErrorMessage } from '../../utils/string/security.js';
 
 const FETCH_TIMEOUT_MS = 8000;
 const EXPONENTIAL_BASE = 2;
@@ -66,7 +68,7 @@ export const versionFetcher = {
           throw error;
         }
 
-        await utils.delay(retryDelay * Math.pow(EXPONENTIAL_BASE, attempt));
+        await delay(retryDelay * Math.pow(EXPONENTIAL_BASE, attempt));
       } finally {
         // 超时定时器在成功、失败、重试各分支都要清理，避免遗留
         if (timeoutId !== undefined) clearTimeout(timeoutId);
@@ -82,7 +84,7 @@ export const versionFetcher = {
       // 未登记可信哈希时不做校验，也不宣称已校验
       if (!expectedHash) return true;
 
-      const actualHash = await utils.sha256Hash(scriptContent);
+      const actualHash = await sha256Hash(scriptContent);
       const isValid = actualHash === expectedHash;
 
       if (CONFIG.debugMode) {
@@ -92,7 +94,7 @@ export const versionFetcher = {
       return isValid;
     } catch (error) {
       if (CONFIG.debugMode) {
-        console.error('[GitHub 中文翻译] 脚本完整性验证出错:', utils.sanitizeErrorMessage(error));
+        console.error('[GitHub 中文翻译] 脚本完整性验证出错:', sanitizeErrorMessage(error));
       }
       return false;
     }

@@ -317,249 +317,6 @@ const CONFIG = {
 };
 
 /**
- * 函数工具模块
- * @file functionUtils.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含节流、防抖、延迟等函数相关工具
- */
-
-/**
- * 节流函数，用于限制高频操作的执行频率
- * 支持返回Promise
- * @param {Function} func - 要节流的函数
- * @param {number} limit - 限制时间（毫秒）
- * @param {Object} options - 配置选项
- * @param {boolean} options.leading - 是否在开始时执行（默认true）
- * @param {boolean} options.trailing - 是否在结束后执行（默认true）
- * @returns {Function} 节流后的函数
- */
-function throttle(func, limit, options = {}) {
-  const { leading = true, trailing = true } = options;
-  let inThrottle, lastArgs, lastThis, result, timerId;
-
-  const later = (context, args) => {
-    inThrottle = false;
-    if (trailing && lastArgs) {
-      result = func.apply(context, args);
-      lastArgs = null;
-      lastThis = null;
-    }
-  };
-
-  return function () {
-    const args = arguments;
-    // eslint-disable-next-line no-invalid-this
-    const context = this;
-
-    if (!inThrottle) {
-      if (leading) {
-        result = func.apply(context, args);
-      }
-      inThrottle = true;
-      timerId = setTimeout(() => later(context, args), limit);
-    } else if (trailing) {
-      lastArgs = args;
-      lastThis = context;
-
-      // 确保只有一个定时器
-      clearTimeout(timerId);
-      timerId = setTimeout(() => later(lastThis, lastArgs), limit);
-    }
-
-    return result;
-  };
-}
-
-/**
- * 防抖函数，延迟执行函数直到停止触发一段时间
- * 支持返回Promise
- * @param {Function} func - 要防抖的函数
- * @param {number} delay - 延迟时间（毫秒）
- * @param {Object} options - 配置选项
- * @param {boolean} options.leading - 是否在开始时执行一次（默认false）
- * @returns {Function} 防抖后的函数
- */
-function debounce(func, delay, options = {}) {
-  const { leading = false } = options;
-  let timeout, result;
-
-  const later = (context, args) => {
-    result = func.apply(context, args);
-  };
-
-  return function () {
-    const args = arguments;
-    // eslint-disable-next-line no-invalid-this
-    const context = this;
-    const isLeadingCall = !timeout && leading;
-
-    clearTimeout(timeout);
-    timeout = setTimeout(() => later(context, args), delay);
-
-    if (isLeadingCall) {
-      result = func.apply(context, args);
-    }
-
-    return result;
-  };
-}
-
-/**
- * 延迟函数，返回Promise的setTimeout
- * @param {number} ms - 延迟时间（毫秒）
- * @returns {Promise<void>}
- */
-function delay(ms) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
-
-/**
- * 安全地执行函数，捕获可能的异常
- * @param {Function} fn - 要执行的函数
- * @param {*} defaultValue - 执行失败时的默认返回值
- * @param {Object} context - 函数执行上下文
- * @param {...*} args - 函数参数
- * @returns {*} 函数返回值或默认值
- */
-function safeExecute(fn, defaultValue = null, context = null, ...args) {
-  try {
-    if (typeof fn === 'function') {
-      return fn.apply(context, args);
-    }
-    return defaultValue;
-  } catch (error) {
-    console.error('[GitHub 中文翻译] 安全执行函数失败:', error);
-    return defaultValue;
-  }
-}
-
-/**
- * JSON处理工具
- * @file src/utils/string/json.js
- */
-
-function safeJSONParse(jsonString, defaultValue = null) {
-  try {
-    return JSON.parse(jsonString);
-  } catch (error) {
-    console.warn('[GitHub 中文翻译] JSON解析失败:', error);
-    return defaultValue;
-  }
-}
-
-function safeJSONStringify(obj, defaultValue = '{}') {
-  try {
-    return JSON.stringify(obj);
-  } catch (error) {
-    console.warn('[GitHub 中文翻译] JSON序列化失败:', error);
-    return defaultValue;
-  }
-}
-
-/**
- * 正则表达式工具
- * @file src/utils/string/regex.js
- */
-
-const MAX_REGEX_LENGTH = 100;
-const MAX_REPETITION_COUNT = 5;
-
-function escapeRegExp(string) {
-  return string.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-}
-
-function isSafeRegex(pattern) {
-  let patternObj = pattern;
-  if (typeof patternObj === 'string') {
-    patternObj = new RegExp(patternObj);
-  }
-
-  const source = patternObj.source;
-  let depth = 0;
-  let hasNestedRepetition = false;
-
-  for (let i = 0; i < source.length; i++) {
-    const char = source[i];
-
-    if (char === '(' && source[i - 1] !== '\\') {
-      depth++;
-    } else if (char === ')' && source[i - 1] !== '\\') {
-      depth--;
-    } else if (depth > 0 && /[*+?]/.test(char) && source[i - 1] !== '\\') {
-      hasNestedRepetition = true;
-      break;
-    }
-  }
-
-  const longPatternWarning = source.length > MAX_REGEX_LENGTH;
-  const hasMultipleRepetitions = (source.match(/[*+?]/g) || []).length > MAX_REPETITION_COUNT;
-
-  return !hasNestedRepetition && !longPatternWarning && !hasMultipleRepetitions;
-}
-
-function safeRegExp(pattern, flags = '') {
-  try {
-    const regex = new RegExp(pattern, flags);
-    if (isSafeRegex(regex)) {
-      return regex;
-    }
-    console.warn('[GitHub 中文翻译] 检测到可能存在ReDoS风险的正则表达式:', pattern);
-    return null;
-  } catch (error) {
-    console.warn('[GitHub 中文翻译] 创建正则表达式失败:', error);
-    return null;
-  }
-}
-
-/**
- * 对象处理工具
- * @file src/utils/string/object.js
- */
-
-function getNestedProperty(obj, path, defaultValue = null) {
-  try {
-    const pathArray = Array.isArray(path) ? path : path.split('.');
-    let result = obj;
-
-    for (const key of pathArray) {
-      if (result === null || result === undefined) {
-        return defaultValue;
-      }
-      result = result[key];
-    }
-
-    return result === undefined ? defaultValue : result;
-  } catch (_error) {
-    return defaultValue;
-  }
-}
-
-function deepClone(obj) {
-  try {
-    if (obj === null || typeof obj !== 'object') return obj;
-    if (obj instanceof Date) return new Date(obj.getTime());
-    if (obj instanceof Array) return obj.map((item) => deepClone(item));
-    if (obj instanceof Object) {
-      const clonedObj = {};
-      for (const key in obj) {
-        if (Object.prototype.hasOwnProperty.call(obj, key)) {
-          clonedObj[key] = deepClone(obj[key]);
-        }
-      }
-      return clonedObj;
-    }
-  } catch (error) {
-    console.warn('[GitHub 中文翻译] 深拷贝失败:', error);
-    return obj;
-  }
-  return null;
-}
-
-/**
  * 安全脱敏工具
  * @file src/utils/string/security.js
  */
@@ -587,296 +344,6 @@ function sanitizeErrorMessage(error) {
     return '[未知错误]';
   }
 }
-
-/**
- * 字符串工具模块
- * @file stringUtils.js
- */
-
-/**
- * DOM工具模块
- * @file domUtils.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含DOM操作相关的工具函数
- */
-
-/**
- * 收集DOM树中的所有文本节点内容
- * @param {HTMLElement} element - 要收集文本的起始元素
- * @param {Set<string>} resultSet - 用于存储结果的Set集合
- * @param {Object} options - 配置选项
- * @param {number} options.maxLength - 最大文本长度（默认200）
- * @param {string[]} options.skipTags - 跳过的标签名数组
- */
-function collectTextNodes(element, resultSet, options = {}) {
-  if (!element || !resultSet || typeof resultSet.add !== 'function') return;
-
-  const {
-    maxLength = 200,
-    skipTags = [
-      'script',
-      'style',
-      'code',
-      'pre',
-      'textarea',
-      'input',
-      'select',
-      'noscript',
-      'template',
-    ],
-  } = options;
-
-  try {
-    if (element.tagName && skipTags.includes(element.tagName.toLowerCase())) {
-      return;
-    }
-
-    if (element.classList && element.classList.contains('sr-only')) {
-      return;
-    }
-
-    const childNodes = Array.from(element.childNodes || []);
-    for (const node of childNodes) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const text = node.nodeValue ? node.nodeValue.trim() : '';
-        if (
-          text &&
-          text.length > 0 &&
-          text.length < maxLength &&
-          !/^\d+$/.test(text) &&
-          !/^[\s\u0021-\u002F\u003A-\u0040\u005B-\u0060\u007B-\u007E\u00A1-\u00BF\u2000-\u206F\u3000-\u303F]+$/.test(
-            text,
-          )
-        ) {
-          resultSet.add(text);
-        }
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        collectTextNodes(node, resultSet, options);
-      }
-    }
-  } catch (error) {
-    console.error('[GitHub 中文翻译] 收集文本节点时出错:', error);
-  }
-}
-
-/**
- * URL工具模块
- * @file urlUtils.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含URL和页面路径相关的工具函数
- */
-
-/**
- * 获取当前页面路径
- * @returns {string} 当前页面的路径
- */
-function getCurrentPath() {
-  return window.location.pathname;
-}
-
-/**
- * 获取完整的当前页面URL（包含查询参数）
- * @returns {string} 完整的URL
- */
-function getCurrentUrl() {
-  return window.location.href;
-}
-
-/**
- * 判断当前页面是否匹配某个路径模式
- * @param {RegExp} pattern - 路径模式
- * @returns {boolean} 是否匹配
- */
-function isCurrentPathMatch(pattern) {
-  return pattern.test(getCurrentPath());
-}
-
-/**
- * 从URL获取查询参数
- * @param {string} name - 参数名
- * @param {string} url - URL字符串，默认使用当前页面URL
- * @returns {string|null} 参数值或null
- */
-function getQueryParam(name, url = window.location.href) {
-  const match = RegExp(`[?&]${name}=([^&]*)`).exec(url);
-  return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
-}
-
-/**
- * 获取URL中的所有查询参数
- * @param {string} url - URL字符串，默认使用当前页面URL
- * @returns {Object} 查询参数对象
- */
-function getAllQueryParams(url = window.location.href) {
-  const params = {};
-  try {
-    const searchParams = new URL(url || window.location.href).searchParams;
-    for (const [key, value] of searchParams) {
-      params[key] = value;
-    }
-  } catch (error) {
-    console.warn('[GitHub 中文翻译] 解析URL参数失败:', error);
-  }
-  return params;
-}
-
-/**
- * 编码安全工具模块
- * @file securityUtils.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含编码、加密、数据混淆等安全相关工具
- */
-
-const RADIX_16 = 16;
-const PAD_LENGTH_2 = 2;
-const PAD_CHAR = '0';
-const BYTE_RANGE = 256;
-
-/**
- * 将字符串转为 UTF-8 字节串（替代已废弃的 unescape + encodeURIComponent 组合）
- * @param {string} data - 原始字符串
- * @returns {string} 每字符对应一个字节的字符串
- */
-function toBinaryString(data) {
-  return Array.from(new TextEncoder().encode(data), (byte) => String.fromCharCode(byte)).join('');
-}
-
-/**
- * 将 UTF-8 字节串还原为字符串（替代已废弃的 escape + decodeURIComponent 组合）
- * @param {string} binary - 每字符对应一个字节的字符串
- * @returns {string} 原始字符串
- */
-function fromBinaryString(binary) {
-  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0) % BYTE_RANGE);
-  return new TextDecoder().decode(bytes);
-}
-
-/**
- * 对数据进行Base64编码（用于轻量级数据混淆，非加密）
- * @param {string} data - 要编码的数据
- * @returns {string} Base64编码后的字符串
- */
-function base64Encode(data) {
-  try {
-    return btoa(toBinaryString(data));
-  } catch (_error) {
-    return data;
-  }
-}
-
-/**
- * 对Base64编码的数据进行解码
- * @param {string} encodedData - Base64编码的字符串
- * @returns {string|null} 解码后的字符串或null
- */
-function base64Decode(encodedData) {
-  try {
-    return fromBinaryString(atob(encodedData));
-  } catch (_error) {
-    return null;
-  }
-}
-
-/**
- * 混淆敏感配置数据（轻量级保护）
- * 使用XOR加密配合Base64编码
- * @param {string} data - 要混淆的数据
- * @param {string} key - 混淆密钥
- * @returns {string} 混淆后的数据
- */
-function obfuscateData(data, key = 'github-i18n-secure') {
-  try {
-    const encoded = base64Encode(data);
-    let result = '';
-    for (let i = 0; i < encoded.length; i++) {
-      // eslint-disable-next-line no-bitwise
-      const charCode = encoded.charCodeAt(i) ^ key.charCodeAt(i % key.length);
-      result += String.fromCharCode(charCode);
-    }
-    return base64Encode(result);
-  } catch (_error) {
-    return data;
-  }
-}
-
-/**
- * 还原被混淆的配置数据
- * @param {string} obfuscatedData - 被混淆的数据
- * @param {string} key - 混淆密钥
- * @returns {string|null} 还原后的数据或null
- */
-function deobfuscateData(obfuscatedData, key = 'github-i18n-secure') {
-  try {
-    const decoded = base64Decode(obfuscatedData);
-    if (!decoded) return null;
-    let result = '';
-    for (let i = 0; i < decoded.length; i++) {
-      // eslint-disable-next-line no-bitwise
-      const charCode = decoded.charCodeAt(i) ^ key.charCodeAt(i % key.length);
-      result += String.fromCharCode(charCode);
-    }
-    return base64Decode(result);
-  } catch (_error) {
-    return null;
-  }
-}
-
-/**
- * 计算字符串的SHA-256哈希值
- * @param {string} data - 要计算哈希的数据
- * @returns {Promise<string>} SHA-256哈希值（十六进制格式）
- */
-async function sha256Hash(data) {
-  try {
-    const msgUint8 = new TextEncoder().encode(data);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map((b) => b.toString(RADIX_16).padStart(PAD_LENGTH_2, PAD_CHAR)).join('');
-  } catch (_error) {
-    return '';
-  }
-}
-
-/**
- * 工具函数模块
- * @file utils.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含各种通用的辅助函数，从子模块整合导出
- */
-
-const utils = {
-  throttle,
-  debounce,
-  delay,
-  safeExecute,
-  escapeRegExp,
-  safeJSONParse,
-  safeJSONStringify,
-  isSafeRegex,
-  safeRegExp,
-  getNestedProperty,
-  deepClone,
-  sanitizeErrorMessage,
-  collectTextNodes,
-  getCurrentPath,
-  getCurrentUrl,
-  isCurrentPathMatch,
-  getQueryParam,
-  getAllQueryParams,
-  base64Encode,
-  base64Decode,
-  obfuscateData,
-  deobfuscateData,
-  sha256Hash,
-};
 
 /**
  * 错误处理常量与类型定义
@@ -1929,6 +1396,61 @@ class Trie {
 }
 
 /**
+ * 正则表达式工具
+ * @file src/utils/string/regex.js
+ */
+
+const MAX_REGEX_LENGTH = 100;
+const MAX_REPETITION_COUNT = 5;
+
+function escapeRegExp(string) {
+  return string.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+}
+
+function isSafeRegex(pattern) {
+  let patternObj = pattern;
+  if (typeof patternObj === 'string') {
+    patternObj = new RegExp(patternObj);
+  }
+
+  const source = patternObj.source;
+  let depth = 0;
+  let hasNestedRepetition = false;
+
+  for (let i = 0; i < source.length; i++) {
+    const char = source[i];
+
+    if (char === '(' && source[i - 1] !== '\\') {
+      depth++;
+    } else if (char === ')' && source[i - 1] !== '\\') {
+      depth--;
+    } else if (depth > 0 && /[*+?]/.test(char) && source[i - 1] !== '\\') {
+      hasNestedRepetition = true;
+      break;
+    }
+  }
+
+  const longPatternWarning = source.length > MAX_REGEX_LENGTH;
+  const hasMultipleRepetitions = (source.match(/[*+?]/g) || []).length > MAX_REPETITION_COUNT;
+
+  return !hasNestedRepetition && !longPatternWarning && !hasMultipleRepetitions;
+}
+
+function safeRegExp(pattern, flags = '') {
+  try {
+    const regex = new RegExp(pattern, flags);
+    if (isSafeRegex(regex)) {
+      return regex;
+    }
+    console.warn('[GitHub 中文翻译] 检测到可能存在ReDoS风险的正则表达式:', pattern);
+    return null;
+  } catch (error) {
+    console.warn('[GitHub 中文翻译] 创建正则表达式失败:', error);
+    return null;
+  }
+}
+
+/**
  * 部分匹配翻译模块
  * @file src/userscript/translation-core/partialTranslator.js
  * @version 1.13.34
@@ -1980,7 +1502,7 @@ const partialTranslator = {
       if (store.regexCache.has(wordRegexKey)) {
         wordRegex = store.regexCache.get(wordRegexKey);
       } else {
-        wordRegex = utils.safeRegExp('\\b' + utils.escapeRegExp(key) + '\\b', 'gi');
+        wordRegex = safeRegExp('\\b' + escapeRegExp(key) + '\\b', 'gi');
         if (wordRegex) {
           store.regexCache.set(wordRegexKey, wordRegex);
         } else {
@@ -2005,7 +1527,7 @@ const partialTranslator = {
         if (store.regexCache.has(nonWordRegexKey)) {
           nonWordRegex = store.regexCache.get(nonWordRegexKey);
         } else {
-          nonWordRegex = utils.safeRegExp(utils.escapeRegExp(key), 'g');
+          nonWordRegex = safeRegExp(escapeRegExp(key), 'g');
           if (nonWordRegex) {
             store.regexCache.set(nonWordRegexKey, nonWordRegex);
           } else {
@@ -2280,7 +1802,7 @@ const ErrorHandler = {
    * @param {string} type - 错误类型
    */
   logError(context, error, type) {
-    const sanitizedMessage = utils.sanitizeErrorMessage(error);
+    const sanitizedMessage = sanitizeErrorMessage(error);
     const errorMessage = `[GitHub 中文翻译] ${context}时出错 (${type}): ${sanitizedMessage}`;
 
     if (CONFIG.debugMode) {
@@ -2732,6 +2254,32 @@ function getOrCreateNode(manager, element) {
 }
 
 /**
+ * 页面卸载事件统一注册
+ * @file src/userscript/core/pageLifecycle.js
+ * @description 收敛 virtualDom / page-monitor / translation-core 三处重复的
+ *   「beforeunload + unload + pagehide」注册逻辑，保证三个域监听同一事件清单。
+ */
+
+/** 页面卸载事件清单（三个事件覆盖刷新、关闭、往返缓存） */
+const PAGE_UNLOAD_EVENTS = ['beforeunload', 'unload', 'pagehide'];
+
+/**
+ * 注册页面卸载处理
+ * @param {Function} handler - 卸载回调
+ * @param {(type: string, handler: Function) => void} [register] - 自定义注册器；
+ *   默认直接绑定到 window（需要记录监听器以便清理的域可传入自己的注册器）
+ * @returns {void}
+ */
+function registerPageUnloadHandler(handler, register) {
+  const add =
+    register ||
+    ((type, fn) => {
+      window.addEventListener(type, fn);
+    });
+  for (const type of PAGE_UNLOAD_EVENTS) add(type, handler);
+}
+
+/**
  * 虚拟 DOM 生命周期钩子
  * @file src/userscript/core/virtualDom/lifecycle.js
  * @description 页面卸载时的标记与清理、自动清理定时器的启停
@@ -2747,9 +2295,7 @@ function bindPageUnloadHandler(manager) {
     manager.cleanup();
   };
 
-  window.addEventListener('beforeunload', unloadHandler);
-  window.addEventListener('unload', unloadHandler);
-  window.addEventListener('pagehide', unloadHandler);
+  registerPageUnloadHandler(unloadHandler);
 }
 
 /**
@@ -4021,9 +3567,7 @@ function setupPageUnloadHandler(translationCore) {
     translationCore.cleanup();
   };
 
-  window.addEventListener('beforeunload', unloadHandler);
-  window.addEventListener('unload', unloadHandler);
-  window.addEventListener('pagehide', unloadHandler);
+  registerPageUnloadHandler(unloadHandler);
 
   return unloadHandler;
 }
@@ -4683,6 +4227,125 @@ function exportPerformanceStats() {
 }
 
 /**
+ * 编码安全工具模块
+ * @file securityUtils.js
+ * @version 1.9.21
+ * @date 2026-06-10
+ * @author Sut
+ * @description 包含编码、加密、数据混淆等安全相关工具
+ */
+
+const RADIX_16 = 16;
+const PAD_LENGTH_2 = 2;
+const PAD_CHAR = '0';
+const BYTE_RANGE = 256;
+
+/**
+ * 将字符串转为 UTF-8 字节串（替代已废弃的 unescape + encodeURIComponent 组合）
+ * @param {string} data - 原始字符串
+ * @returns {string} 每字符对应一个字节的字符串
+ */
+function toBinaryString(data) {
+  return Array.from(new TextEncoder().encode(data), (byte) => String.fromCharCode(byte)).join('');
+}
+
+/**
+ * 将 UTF-8 字节串还原为字符串（替代已废弃的 escape + decodeURIComponent 组合）
+ * @param {string} binary - 每字符对应一个字节的字符串
+ * @returns {string} 原始字符串
+ */
+function fromBinaryString(binary) {
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0) % BYTE_RANGE);
+  return new TextDecoder().decode(bytes);
+}
+
+/**
+ * 对数据进行Base64编码（用于轻量级数据混淆，非加密）
+ * @param {string} data - 要编码的数据
+ * @returns {string} Base64编码后的字符串
+ */
+function base64Encode(data) {
+  try {
+    return btoa(toBinaryString(data));
+  } catch (_error) {
+    return data;
+  }
+}
+
+/**
+ * 对Base64编码的数据进行解码
+ * @param {string} encodedData - Base64编码的字符串
+ * @returns {string|null} 解码后的字符串或null
+ */
+function base64Decode(encodedData) {
+  try {
+    return fromBinaryString(atob(encodedData));
+  } catch (_error) {
+    return null;
+  }
+}
+
+/**
+ * 混淆敏感配置数据（轻量级保护）
+ * 使用XOR加密配合Base64编码
+ * @param {string} data - 要混淆的数据
+ * @param {string} key - 混淆密钥
+ * @returns {string} 混淆后的数据
+ */
+function obfuscateData(data, key = 'github-i18n-secure') {
+  try {
+    const encoded = base64Encode(data);
+    let result = '';
+    for (let i = 0; i < encoded.length; i++) {
+      // eslint-disable-next-line no-bitwise
+      const charCode = encoded.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+      result += String.fromCharCode(charCode);
+    }
+    return base64Encode(result);
+  } catch (_error) {
+    return data;
+  }
+}
+
+/**
+ * 还原被混淆的配置数据
+ * @param {string} obfuscatedData - 被混淆的数据
+ * @param {string} key - 混淆密钥
+ * @returns {string|null} 还原后的数据或null
+ */
+function deobfuscateData(obfuscatedData, key = 'github-i18n-secure') {
+  try {
+    const decoded = base64Decode(obfuscatedData);
+    if (!decoded) return null;
+    let result = '';
+    for (let i = 0; i < decoded.length; i++) {
+      // eslint-disable-next-line no-bitwise
+      const charCode = decoded.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+      result += String.fromCharCode(charCode);
+    }
+    return base64Decode(result);
+  } catch (_error) {
+    return null;
+  }
+}
+
+/**
+ * 计算字符串的SHA-256哈希值
+ * @param {string} data - 要计算哈希的数据
+ * @returns {Promise<string>} SHA-256哈希值（十六进制格式）
+ */
+async function sha256Hash(data) {
+  try {
+    const msgUint8 = new TextEncoder().encode(data);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map((b) => b.toString(RADIX_16).padStart(PAD_LENGTH_2, PAD_CHAR)).join('');
+  } catch (_error) {
+    return '';
+  }
+}
+
+/**
  * 配置界面数据持久化模块
  * @file src/userscript/ui/configUI/store.js
  */
@@ -4696,7 +4359,7 @@ const configStore = {
       if (!saved) return {};
 
       // 尝试解码混淆的数据
-      const decoded = utils.deobfuscateData(saved);
+      const decoded = deobfuscateData(saved);
       if (decoded) {
         return JSON.parse(decoded);
       }
@@ -4709,7 +4372,7 @@ const configStore = {
       }
     } catch (error) {
       if (CONFIG.debugMode) {
-        console.error('[GitHub 中文翻译] 加载用户配置失败:', utils.sanitizeErrorMessage(error));
+        console.error('[GitHub 中文翻译] 加载用户配置失败:', sanitizeErrorMessage(error));
       }
       return {};
     }
@@ -4719,11 +4382,11 @@ const configStore = {
     try {
       const jsonData = JSON.stringify(settings);
       // 混淆存储配置数据
-      const obfuscatedData = utils.obfuscateData(jsonData);
+      const obfuscatedData = obfuscateData(jsonData);
       localStorage.setItem(CONFIG_STORAGE_KEY, obfuscatedData);
     } catch (error) {
       if (CONFIG.debugMode) {
-        console.error('[GitHub 中文翻译] 保存用户配置失败:', utils.sanitizeErrorMessage(error));
+        console.error('[GitHub 中文翻译] 保存用户配置失败:', sanitizeErrorMessage(error));
       }
     }
   },
@@ -5201,6 +4864,29 @@ class ConfigUI {
 const configUI = new ConfigUI();
 
 /**
+ * JSON处理工具
+ * @file src/utils/string/json.js
+ */
+
+function safeJSONParse(jsonString, defaultValue = null) {
+  try {
+    return JSON.parse(jsonString);
+  } catch (error) {
+    console.warn('[GitHub 中文翻译] JSON解析失败:', error);
+    return defaultValue;
+  }
+}
+
+function safeJSONStringify(obj, defaultValue = '{}') {
+  try {
+    return JSON.stringify(obj);
+  } catch (error) {
+    console.warn('[GitHub 中文翻译] JSON序列化失败:', error);
+    return defaultValue;
+  }
+}
+
+/**
  * 版本工具模块
  * @file versionUtils.js
  * @version 1.9.24
@@ -5300,7 +4986,7 @@ const updateStore = {
 
   recordVersionHistory(version) {
     try {
-      let history = utils.safeJSONParse(localStorage.getItem(VERSION_HISTORY_KEY), []);
+      let history = safeJSONParse(localStorage.getItem(VERSION_HISTORY_KEY), []);
       if (!Array.isArray(history)) history = [];
 
       history.push({
@@ -5495,6 +5181,60 @@ function clearNotificationDismissal() {
 }
 
 /**
+ * 函数工具模块
+ * @file functionUtils.js
+ * @version 1.9.21
+ * @date 2026-06-10
+ * @author Sut
+ * @description 包含节流、防抖、延迟等函数相关工具
+ */
+
+/**
+ * 防抖函数，延迟执行函数直到停止触发一段时间
+ * 支持返回Promise
+ * @param {Function} func - 要防抖的函数
+ * @param {number} delay - 延迟时间（毫秒）
+ * @param {Object} options - 配置选项
+ * @param {boolean} options.leading - 是否在开始时执行一次（默认false）
+ * @returns {Function} 防抖后的函数
+ */
+function debounce(func, delay, options = {}) {
+  const { leading = false } = options;
+  let timeout, result;
+
+  const later = (context, args) => {
+    result = func.apply(context, args);
+  };
+
+  return function () {
+    const args = arguments;
+    // eslint-disable-next-line no-invalid-this
+    const context = this;
+    const isLeadingCall = !timeout && leading;
+
+    clearTimeout(timeout);
+    timeout = setTimeout(() => later(context, args), delay);
+
+    if (isLeadingCall) {
+      result = func.apply(context, args);
+    }
+
+    return result;
+  };
+}
+
+/**
+ * 延迟函数，返回Promise的setTimeout
+ * @param {number} ms - 延迟时间（毫秒）
+ * @returns {Promise<void>}
+ */
+function delay(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+/**
  * 版本检查请求模块
  * @file src/userscript/versionChecker/fetcher.js
  * @version 1.13.28
@@ -5560,7 +5300,7 @@ const versionFetcher = {
           throw error;
         }
 
-        await utils.delay(retryDelay * Math.pow(EXPONENTIAL_BASE, attempt));
+        await delay(retryDelay * Math.pow(EXPONENTIAL_BASE, attempt));
       } finally {
         // 超时定时器在成功、失败、重试各分支都要清理，避免遗留
         if (timeoutId !== undefined) clearTimeout(timeoutId);
@@ -5576,7 +5316,7 @@ const versionFetcher = {
       // 未登记可信哈希时不做校验，也不宣称已校验
       if (!expectedHash) return true;
 
-      const actualHash = await utils.sha256Hash(scriptContent);
+      const actualHash = await sha256Hash(scriptContent);
       const isValid = actualHash === expectedHash;
 
       if (CONFIG.debugMode) {
@@ -5586,7 +5326,7 @@ const versionFetcher = {
       return isValid;
     } catch (error) {
       if (CONFIG.debugMode) {
-        console.error('[GitHub 中文翻译] 脚本完整性验证出错:', utils.sanitizeErrorMessage(error));
+        console.error('[GitHub 中文翻译] 脚本完整性验证出错:', sanitizeErrorMessage(error));
       }
       return false;
     }
@@ -5653,7 +5393,7 @@ const versionChecker = {
 
       return false;
     } catch (error) {
-      const sanitizedError = utils.sanitizeErrorMessage(error);
+      const sanitizedError = sanitizeErrorMessage(error);
       const errorMsg = `[GitHub 中文翻译] 检查更新时发生错误: ${sanitizedError}`;
       if (CONFIG.debugMode) {
         console.error(errorMsg);
@@ -5683,7 +5423,7 @@ const versionChecker = {
         currentVersion: CONFIG.version,
       };
 
-      localStorage.setItem('githubZhCachedVersion', utils.safeJSONStringify(cacheData));
+      localStorage.setItem('githubZhCachedVersion', safeJSONStringify(cacheData));
 
       if (CONFIG.debugMode) {
         console.log(
@@ -5702,7 +5442,7 @@ const versionChecker = {
 
   getCachedVersion() {
     try {
-      const cachedData = utils.safeJSONParse(localStorage.getItem('githubZhCachedVersion'));
+      const cachedData = safeJSONParse(localStorage.getItem('githubZhCachedVersion'));
       return cachedData;
     } catch (_error) {
       return null;
@@ -5820,7 +5560,7 @@ const pathListener = {
   },
 
   setupPathListener() {
-    const popstateHandler = utils.debounce(() => {
+    const popstateHandler = debounce(() => {
       const currentPath = window.location.pathname + window.location.search;
       if (currentPath !== this.lastPath) {
         this.handlePathChange();
@@ -5874,19 +5614,6 @@ const pathListener = {
       console.error('[GitHub 中文翻译] 路径变化处理失败:', error);
     }
   },
-};
-
-/**
- * DOM观察器阈值常量
- * @file src/userscript/page-monitor/domObserver/constants.js
- */
-
-const PAGE_MODE_THRESHOLDS = {
-  issues: { contentWeight: 1, importantWeight: 2, minContent: 3 },
-  pullRequests: { contentWeight: 1, importantWeight: 2, minContent: 3 },
-  wiki: { contentWeight: 1, importantWeight: 2, minContent: 4 },
-  search: { contentWeight: 1, importantWeight: 2, minContent: 3 },
-  codespaces: { contentWeight: 1, importantWeight: 2, minContent: 2 },
 };
 
 /**
@@ -6138,6 +5865,19 @@ function isElementImportant(target, importantElements, elementCheckCache, pageMo
 }
 
 /**
+ * DOM观察器阈值常量
+ * @file src/userscript/page-monitor/domObserver/constants.js
+ */
+
+const PAGE_MODE_THRESHOLDS = {
+  issues: { contentWeight: 1, importantWeight: 2, minContent: 3 },
+  pullRequests: { contentWeight: 1, importantWeight: 2, minContent: 3 },
+  wiki: { contentWeight: 1, importantWeight: 2, minContent: 4 },
+  search: { contentWeight: 1, importantWeight: 2, minContent: 3 },
+  codespaces: { contentWeight: 1, importantWeight: 2, minContent: 2 },
+};
+
+/**
  * DOM观察器变化分析模块
  * @file src/userscript/page-monitor/domObserver/mutationAnalyzer.js
  */
@@ -6313,11 +6053,6 @@ function checkWeightedThreshold(contentChanges, importantChanges, maxCheckCount,
 }
 
 /**
- * DOM观察器工具函数模块
- * @file domObserver.utils.js
- */
-
-/**
  * DOM观察器配置与节点选择模块
  * @file src/userscript/page-monitor/domObserver.config.js
  */
@@ -6474,7 +6209,7 @@ function setupDomObserver(domObserver, translationTriggerCallback) {
     };
 
     domObserver.observer = new MutationObserver(
-      utils.debounce(handleMutations, CONFIG.debounceDelay || 300),
+      debounce(handleMutations, CONFIG.debounceDelay || 300),
     );
 
     if (rootNode) {
@@ -6797,20 +6532,9 @@ const pageMonitor = {
       this.cleanup();
     };
 
-    pageMonitorCache.addEventListener({
-      target: window,
-      type: 'beforeunload',
-      handler: unloadHandler,
-    });
-    pageMonitorCache.addEventListener({
-      target: window,
-      type: 'unload',
-      handler: unloadHandler,
-    });
-    pageMonitorCache.addEventListener({
-      target: window,
-      type: 'pagehide',
-      handler: unloadHandler,
+    // 保留 pageMonitorCache 的监听器登记，便于 stop() 时统一移除
+    registerPageUnloadHandler(unloadHandler, (type, handler) => {
+      pageMonitorCache.addEventListener({ target: window, type, handler });
     });
   },
 
@@ -7011,130 +6735,4 @@ if (typeof window !== 'undefined') {
 }
 
 // 启动脚本
-startScript();
-
-/**
- * 字符串提取工具
- * @file src/utils/tools/stringExtractor.js
- */
-
-const stringExtractor = {
-  collectStrings(showInConsole = true) {
-    if (typeof document === 'undefined') return new Set();
-    const strings = new Set();
-    utils.collectTextNodes(document.body, strings);
-
-    if (showInConsole) {
-      console.log(`[GitHub 中文翻译] 收集到 ${strings.size} 个字符串`);
-      console.log('收集到的字符串:', strings);
-    }
-
-    return strings;
-  },
-
-  findUntranslatedStrings(showInConsole = true) {
-    const allStrings = this.collectStrings(false);
-    const untranslated = new Set();
-
-    const mergedDictionary = {};
-    for (const module in translationModule) {
-      if (Object.prototype.hasOwnProperty.call(translationModule, module)) {
-        Object.assign(mergedDictionary, translationModule[module]);
-      }
-    }
-
-    allStrings.forEach((string) => {
-      if (!mergedDictionary[string] || mergedDictionary[string].startsWith('待翻译: ')) {
-        untranslated.add(string);
-      }
-    });
-
-    if (showInConsole) {
-      console.log(`[GitHub 中文翻译] 找到 ${untranslated.size} 个未翻译的字符串`);
-      console.log('未翻译的字符串:', untranslated);
-    }
-
-    return untranslated;
-  },
-};
-
-/**
- * 自动字符串更新工具
- * @file src/utils/tools/autoUpdater.js
- * @version 1.9.24
- */
-
-class AutoStringUpdater {
-  static findStringsToAdd() {
-    const untranslated = stringExtractor.findUntranslatedStrings(false);
-    return new Set(Array.from(untranslated).filter((str) => !str.startsWith('待翻译: ')));
-  }
-
-  static generateUpdateReport() {
-    const stringsToAdd = AutoStringUpdater.findStringsToAdd();
-    return {
-      timestamp: new Date().toISOString(),
-      pageUrl: typeof window === 'undefined' ? '' : window.location.href,
-      pageTitle: typeof document === 'undefined' ? '' : document.title,
-      stringsToAdd: Array.from(stringsToAdd),
-      totalNew: stringsToAdd.size,
-    };
-  }
-
-  static showReportInConsole() {
-    const report = AutoStringUpdater.generateUpdateReport();
-    console.log('[GitHub 中文翻译] 字符串更新报告');
-    console.log(`📄 页面: ${report.pageTitle}`);
-    console.log(`✅ 找到 ${report.totalNew} 个新字符串`);
-  }
-}
-
-/**
- * 词典统计工具
- * @file src/utils/tools/dictionaryStats.js
- * @version 1.12.8
- * @description 与 src/lib/dictionary-processor.js（采集清洗子进程桥接）同名易混，
- *   此处仅做词典合并与统计，不涉及任何子进程调用。
- */
-
-class DictionaryStats {
-  static mergeDictionaries() {
-    return mergeAllDictionaries();
-  }
-
-  static validateDictionary() {
-    const dictionary = DictionaryStats.mergeDictionaries();
-    const total = Object.keys(dictionary).length;
-    const untranslated = Array.from(stringExtractor.findUntranslatedStrings(false)).length;
-    return {
-      totalEntries: total,
-      translatedEntries: total - untranslated,
-      completionRate: total > 0 ? (((total - untranslated) / total) * 100).toFixed(2) : '0.00',
-    };
-  }
-
-  static showStatisticsInConsole() {
-    const stats = DictionaryStats.validateDictionary();
-    console.log('[GitHub 中文翻译] 词典统计');
-    console.log(`📊 总条目数: ${stats.totalEntries}`);
-    console.log(`✅ 已翻译条目: ${stats.translatedEntries}`);
-    console.log(`📈 完成率: ${stats.completionRate}%`);
-  }
-}
-
-/**
- * 开发工具模块
- * @file tools.js
- */
-
-/**
- * 加载工具类
- * @returns {Object} 包含工具类的对象
- */
-function loadTools() {
-  return {
-    stringExtractor,
-    AutoStringUpdater,
-    DictionaryStats,
-  };
-}})();
+startScript();})();
