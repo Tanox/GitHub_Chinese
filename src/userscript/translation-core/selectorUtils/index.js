@@ -9,5 +9,6 @@ export {
   hasSkipClass,
   hasSkipId,
   isHiddenElement,
+  getDirectText,
   isNumericOrSpecialOnly,
 } from './matchers.js';

@@ -13,6 +13,7 @@ _暂无未完成任务。_
 
 > **2026-11-07 核对（v1.13.31）**：全量扫描 `docs/` 后确认——① 无已完成任务待迁移（v1.13.28 全量代码审查交付已归档至 `tasks-done.md`）；② Open 清单为空，无剩余任务待推进；③ 顺手修正审查模板（`code-review/CHECKLIST.md` / `STANDARDS.md`）中失真的函数行数阈值（100 → 150 有效行）与失效章节号（§5.6/§5.8 → 实况 §13 与 ESLint 配置）。
 > **2026-12-04 重构交付（v1.13.35）**：REF-1~REF-8 在分支 `refactor/structural-cleanup` 全量执行完成并已归档至 `tasks-done.md`；方案与实施偏差见 [refactor-plan.md](./refactor-plan.md) §9。最终实测 177 文件 / 14902 行 / 83 模块 / 190.74 KB，178 单测全绿。Open 清单清零。
+> **2026-12-04 缺陷修复（T40，未发版）**：修复「脚本导致 GitHub 页面加载不完全」——`translateElement` 改为只改写直接文本节点的 `nodeValue`（不再摘除/回插子元素），隐藏判定换 `Element.checkVisibility()`，容器跳过内容指纹，Trie 部分匹配加 120 字符上限。新增 `tests/element-translator.test.mjs` 8 用例，全量 186 用例全绿，产物 191.36 KB。Open 清单仍为空。
 
 ---
 

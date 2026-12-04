@@ -10,6 +10,11 @@
 // 词典管理常量
 const DEFAULT_MAX_DICT_SIZE = 2000; // 默认最大词典大小
 const MAX_KEY_LENGTH_FOR_CASE_VARIANTS = 100; // 生成大小写变体的最大键长度
+/**
+ * 部分匹配的最长文本长度。Trie 扫描是 O(文本长度 × 最长键长度)，
+ * 对 README 段落、提交说明这类长文本属于纯浪费；超过上限只做精确匹配。
+ */
+const MAX_PARTIAL_MATCH_TEXT_LENGTH = 120;
 
 import { CONFIG } from '../config/index.js';
 import { mergeAllDictionaries } from '../../dictionaries/index.js';
@@ -99,7 +104,11 @@ export const dictionaryManager = {
     }
 
     // 精确匹配仍无结果时，按配置启用 Trie 部分匹配（上下文由本模块注入，避免循环依赖）
-    if (result == null && CONFIG.performance?.enablePartialMatch) {
+    if (
+      result == null &&
+      CONFIG.performance?.enablePartialMatch &&
+      normalizedText.length <= MAX_PARTIAL_MATCH_TEXT_LENGTH
+    ) {
       result = partialTranslator.performPartialTranslation(normalizedText, true, {
         dictionary: this.dictionary,
         dictionaryTrie: this.dictionaryTrie,

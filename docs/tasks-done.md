@@ -25,6 +25,7 @@
 | W5 | 采集工作台 serverless / 无浏览器架构——决议采纳「自托管服务」路径，交付权威文档 `docs/collect-service.md` | v1.13.26 |
 | 未编号 | 全量代码审查：页脚版本 / build 编号规范（10 位 `yymmddhhmm`）落地、SSRF 与 Cookie 域名边界加固、子进程 / SSE / 异步恢复等缺陷修复、语义化 id 补齐、回归测试与文档记忆同步 | v1.13.28 |
 | REF-1~REF-8 | 结构性重构：死代码清理、桶导出拆解、重复实现归并、门面归位、lib 边界固化、构建白名单化、文档回写 | 未发版（重构分支） |
+| T40 | 用户脚本导致 GitHub 页面加载不完整：翻译器改为原地改写文本节点（不再搬移 DOM），隐藏判定与内容指纹去重化，Trie 部分匹配加长度上限 | 未发版（重构分支） |
 
 ---
 
@@ -39,6 +40,7 @@
 - **v1.13.24 文档治理**：详见 `CHANGELOG.md` 1.13.24 节。核心为——单一权威来源（SSOT）分工表 + 统一术语表；编码/开发规范以代码实况为准（修正函数 150 行/参数 5/复杂度 30 等失真数值）；修正失效路径（`main/index.js`、五页路由、`docs/collect-history.json`）；消除 6 处重复定义；修复 `package.json` 的 `main` 路径、`validate` 脚本、缺失的 `.husky/pre-commit`、失效 CODEOWNERS。
 - **W5（v1.13.26）**：维护者决议采纳「自托管服务」路径（三选一：自托管服务 / 无头浏览器池化 / 纯客户端增强）。现状代码已完备——`server/collect-service/`（Express + SSE，复用 `collector-core`）+ `src/lib/collect-service-client.js`（代理与回退）+ 双端令牌契约均有实现与单测覆盖，故零额外核心开发；本轮交付唯一权威文档 `docs/collect-service.md`（部署 / 接口契约 / 鉴权成对配置 / 排查 / 安全建议），并在 `docs/README.md` 索引、`docs/architecture.md` 数据流要点、`docs/project.md` 任务注记中挂接引用。
 - **REF-1~REF-8（2026-12-04，未发版）**：结构性重构，方案与实施偏差见 `docs/refactor-plan.md` §9。核心结果——产物 200.86 KB → 190.74 KB（−5.0%），模块 92 → 83，源码 183 文件 / 15279 行 → 177 文件 / 14902 行；删除桶导出 `utils/utils.js` 与 12 个零使用导出；`describeError` / `delay` / 卸载事件注册 / 采集作用域判定各收敛为单一来源；`elementTranslator` / `domObserver` / 配置面板样式统一为目录门面 `index.js`；`request-body` 成对文件合为目录；构建边界改白名单并对未登记目录告警。门禁：lint / lint:length / typecheck / build:userscript / 178 单测全绿。
+- **T40（2026-12-04，未发版）**：用户反馈「脚本导致 GitHub 页面加载不完全」。根因是 `elementTranslator.translateElement` 对每个候选元素把全部子元素 `removeChild` 到 `DocumentFragment`、递归翻译后逐个回插——在 GitHub 这类 React + 多 MutationObserver 的页面上，反复摘除重插会打断组件渲染（页面停在骨架屏），并产生海量 `childList` 记录反向触发翻译。修复：① 只改写元素自身直接文本节点的 `nodeValue`，不搬移任何元素节点；② `shouldTranslateElement` 改用直接文本子节点判定，隐藏判定换 `Element.checkVisibility()`（回退样式判定）；③ `VirtualNode` 对 `childElementCount ≥ 8` 的容器跳过内容指纹；④ Trie 部分匹配加 120 字符上限并去掉逐字符拼接；⑤ 增量与兜底路径在容器范围内展开可翻译元素。验证：jsdom 压测 6004 节点 / 4500 候选元素 1.29 s 完成，节点数与容器子元素数前后完全一致；`tests/element-translator.test.mjs` 8 用例 + 全量 186 用例全绿；产物 191.36 KB。
 
 ---
 

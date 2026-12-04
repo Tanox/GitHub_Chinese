@@ -9,20 +9,26 @@ import {
   hasSkipClass,
   hasSkipId,
   isHiddenElement,
+  getDirectText,
   isNumericOrSpecialOnly,
 } from './selectorUtils/index.js';
 
 export const elementSelector = {
   elementCache: new WeakMap(),
 
-  getElementsToTranslate() {
+  /**
+   * 收集指定范围内的待翻译元素
+   * @param {Document|HTMLElement} [root=document] - 查询范围；可传入关键区域容器做增量翻译
+   */
+  getElementsToTranslate(root = document) {
+    const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
     const uniqueElements = new Set();
     const allSelectors = [...CONFIG.selectors.primary, ...CONFIG.selectors.popupMenus];
 
     if (allSelectors.length <= 10) {
       const combinedSelector = allSelectors.join(', ');
       try {
-        const allElements = document.querySelectorAll(combinedSelector);
+        const allElements = scope.querySelectorAll(combinedSelector);
         Array.from(allElements).forEach((element) => {
           if (this.shouldTranslateElement(element)) {
             uniqueElements.add(element);
@@ -43,7 +49,7 @@ export const elementSelector = {
 
     allSelectors.forEach((selector) => {
       try {
-        const matchedElements = document.querySelectorAll(selector);
+        const matchedElements = scope.querySelectorAll(selector);
         Array.from(matchedElements).forEach((element) => {
           if (this.shouldTranslateElement(element)) {
             uniqueElements.add(element);
@@ -68,10 +74,6 @@ export const elementSelector = {
       return false;
     }
 
-    if (!element.textContent.trim()) {
-      return false;
-    }
-
     if (isSkipTag(element.tagName)) {
       return false;
     }
@@ -93,12 +95,14 @@ export const elementSelector = {
       return false;
     }
 
-    if (isHiddenElement(element)) {
+    // 只看直接文本子节点：翻译器不再递归子元素，没有直接文本的元素无需进入候选，
+    // 这一步同时替代了原先的 element.textContent 全子树遍历
+    const directText = getDirectText(element);
+    if (!directText || isNumericOrSpecialOnly(directText)) {
       return false;
     }
 
-    const textContent = element.textContent.trim();
-    if (!textContent || isNumericOrSpecialOnly(textContent)) {
+    if (isHiddenElement(element)) {
       return false;
     }
 

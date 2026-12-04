@@ -1,6 +1,11 @@
 /**
  * 元素翻译模块
  * @file translationCore/elementTranslator.js
+ * @version 1.13.36
+ * @description 只对元素自身的直接文本节点做原地替换：不搬移、不摘除、不递归子元素。
+ *   旧实现把每个子元素 removeChild 到 fragment 再递归回插，等于对整棵子树做搬迁，
+ *   在 GitHub 这类 React 页面上会打断组件的渲染流程（页面停在骨架屏），
+ *   同时产生海量 MutationRecord 反过来触发翻译，形成卡死循环。
  */
 import { CONFIG } from '../../config/index.js';
 import virtualDomManager from '../../core/virtualDom/index.js';
@@ -8,6 +13,11 @@ import { dictionaryManager } from '../dictionaryManager.js';
 import { elementSelector } from '../elementSelector.js';
 import { initialPerformanceData } from './stats.js';
 import { translateCriticalElements } from './critical.js';
+
+/** 过滤掉控制字符，避免写入非法文本节点导致渲染异常 */
+function toSafeText(text) {
+  return [...text].filter((c) => c.charCodeAt(0) > 31 && c.charCodeAt(0) !== 127).join('');
+}
 
 export const elementTranslator = {
   performanceData: { ...initialPerformanceData },
@@ -17,134 +27,40 @@ export const elementTranslator = {
       return false;
     }
 
-    if (!elementSelector.shouldTranslate(element)) {
-      return false;
-    }
-
     if (elementSelector.elementCache.has(element)) {
       return false;
     }
-
-    if (element.hasAttribute('data-github-zh-translated')) {
-      elementSelector.elementCache.set(element, true);
-      return false;
-    }
-
-    this.performanceData.elementsProcessed++;
 
     if (!elementSelector.shouldTranslateElement(element)) {
       return false;
     }
 
-    const fragment = document.createDocumentFragment();
+    this.performanceData.elementsProcessed++;
+
     let hasTranslation = false;
-    let hasTranslatableContent = false;
+    const minLength = CONFIG.performance?.minTextLengthToTranslate || 3;
 
-    const childNodes = Array.from(element.childNodes);
-    const textNodesToProcess = [];
-    const detachedChildren = [];
+    // 仅处理直接文本子节点：子元素本身也在候选集中，由选择器单独命中
+    for (const node of Array.from(element.childNodes)) {
+      if (node.nodeType !== Node.TEXT_NODE) continue;
 
-    // 子元素被移入 fragment 后，任何提前返回或异常都必须把它们放回原位置，
-    // 否则整棵子树会永久从 DOM 中消失
-    const restoreDetachedChildren = () => {
-      for (const { node, nextSibling } of detachedChildren) {
-        if (node.parentNode !== fragment) continue;
-        fragment.removeChild(node);
-        const anchor = nextSibling && nextSibling.parentNode === element ? nextSibling : null;
-        element.insertBefore(node, anchor);
-      }
-    };
+      const raw = node.nodeValue || '';
+      const trimmed = raw.trim();
+      if (!trimmed || trimmed.length < minLength) continue;
 
-    for (const node of childNodes) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const trimmedText = node.nodeValue.trim();
-        if (trimmedText && trimmedText.length >= CONFIG.performance?.minTextLengthToTranslate) {
-          const translatedText = dictionaryManager.getTranslatedText(trimmedText);
-          if (translatedText && translatedText !== trimmedText) {
-            textNodesToProcess.push({ node, originalText: node.nodeValue });
-            hasTranslatableContent = true;
-          }
-        }
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        const nextSibling = node.nextSibling;
-        try {
-          element.removeChild(node);
-          fragment.appendChild(node);
-          detachedChildren.push({ node, nextSibling });
-          const childTranslated = this.translateElement(node);
-          hasTranslatableContent ||= childTranslated;
-        } catch (e) {
-          if (CONFIG.debugMode) {
-            console.error('[GitHub 中文翻译] 处理子元素失败:', e, '元素:', node);
-          }
-          try {
-            if (node.parentNode === fragment) {
-              fragment.removeChild(node);
-            }
-            const anchor = nextSibling && nextSibling.parentNode === element ? nextSibling : null;
-            element.insertBefore(node, anchor);
-          } catch (addBackError) {
-            if (CONFIG.debugMode) {
-              console.error('[GitHub 中文翻译] 将子元素添加回原始位置失败:', addBackError);
-            }
-          }
-        }
-      }
-    }
+      const translated = dictionaryManager.getTranslatedText(trimmed);
+      if (!translated || typeof translated !== 'string' || translated === trimmed) continue;
 
-    if (!hasTranslatableContent) {
-      restoreDetachedChildren();
-      return false;
-    }
+      const safeText = toSafeText(translated);
+      if (!safeText || safeText === trimmed) continue;
 
-    textNodesToProcess.forEach(({ node, originalText }) => {
-      const parentNode = node.parentNode;
-      if (parentNode) {
-        parentNode.removeChild(node);
-      }
+      const offset = raw.indexOf(trimmed);
+      if (offset < 0) continue;
 
-      const translatedText = dictionaryManager.getTranslatedText(originalText.trim());
-
-      if (
-        translatedText &&
-        typeof translatedText === 'string' &&
-        translatedText !== originalText.trim()
-      ) {
-        try {
-          const safeTranslatedText =
-            typeof translatedText === 'string'
-              ? [...translatedText]
-                  .filter((c) => c.charCodeAt(0) > 31 && c.charCodeAt(0) !== 127)
-                  .join('')
-              : String(translatedText || '');
-          const translatedNode = document.createTextNode(safeTranslatedText);
-          fragment.appendChild(translatedNode);
-
-          hasTranslation = true;
-          this.performanceData.textsTranslated++;
-        } catch (e) {
-          if (CONFIG.debugMode) {
-            console.error('[GitHub 中文翻译] 创建翻译节点失败:', e, '翻译文本:', translatedText);
-          }
-          fragment.appendChild(node);
-        }
-      } else {
-        fragment.appendChild(node);
-      }
-    });
-
-    try {
-      if (fragment && fragment.hasChildNodes()) {
-        if (element.firstChild) {
-          element.insertBefore(fragment, element.firstChild);
-        } else {
-          element.appendChild(fragment);
-        }
-      }
-    } catch (appendError) {
-      if (CONFIG.debugMode) {
-        console.error('[GitHub 中文翻译] 添加文档片段失败:', appendError, '元素:', element);
-      }
+      // 原地写入 nodeValue，保留原有的前后空白，避免影响行内排版
+      node.nodeValue = raw.slice(0, offset) + safeText + raw.slice(offset + trimmed.length);
+      hasTranslation = true;
+      this.performanceData.textsTranslated++;
     }
 
     if (hasTranslation) {

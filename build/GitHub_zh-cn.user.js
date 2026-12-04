@@ -1359,7 +1359,6 @@ class Trie {
 
     for (let i = 0; i < textLen; i++) {
       let node = this.root;
-      let currentWord = '';
 
       for (let j = i; j < textLen; j++) {
         const char = text[j];
@@ -1368,11 +1367,12 @@ class Trie {
         }
 
         node = node.children.get(char);
-        currentWord += char;
 
-        if (node.isEndOfWord && currentWord.length >= minKeyLength) {
+        // 只在命中完整词时切片：逐字符拼接会让每次循环都新建字符串，
+        // 长文本上退化为 O(长度²) 的分配开销
+        if (node.isEndOfWord && j - i + 1 >= minKeyLength) {
           matches.push({
-            key: currentWord,
+            key: text.slice(i, j + 1),
             value: node.value,
             start: i,
             end: j,
@@ -1586,6 +1586,11 @@ const partialTranslator = {
 // 词典管理常量
 const DEFAULT_MAX_DICT_SIZE = 2000; // 默认最大词典大小
 const MAX_KEY_LENGTH_FOR_CASE_VARIANTS = 100; // 生成大小写变体的最大键长度
+/**
+ * 部分匹配的最长文本长度。Trie 扫描是 O(文本长度 × 最长键长度)，
+ * 对 README 段落、提交说明这类长文本属于纯浪费；超过上限只做精确匹配。
+ */
+const MAX_PARTIAL_MATCH_TEXT_LENGTH = 120;
 
 const dictionaryManager = {
   dictionary: {},
@@ -1669,7 +1674,11 @@ const dictionaryManager = {
     }
 
     // 精确匹配仍无结果时，按配置启用 Trie 部分匹配（上下文由本模块注入，避免循环依赖）
-    if (result == null && CONFIG.performance?.enablePartialMatch) {
+    if (
+      result == null &&
+      CONFIG.performance?.enablePartialMatch &&
+      normalizedText.length <= MAX_PARTIAL_MATCH_TEXT_LENGTH
+    ) {
       result = partialTranslator.performPartialTranslation(normalizedText, true, {
         dictionary: this.dictionary,
         dictionaryTrie: this.dictionaryTrie,
@@ -2070,6 +2079,12 @@ function removeNodes(manager, ids) {
 const RANDOM_BASE = 36;
 const RANDOM_START_INDEX = 2;
 const RANDOM_LENGTH = 9;
+/**
+ * 子元素数达到该阈值的元素视为「容器」，不再计算内容指纹。
+ * 容器 textContent 会把整棵子树拼成一个字符串，在 GitHub 这类大页面上是
+ * O(子树节点数) 的同步开销；容器内容变化由子元素各自的指纹负责。
+ */
+const MAX_HASH_CHILD_ELEMENTS = 8;
 
 function hashString(str) {
   let hash = 0;
@@ -2123,6 +2138,11 @@ class VirtualNode {
 
   updateContentHash() {
     try {
+      if (this.element.childElementCount >= MAX_HASH_CHILD_ELEMENTS) {
+        this.contentHash = null;
+        return null;
+      }
+
       const content = this.element.textContent || '';
       this.contentHash = hashString(content);
       return this.contentHash;
@@ -2792,13 +2812,37 @@ function hasSkipId(id) {
 }
 
 function isHiddenElement(element) {
+  if (!element) return true;
+  if (element.hidden) return true;
+
+  // checkVisibility 是浏览器内建判定，走渲染树的可见性缓存；
+  // 旧实现对每个候选元素调用 getComputedStyle，数千元素会强制反复样式计算，
+  // 主线程被占满后 GitHub 的懒加载与骨架屏替换无法完成（页面看起来没加载完）
+  if (typeof element.checkVisibility === 'function') {
+    try {
+      return !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+    } catch (_error) {
+      // 参数不被支持时回退到样式判定
+    }
+  }
+
   const computedStyle = window.getComputedStyle(element);
   return (
     computedStyle.display === 'none' ||
     computedStyle.visibility === 'hidden' ||
-    computedStyle.opacity === '0' ||
-    (computedStyle.position === 'absolute' && computedStyle.left === '-9999px')
+    computedStyle.opacity === '0'
   );
+}
+
+/** 只统计元素自身的直接文本子节点，避免为判定内容而遍历整棵子树 */
+function getDirectText(element) {
+  let text = '';
+  for (const node of element.childNodes) {
+    if (node.nodeType === Node.TEXT_NODE && node.nodeValue) {
+      text += node.nodeValue;
+    }
+  }
+  return text.trim();
 }
 
 function isNumericOrSpecialOnly(text) {
@@ -2818,14 +2862,19 @@ function isNumericOrSpecialOnly(text) {
 const elementSelector = {
   elementCache: new WeakMap(),
 
-  getElementsToTranslate() {
+  /**
+   * 收集指定范围内的待翻译元素
+   * @param {Document|HTMLElement} [root=document] - 查询范围；可传入关键区域容器做增量翻译
+   */
+  getElementsToTranslate(root = document) {
+    const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
     const uniqueElements = new Set();
     const allSelectors = [...CONFIG.selectors.primary, ...CONFIG.selectors.popupMenus];
 
     if (allSelectors.length <= 10) {
       const combinedSelector = allSelectors.join(', ');
       try {
-        const allElements = document.querySelectorAll(combinedSelector);
+        const allElements = scope.querySelectorAll(combinedSelector);
         Array.from(allElements).forEach((element) => {
           if (this.shouldTranslateElement(element)) {
             uniqueElements.add(element);
@@ -2846,7 +2895,7 @@ const elementSelector = {
 
     allSelectors.forEach((selector) => {
       try {
-        const matchedElements = document.querySelectorAll(selector);
+        const matchedElements = scope.querySelectorAll(selector);
         Array.from(matchedElements).forEach((element) => {
           if (this.shouldTranslateElement(element)) {
             uniqueElements.add(element);
@@ -2871,10 +2920,6 @@ const elementSelector = {
       return false;
     }
 
-    if (!element.textContent.trim()) {
-      return false;
-    }
-
     if (isSkipTag(element.tagName)) {
       return false;
     }
@@ -2896,12 +2941,14 @@ const elementSelector = {
       return false;
     }
 
-    if (isHiddenElement(element)) {
+    // 只看直接文本子节点：翻译器不再递归子元素，没有直接文本的元素无需进入候选，
+    // 这一步同时替代了原先的 element.textContent 全子树遍历
+    const directText = getDirectText(element);
+    if (!directText || isNumericOrSpecialOnly(directText)) {
       return false;
     }
 
-    const textContent = element.textContent.trim();
-    if (!textContent || isNumericOrSpecialOnly(textContent)) {
+    if (isHiddenElement(element)) {
       return false;
     }
 
@@ -2949,6 +2996,8 @@ const initialPerformanceData = {
  */
 function translateCriticalElements(translateElementFn) {
   const criticalSelectors = ['.Header', '.repository-content', '.js-repo-pjax-container', 'main'];
+  // 翻译器只处理元素自身的直接文本节点，兜底时需要显式展开到关键区域内的文本承载元素
+  const criticalTextSelector = 'h1,h2,h3,h4,h5,h6,p,span,a,button,label,strong,em,li,td,th';
 
   const criticalElements = [];
   let processedElements = 0;
@@ -2984,6 +3033,16 @@ function translateCriticalElements(translateElementFn) {
     try {
       translateElementFn(element);
       processedElements++;
+
+      element.querySelectorAll(criticalTextSelector).forEach((child) => {
+        try {
+          translateElementFn(child);
+          processedElements++;
+        } catch (err) {
+          failedElements++;
+          ErrorHandler.handleError('关键元素翻译', err, ErrorHandler.ERROR_TYPES.DOM_OPERATION);
+        }
+      });
     } catch (err) {
       failedElements++;
       ErrorHandler.handleError('关键元素翻译', err, ErrorHandler.ERROR_TYPES.DOM_OPERATION);
@@ -3000,7 +3059,17 @@ function translateCriticalElements(translateElementFn) {
 /**
  * 元素翻译模块
  * @file translationCore/elementTranslator.js
+ * @version 1.13.36
+ * @description 只对元素自身的直接文本节点做原地替换：不搬移、不摘除、不递归子元素。
+ *   旧实现把每个子元素 removeChild 到 fragment 再递归回插，等于对整棵子树做搬迁，
+ *   在 GitHub 这类 React 页面上会打断组件的渲染流程（页面停在骨架屏），
+ *   同时产生海量 MutationRecord 反过来触发翻译，形成卡死循环。
  */
+
+/** 过滤掉控制字符，避免写入非法文本节点导致渲染异常 */
+function toSafeText(text) {
+  return [...text].filter((c) => c.charCodeAt(0) > 31 && c.charCodeAt(0) !== 127).join('');
+}
 
 const elementTranslator = {
   performanceData: { ...initialPerformanceData },
@@ -3010,134 +3079,40 @@ const elementTranslator = {
       return false;
     }
 
-    if (!elementSelector.shouldTranslate(element)) {
-      return false;
-    }
-
     if (elementSelector.elementCache.has(element)) {
       return false;
     }
-
-    if (element.hasAttribute('data-github-zh-translated')) {
-      elementSelector.elementCache.set(element, true);
-      return false;
-    }
-
-    this.performanceData.elementsProcessed++;
 
     if (!elementSelector.shouldTranslateElement(element)) {
       return false;
     }
 
-    const fragment = document.createDocumentFragment();
+    this.performanceData.elementsProcessed++;
+
     let hasTranslation = false;
-    let hasTranslatableContent = false;
+    const minLength = CONFIG.performance?.minTextLengthToTranslate || 3;
 
-    const childNodes = Array.from(element.childNodes);
-    const textNodesToProcess = [];
-    const detachedChildren = [];
+    // 仅处理直接文本子节点：子元素本身也在候选集中，由选择器单独命中
+    for (const node of Array.from(element.childNodes)) {
+      if (node.nodeType !== Node.TEXT_NODE) continue;
 
-    // 子元素被移入 fragment 后，任何提前返回或异常都必须把它们放回原位置，
-    // 否则整棵子树会永久从 DOM 中消失
-    const restoreDetachedChildren = () => {
-      for (const { node, nextSibling } of detachedChildren) {
-        if (node.parentNode !== fragment) continue;
-        fragment.removeChild(node);
-        const anchor = nextSibling && nextSibling.parentNode === element ? nextSibling : null;
-        element.insertBefore(node, anchor);
-      }
-    };
+      const raw = node.nodeValue || '';
+      const trimmed = raw.trim();
+      if (!trimmed || trimmed.length < minLength) continue;
 
-    for (const node of childNodes) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const trimmedText = node.nodeValue.trim();
-        if (trimmedText && trimmedText.length >= CONFIG.performance?.minTextLengthToTranslate) {
-          const translatedText = dictionaryManager.getTranslatedText(trimmedText);
-          if (translatedText && translatedText !== trimmedText) {
-            textNodesToProcess.push({ node, originalText: node.nodeValue });
-            hasTranslatableContent = true;
-          }
-        }
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        const nextSibling = node.nextSibling;
-        try {
-          element.removeChild(node);
-          fragment.appendChild(node);
-          detachedChildren.push({ node, nextSibling });
-          const childTranslated = this.translateElement(node);
-          hasTranslatableContent ||= childTranslated;
-        } catch (e) {
-          if (CONFIG.debugMode) {
-            console.error('[GitHub 中文翻译] 处理子元素失败:', e, '元素:', node);
-          }
-          try {
-            if (node.parentNode === fragment) {
-              fragment.removeChild(node);
-            }
-            const anchor = nextSibling && nextSibling.parentNode === element ? nextSibling : null;
-            element.insertBefore(node, anchor);
-          } catch (addBackError) {
-            if (CONFIG.debugMode) {
-              console.error('[GitHub 中文翻译] 将子元素添加回原始位置失败:', addBackError);
-            }
-          }
-        }
-      }
-    }
+      const translated = dictionaryManager.getTranslatedText(trimmed);
+      if (!translated || typeof translated !== 'string' || translated === trimmed) continue;
 
-    if (!hasTranslatableContent) {
-      restoreDetachedChildren();
-      return false;
-    }
+      const safeText = toSafeText(translated);
+      if (!safeText || safeText === trimmed) continue;
 
-    textNodesToProcess.forEach(({ node, originalText }) => {
-      const parentNode = node.parentNode;
-      if (parentNode) {
-        parentNode.removeChild(node);
-      }
+      const offset = raw.indexOf(trimmed);
+      if (offset < 0) continue;
 
-      const translatedText = dictionaryManager.getTranslatedText(originalText.trim());
-
-      if (
-        translatedText &&
-        typeof translatedText === 'string' &&
-        translatedText !== originalText.trim()
-      ) {
-        try {
-          const safeTranslatedText =
-            typeof translatedText === 'string'
-              ? [...translatedText]
-                  .filter((c) => c.charCodeAt(0) > 31 && c.charCodeAt(0) !== 127)
-                  .join('')
-              : String(translatedText || '');
-          const translatedNode = document.createTextNode(safeTranslatedText);
-          fragment.appendChild(translatedNode);
-
-          hasTranslation = true;
-          this.performanceData.textsTranslated++;
-        } catch (e) {
-          if (CONFIG.debugMode) {
-            console.error('[GitHub 中文翻译] 创建翻译节点失败:', e, '翻译文本:', translatedText);
-          }
-          fragment.appendChild(node);
-        }
-      } else {
-        fragment.appendChild(node);
-      }
-    });
-
-    try {
-      if (fragment && fragment.hasChildNodes()) {
-        if (element.firstChild) {
-          element.insertBefore(fragment, element.firstChild);
-        } else {
-          element.appendChild(fragment);
-        }
-      }
-    } catch (appendError) {
-      if (CONFIG.debugMode) {
-        console.error('[GitHub 中文翻译] 添加文档片段失败:', appendError, '元素:', element);
-      }
+      // 原地写入 nodeValue，保留原有的前后空白，避免影响行内排版
+      node.nodeValue = raw.slice(0, offset) + safeText + raw.slice(offset + trimmed.length);
+      hasTranslation = true;
+      this.performanceData.textsTranslated++;
     }
 
     if (hasTranslation) {
@@ -3520,7 +3495,17 @@ async function translate(targetElements = null, translationCore) {
       let elements;
 
       if (Array.isArray(targetElements)) {
-        elements = targetElements.filter((el) => el && el instanceof HTMLElement);
+        // 增量触发传入的是关键区域容器；翻译器只处理元素自身的直接文本节点，
+        // 因此这里必须把容器展开成范围内的可翻译元素集合，否则增量翻译会失效
+        const collected = new Set();
+        targetElements.forEach((root) => {
+          if (!root || !(root instanceof HTMLElement)) return;
+          if (elementSelector.shouldTranslateElement(root)) {
+            collected.add(root);
+          }
+          elementSelector.getElementsToTranslate(root).forEach((el) => collected.add(el));
+        });
+        elements = Array.from(collected);
         if (CONFIG.debugMode) {
           console.log(`[GitHub 中文翻译] 翻译特定区域，目标元素数量: ${elements.length}`);
         }

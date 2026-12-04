@@ -70,7 +70,17 @@ export async function translate(targetElements = null, translationCore) {
       let elements;
 
       if (Array.isArray(targetElements)) {
-        elements = targetElements.filter((el) => el && el instanceof HTMLElement);
+        // 增量触发传入的是关键区域容器；翻译器只处理元素自身的直接文本节点，
+        // 因此这里必须把容器展开成范围内的可翻译元素集合，否则增量翻译会失效
+        const collected = new Set();
+        targetElements.forEach((root) => {
+          if (!root || !(root instanceof HTMLElement)) return;
+          if (elementSelector.shouldTranslateElement(root)) {
+            collected.add(root);
+          }
+          elementSelector.getElementsToTranslate(root).forEach((el) => collected.add(el));
+        });
+        elements = Array.from(collected);
         if (CONFIG.debugMode) {
           console.log(`[GitHub 中文翻译] 翻译特定区域，目标元素数量: ${elements.length}`);
         }

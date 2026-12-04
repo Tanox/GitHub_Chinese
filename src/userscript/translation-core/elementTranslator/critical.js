@@ -11,6 +11,8 @@ import { ErrorHandler } from '../../core/errorHandler/index.js';
  */
 export function translateCriticalElements(translateElementFn) {
   const criticalSelectors = ['.Header', '.repository-content', '.js-repo-pjax-container', 'main'];
+  // 翻译器只处理元素自身的直接文本节点，兜底时需要显式展开到关键区域内的文本承载元素
+  const criticalTextSelector = 'h1,h2,h3,h4,h5,h6,p,span,a,button,label,strong,em,li,td,th';
 
   const criticalElements = [];
   let processedElements = 0;
@@ -46,6 +48,16 @@ export function translateCriticalElements(translateElementFn) {
     try {
       translateElementFn(element);
       processedElements++;
+
+      element.querySelectorAll(criticalTextSelector).forEach((child) => {
+        try {
+          translateElementFn(child);
+          processedElements++;
+        } catch (err) {
+          failedElements++;
+          ErrorHandler.handleError('关键元素翻译', err, ErrorHandler.ERROR_TYPES.DOM_OPERATION);
+        }
+      });
     } catch (err) {
       failedElements++;
       ErrorHandler.handleError('关键元素翻译', err, ErrorHandler.ERROR_TYPES.DOM_OPERATION);

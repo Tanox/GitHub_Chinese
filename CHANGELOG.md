@@ -9,10 +9,18 @@
 - 构建边界由黑名单改为白名单：`moduleGraph.cjs` 仅放行 `userscript`/`dictionaries`/`utils`，未登记根级目录构建告警且不打包。
 - 规范同步：`coding-style` §1.2 新增门面约定、§8 新增同域后缀约定、§13 更新拆分实践；`architecture` 与 `project` 目录树、构建边界描述与量化指标回写。
 
+### Fixed（T40 页面加载不完整）
+- 用户脚本在 GitHub 上会导致页面加载不完整：翻译器原先对每个候选元素把**全部子元素** `removeChild` 到 `DocumentFragment`、递归翻译后再逐个回插，等于对整棵子树做搬迁。GitHub 是 React + 大量 MutationObserver 的页面，结构被反复摘除重插会打断组件渲染（页面停在骨架屏），并产生海量 `childList` 记录反过来触发翻译，形成卡顿循环。现改为**只改写元素自身的直接文本节点 `nodeValue`**，不搬移、不摘除、不重排任何元素节点，子元素由选择器独立命中。
+- 候选元素判定不再为每个元素遍历整棵子树：`shouldTranslateElement` 改用「直接文本子节点」判定，替代原 `element.textContent.trim()`；隐藏判定由逐元素 `getComputedStyle` 改为 `Element.checkVisibility()`（不支持时回退样式判定），消除数千次强制样式计算。
+- 虚拟 DOM 内容指纹不再对容器计算 `textContent`：`childElementCount ≥ 8` 的元素跳过哈希（容器内容变化由其子元素承担），避免在 `main`/`div`/`li` 上做 O(子树) 的字符串拼接与哈希。
+- Trie 部分匹配加 120 字符上限，长段落不再做 O(长度 × 最长键) 的扫描；`Trie.findAllMatches` 去掉逐字符字符串拼接，改为命中时切片。
+- 增量翻译恢复：`translationTrigger` 传入的关键区域容器现在会在范围内展开为可翻译元素集合（`elementSelector.getElementsToTranslate(root)`），兜底路径同步展开关键区域内的文本元素。
+- 新增 `tests/element-translator.test.mjs`（8 用例）锁定上述约束：翻译只改文本节点、子元素实例与数量不变、空白保留、父元素不递归改写子元素、hidden 跳过、容器不计算指纹、长文本不做部分匹配。
+
 ### Removed
 - `src/utils/tools/autoUpdater.js`、`src/utils/tools/index.js`、`src/utils/utils.js`、`src/utils/stringUtils.js`、`src/utils/domUtils.js`、`src/utils/urlUtils.js`、`src/utils/string/object.js`。
 
-> 本次重构未变更版本号、未发布；待 Next 构建与集成测试在 CI 全绿后按 SemVer 评估发版。
+> 本次重构与修复未变更版本号、未发布；待 Next 构建与集成测试在 CI 全绿后按 SemVer 评估发版。
 
 ---
 ## [1.13.35] - 2026-11-22
