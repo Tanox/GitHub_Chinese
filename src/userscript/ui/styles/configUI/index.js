@@ -1,6 +1,6 @@
 /**
  * GitHub 中文翻译配置界面样式模块
- * @file configUI.styles.js
+ * @file src\userscript\ui\styles\configUI\index.js
  */
 
 import { baseStyles } from './base.js';

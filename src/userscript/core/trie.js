@@ -1,6 +1,6 @@
 /**
  * Trie树数据结构模块
- * @file trie.js
+ * @file src\userscript\core\trie.js
  * @version 1.13.34
  * @date 2026-06-09
  * @author Sut

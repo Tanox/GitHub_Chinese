@@ -1,6 +1,6 @@
 /**
  * GitHub 中文翻译配置界面模块
- * @file configUI.js
+ * @file src\userscript\ui\configUI\index.js
  */
 
 import { CONFIG } from '../../config/index.js';

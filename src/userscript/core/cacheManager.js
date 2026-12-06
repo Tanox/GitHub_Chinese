@@ -1,6 +1,6 @@
 /**
  * LRU缓存管理模块
- * @file cacheManager.js
+ * @file src\userscript\core\cacheManager.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut

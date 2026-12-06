@@ -1,6 +1,6 @@
 /**
  * 翻译核心主模块
- * @file translationCore/index.js
+ * @file src\userscript\translation-core\index.js
  */
 import { CONFIG } from '../config/index.js';
 import { ErrorHandler } from '../core/errorHandler/index.js';

@@ -1,10 +1,20 @@
 /**
  * DOM观察器元素检查模块
  * @file src/userscript/page-monitor/domObserver/elementChecker.js
+ * @description 忽略 / 重要元素判定：按页面模式走内置规则，结果写入 WeakMap 缓存。
+ *   此前的 ignoreElements / importantElements 参数恒由调用方传空数组，
+ *   相关配置表已删除，函数签名同步收敛。
  */
 import { pageAnalyzer } from '../pageAnalyzer.js';
 
-export function isElementIgnored(target, ignoreElements, elementCheckCache, pageMode) {
+/**
+ * 判断元素是否应忽略（脚本 / 代码 / 终端等）
+ * @param {Node} target - 目标节点
+ * @param {WeakMap<Element, boolean>} [elementCheckCache] - 判定缓存
+ * @param {string} [pageMode] - 页面模式
+ * @returns {boolean} 是否忽略
+ */
+export function isElementIgnored(target, elementCheckCache, pageMode) {
   if (target.nodeType !== Node.ELEMENT_NODE) {
     return false;
   }
@@ -15,13 +25,7 @@ export function isElementIgnored(target, ignoreElements, elementCheckCache, page
     return elementCheckCache.get(element);
   }
 
-  let shouldIgnore = ignoreElements.some((selector) => {
-    try {
-      return element.matches(selector);
-    } catch (_e) {
-      return false;
-    }
-  });
+  let shouldIgnore = false;
 
   if (!shouldIgnore && pageMode) {
     switch (pageMode) {
@@ -53,7 +57,14 @@ export function isElementIgnored(target, ignoreElements, elementCheckCache, page
   return shouldIgnore;
 }
 
-export function isElementImportant(target, importantElements, elementCheckCache, pageMode) {
+/**
+ * 判断元素是否属于「重要内容」（评论正文、wiki 正文、搜索结果等）
+ * @param {Element} target - 目标元素
+ * @param {WeakMap<Element, boolean>} [elementCheckCache] - 判定缓存
+ * @param {string} [pageMode] - 页面模式
+ * @returns {boolean} 是否重要
+ */
+export function isElementImportant(target, elementCheckCache, pageMode) {
   if (pageMode && pageAnalyzer.shouldSkipElementByPageMode(target, pageMode)) {
     return false;
   }
@@ -62,13 +73,7 @@ export function isElementImportant(target, importantElements, elementCheckCache,
     return elementCheckCache.get(target);
   }
 
-  let isImportant = importantElements.some((selector) => {
-    try {
-      return target.matches(selector);
-    } catch (_e) {
-      return false;
-    }
-  });
+  let isImportant = false;
 
   if (!isImportant && pageMode) {
     switch (pageMode) {

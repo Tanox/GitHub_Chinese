@@ -1,6 +1,6 @@
 /**
  * 页面模式检测模块
- * @file translationCore/pageModeDetector.js
+ * @file src\userscript\translation-core\pageModeDetector.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut

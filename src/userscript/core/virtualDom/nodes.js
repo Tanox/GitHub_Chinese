@@ -4,7 +4,7 @@
  */
 
 import { CONFIG } from '../../config/index.js';
-import { VirtualNode } from '../virtualNode.js';
+import { VirtualNode } from './node.js';
 import { NODES_REMOVE_RATIO } from './constants.js';
 import { pickOldestNodeIds, removeNodes } from './cleanup.js';
 

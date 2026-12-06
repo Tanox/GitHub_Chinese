@@ -10,6 +10,8 @@ export const BATCH_DELAY_MIN_MS = 50;
 export const NETWORK_INTERVAL_MIN_MS = 1000;
 export const NETWORK_INTERVAL_MAX_MS = 5000;
 export const BATCH_DELAY_FALLBACK_MS = 100;
+/** 翻译类错误持续出现时的最小批处理延迟（降速，避免错误雪崩） */
+export const BATCH_DELAY_TRANSLATION_MS = 200;
 
 export const ERROR_TYPES = {
   TRANSLATION: 'translation',

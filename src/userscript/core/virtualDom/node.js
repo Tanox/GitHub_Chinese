@@ -1,12 +1,12 @@
 /**
  * 虚拟DOM节点模块
- * @file virtualNode.js
+ * @file src/userscript/core/virtualDom/node.js
  * @version 1.13.34
  * @date 2026-06-10
  * @author Sut
  * @description 虚拟DOM节点类，表示一个DOM元素的虚拟映射
  */
-import { CONFIG } from '../config/index.js';
+import { CONFIG } from '../../config/index.js';
 
 const RANDOM_BASE = 36;
 const RANDOM_START_INDEX = 2;

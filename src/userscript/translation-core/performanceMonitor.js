@@ -1,6 +1,6 @@
 /**
  * 性能监控模块
- * @file translationCore/performanceMonitor.js
+ * @file src\userscript\translation-core\performanceMonitor.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut

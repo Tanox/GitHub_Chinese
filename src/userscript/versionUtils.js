@@ -1,6 +1,6 @@
 /**
  * 版本工具模块
- * @file versionUtils.js
+ * @file src\userscript\versionUtils.js
  * @version 1.9.24
  * @date 2026-09-19
  * @author Sut

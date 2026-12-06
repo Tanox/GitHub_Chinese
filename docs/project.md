@@ -109,13 +109,15 @@ GitHub_Chinese/
 - `pathListener.js`：监听路由变化，检测 SPA 页面切换
 - `pageAnalyzer.js`：分析页面类型，确定翻译策略
 - `translationTrigger.js`：节流触发翻译
+- `state.js`：页面监控运行状态（路径 / 模式 / 卸载标记 / DOM 缓存）
 
 ### 3. core（基础设施）
 
 - `cacheManager.js`：LRU 缓存，减少重复翻译
 - `trie.js`：Trie 树结构，加速部分匹配查询
-- `errorHandler.js`（+ `errorHandler/constants.js`、`recovery.js`）：分级错误处理与恢复
-- `virtualDom.js`（+ `virtualDom/manager.js`、`constants.js`）、`virtualNode.js`：减少真实 DOM 操作
+- `errorHandler/`：分级错误处理与恢复（`index.js` / `constants.js`）
+- `virtualDom/`：虚拟 DOM 优化（`index.js` / `manager.js` / `node.js` / `nodes.js` / `constants.js`）
+- `pageLifecycle.js`：页面卸载事件统一注册
 
 ### 4. ui（用户界面，`src/userscript/ui/`）
 
@@ -123,7 +125,8 @@ GitHub_Chinese/
 - `configUI/store.js`：用户配置持久化（`localStorage` + 轻量混淆）
 - `configUI/renderer.js`：面板 DOM 渲染
 - `configUI/bootstrap.js`：浮动入口按钮与用户脚本菜单命令
-- `components/performanceMonitor.js`：性能监控面板
+- `components/dom.js`：配置面板 DOM 构建原语（分区 / 行 / 勾选项 / 文字行）
+- `components/perfPanel.js`：性能监控面板
 - `styles/configUI/*`：面板样式（base / buttons / components）
 
 ### 5. 采集工作台（Next.js）
@@ -203,16 +206,17 @@ npm test                  # lint → lint:length → build → test:unit
 
 ### 量化指标
 
-量化指标随发版由对应命令实算，**禁止手填**（最近实算：2026-12-04 翻译器 DOM 安全修复（T40）完成后；每次发版重新实算）：
+量化指标随发版由对应命令实算，**禁止手填**（最近实算：2026-12-06 用户脚本专项重构完成后；每次发版重新实算）：
 
 | 指标 | 数值 | 采集方式 |
 |------|------|---------|
 | `src/` 源码文件数 | 177 | 递归统计 `.js/.cjs/.mjs/.ts/.tsx/.css` |
-| `src/` 源码总行数 | 14887 | 同上 |
+| `src/` 源码总行数 | 13124 | 同上，按非空行计数 |
+| 用户脚本源码规模 | 66 文件 / 4983 行 | `src/userscript/**/*.js` |
 | 用户脚本纳入模块数 | 83 | `node scripts/build/build.cjs` 输出 |
 | 用户脚本孤立模块数 | 3（`utils/logger.js`、`utils/tools/dictionaryStats.js`、`utils/tools/stringExtractor.js`，均为工作台侧活代码） | 同上 |
 | 构建期循环引用 | 0 | 同上 |
-| 用户脚本产物大小 | 191.36 KB（build.cjs 输出） | `build/GitHub_zh-cn.user.js` |
+| 用户脚本产物大小 | 190.41 KB（build.cjs 输出） | `build/GitHub_zh-cn.user.js` |
 | 翻译词典词条数 | 459 | `mergeAllDictionaries()` 合并计数 |
 | 词典模块数 | 12 | `src/dictionaries/**/*.js` |
 | 原型资源数 | 3 个自包含 HTML（prototype / wireframes / app） | `prototype/` |

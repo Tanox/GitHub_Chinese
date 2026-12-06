@@ -1,6 +1,6 @@
 /**
  * 版本更新检查模块
- * @file versionChecker.js
+ * @file src\userscript\versionChecker\index.js
  */
 import { CONFIG } from '../config/index.js';
 import { sanitizeErrorMessage } from '../../utils/string/security.js';

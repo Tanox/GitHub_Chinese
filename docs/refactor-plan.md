@@ -300,3 +300,33 @@ build:userscript / test:unit 门禁；单元测试 178 用例全绿。
    （`core/pageLifecycle.js`），三处回调体保留各自语义——三者的清理对象不同，强行合并会引入耦合。
 
 **最终指标**：177 文件 / 14902 行 / 83 模块 / 190.74 KB / 0 跨文件重复函数 / 178 测试用例全绿。
+
+---
+
+## 10. 用户脚本专项重构（2026-12-06）
+
+范围仅 `src/userscript`（66 文件 / 5866 行），不改架构、不 bump 版本。先做三份量化审查
+（`.tmp/audit-userscript.mjs` 导出使用率、`.tmp/audit-config.mjs` 配置键读取率、`.tmp/audit-graph.mjs`
+模块图），据数据定动作：
+
+| 维度 | 实测结论 | 动作 |
+|------|----------|------|
+| 配置键 | 33 个 performance 键中 9 个零读取，另有 2 个被读取但未定义 | 删 9 个死键，补 `cacheCleanupInterval` / `maxNodeCacheSize` |
+| 配置块 | `CONFIG.externalTranslation` 整块零引用；`getVersionFromComment` 无调用 | 整块删除 |
+| 配置表 | `config/elements.js` 126 行，`importantElements` / `ignoreElements` 的消费者恒传空数组 | 删文件，同时删 `elementChecker` 的两个死参数 |
+| 中继层 | `domObserver` 4 个纯转发方法零外部调用 | 删除方法与对应 import |
+| 假开关 | `enableFullTranslation` 只写不读；`enableVirtualDom` 只在面板存取 | 前者改为真实批延迟下限，后者由 `batchProcessor` 读取 |
+| 命名 | `core/virtualNode.js` 与 `core/virtualDom/` 割裂；`page-monitor/cacheManager.js` 与 `core/cacheManager.js` 同名不同物 | 前者 `git mv` 进 `virtualDom/node.js`，后者改名 `state.js`（`pageMonitorState`） |
+| UI | `configUI/renderer.js` 与 `perfPanel.js` 各自拼装 section/item 结构 | 抽 `ui/components/dom.js` 四原语 |
+| 注释 | 19 处 `@file` 与真实路径不符（多为 REF-5 改名遗留） | 统一为 `src/userscript/<路径>` |
+
+**验证**：lint / check-file-length / typecheck / 版本一致性 / `build:userscript` / `validate` / `node --test`
+（186 用例）全绿；产物 190.41 KB（194982 B）、83 模块；`src/userscript` 66 文件 / 4983 行（−15.1%）。
+
+**执行中修掉的问题**：`git mv` 后 `core/virtualDom/node.js` 的 `../config/index.js` 少退一层，
+`node --test` 报 `ERR_MODULE_NOT_FOUND` 而 build 未暴露，已改为 `../../config/index.js`，并加了一次
+全量相对 import 存在性校验（0 断裂）。
+
+**有意不处理**：`translation-core/lifecycle.js` 的 `CLEANUP_INTERVAL_MS = 120000` 与
+`core/virtualDom/constants.js` 同名常量值与语义均不同（前者是定时清理节拍，后者是节点级缓存回收阈值），
+合并会耦合两条独立生命周期。

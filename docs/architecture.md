@@ -95,7 +95,7 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 - **pathListener.js**：监听 URL 路径变化
 - **translationTrigger.js**：管理翻译触发和节流
 - **pageAnalyzer.js**：分析页面类型和关键区域
-- **cacheManager.js**：管理页面监控中的缓存
+- **state.js**：页面监控运行状态（路径、模式、卸载标记、DOM 缓存）
 - **index.js**：页面监控主入口
 
 #### 2.2.3 核心功能
@@ -151,9 +151,10 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 
 #### 2.5.2 组件组成
 - **cacheManager.js**：LRU 缓存管理器
-- **errorHandler.js**：统一错误处理
+- **errorHandler/**：统一错误处理（`index.js` + `constants.js`）
 - **trie.js**：Trie 树数据结构
-- **virtualDom.js**：虚拟 DOM 优化
+- **virtualDom/**：虚拟 DOM 优化（`manager.js` / `node.js` / `nodes.js` / `constants.js`）
+- **pageLifecycle.js**：页面卸载事件统一注册
 
 ### 2.6 主入口 (main/index.js)
 
@@ -271,7 +272,7 @@ main/index.js
 │   ├── domObserver
 │   ├── translationTrigger
 │   ├── pageAnalyzer
-│   └── cacheManager
+│   └── state
 ├── configUI (ui/)
 └── dictionaries
 └── core (cache, trie, virtualDom, etc)
@@ -360,7 +361,7 @@ GitHub_Chinese/
 ├── src/                              # 源码根目录
 │   ├── userscript/                   # 用户脚本引擎
 │   │   ├── main/                     # index.js 薄入口 + lifecycle.js 生命周期编排
-│   │   ├── core/                     # cacheManager / errorHandler(+/*) / trie / virtualDom(+/*) / virtualNode
+│   │   ├── core/                     # cacheManager / errorHandler(+/*) / trie / virtualDom(+/*) / pageLifecycle
 │   │   ├── translation-core/         # 翻译核心引擎
 │   │   │   ├── dictionaryManager.js  # 词典加载、哈希索引、Trie 与缓存查询
 │   │   │   ├── elementTranslator/    # 门面 index.js + stats / critical 分片（单元素翻译）

@@ -1,6 +1,6 @@
 /**
  * 更新通知模块
- * @file updateNotification.js
+ * @file src\userscript\updateNotification\index.js
  */
 import { CONFIG } from '../config/index.js';
 import { updateStore } from './store.js';

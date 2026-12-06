@@ -26,7 +26,7 @@
 'use strict';
 /**
  * 版本信息模块
- * @file version.js
+ * @file src\userscript\version.js
  * @version 1.13.35
  * @date 2026-11-07
  * @author Sut
@@ -48,149 +48,30 @@ const VERSION = '1.13.35';
 const BUILD_DATE = '2026-11-07';
 
 /**
- * GitHub 元素选择器列表配置
- * @file src/userscript/config/elements.js
- */
-
-const importantElements = [
-  '.HeaderNavlink',
-  '.js-selected-navigation-item',
-  '.js-issue-title',
-  '.js-commit-message',
-  '.js-details-container',
-  '.js-comment-body',
-  '.js-activity-item',
-  '.js-blob-content',
-  '.js-repo-description',
-  '.js-issue-row',
-  '.js-pinned-issue-list-item',
-  '.js-project-card-content',
-  '.js-user-profile-bio',
-  '.js-header-search-input',
-  '.js-file-line',
-  '.Header-link',
-  '.TabNav-link',
-  '.UnderlineNav-link',
-  '.Label',
-  '.btn-primary',
-  '.btn-secondary',
-  '.TimelineItem-body',
-  '.Box-title',
-  '.Subhead-heading',
-  '.f4',
-  '.f5',
-  '.text-bold',
-  '.text-semibold',
-  '.avatar-user',
-  '.contributor-avatar',
-  '.commit-author',
-  '.issue-author',
-];
-
-const ignoreElements = [
-  'script',
-  'style',
-  'link',
-  'meta',
-  'svg',
-  'canvas',
-  'pre',
-  'code',
-  'kbd',
-  'samp',
-  '.blob-code-inner',
-  '.file-line',
-  '.highlight',
-  '.language-*',
-  '.mermaid',
-  '.mathjax',
-  '.js-zeroclipboard-button',
-  '.js-minimizable-content',
-  '.reponav-dropdown',
-  '.dropdown-caret',
-  '.avatar',
-  '.emoji',
-  '.blob-code',
-  '.blob-code-marker',
-  '.blob-num',
-  '.blob-num-hunk',
-  '.diff-line',
-  '.diff-addition',
-  '.diff-deletion',
-  '.diff-header',
-  '.line-comment',
-  '.inline-comment',
-  '.commit-diff-title',
-  '.copyable-area',
-  '.copy-button',
-  '.token',
-  '.syntax--',
-  '.octicon',
-  '.github-icon',
-  '.icon',
-  '.spinner',
-  '.timestamp',
-  '.time-ago',
-  '.relative-time',
-  '.local-time',
-  '.sha',
-  '.shortsha',
-  '.commit-sha',
-  '.blob-sha',
-  '.username',
-  '.login',
-  '.user-mention',
-  '.team-mention',
-  '.repo-name',
-  '.repo-name',
-  '.branch-name',
-  '.tag-name',
-  '.file-name',
-  '.file-path',
-  '.directory',
-  '.folder',
-  '.language-color',
-  '.repo-language-color',
-  '.color-block',
-  '.progress-bar',
-  '.meter',
-  '.counter',
-  '.number',
-  '.size',
-  '.bytes',
-  '.count',
-  '.stat',
-  '.statistic',
-  '.code-search-result-match',
-  '.search-match',
-  '.highlighted-text',
-  '.notification-indicator',
-  '.notification-badge',
-  '.notification-count',
-  '.unread-indicator',
-  '.new-indicator',
-  '.badge',
-  '.label',
-];
-
-/**
  * 性能相关配置
  * @file src/userscript/config/performance.js
+ * @description 仅保留有实际读取点的配置项；零读取的键已删除（避免「配置看着有、行为不生效」）。
+ *   读取点由 `grep` 全量核对，新增键必须同时落地消费代码。
  */
-
 const performanceConfig = {
-  enableDeepObserver: true,
+  // 翻译
   enablePartialMatch: true,
   maxDictSize: 2000,
   enableTranslationCache: true,
+  minTextLengthToTranslate: 3,
+
+  // 批处理与节流
   batchSize: 50,
   batchDelay: 0,
   logTiming: false,
-  cacheExpiration: 3600000, // 缓存过期时间（毫秒）
-  minTextLengthToTranslate: 3, // 最小翻译文本长度
-  minTranslateInterval: 500, // 最小翻译间隔（毫秒）
-  observeAttributes: true, // 是否观察属性变化
-  observeSubtree: true, // 是否观察子树变化
+  minTranslateInterval: 500,
+  useSmartThrottling: true,
+
+  // DOM 观察
+  observeAttributes: true,
+  observeSubtree: true,
+  ignoreCharacterDataMutations: false,
+  ignoreAttributeMutations: false,
   importantAttributes: [
     'title',
     'alt',
@@ -198,29 +79,25 @@ const performanceConfig = {
     'placeholder',
     'data-hovercard-url',
     'data-hovercard-type',
-  ], // 重要的属性列表
-  importantElements,
-  ignoreElements,
-  mutationThreshold: 30, // 单次突变数量阈值
-  contentChangeWeight: 1, // 内容变化权重
-  importantChangeWeight: 2, // 重要变化权重
-  translationTriggerRatio: 0.3, // 触发翻译的变化比例
-  enableVirtualDom: true, // 是否启用虚拟DOM优化
-  virtualDomCleanupInterval: 60000, // 虚拟DOM清理间隔（毫秒）
-  virtualDomNodeTimeout: 3600000, // 虚拟DOM节点超时时间（毫秒）
-  useSmartThrottling: true, // 启用智能节流
-  ignoreCharacterDataMutations: false, // 是否忽略字符数据变化（用于性能优化）
-  ignoreAttributeMutations: false, // 是否忽略属性变化（用于性能优化）
-  minContentChangesToTrigger: 3, // 触发翻译的最小内容变化数
-  maxMutationProcessing: 50, // 单次处理的最大突变数
-  enableFullTranslation: true, // 是否启用完整翻译模式
-  networkRequestInterval: 1000, // 网络请求间隔（毫秒）
-  maxTranslationErrorCount: 10, // 最大翻译错误数
-  maxDomErrorCount: 20, // 最大DOM操作错误数
-  maxDictionaryErrorCount: 5, // 最大词典错误数
-  maxNetworkErrorCount: 3, // 最大网络错误数
-  maxPerformanceErrorCount: 15, // 最大性能错误数
-  maxOtherErrorCount: 25, // 最大其他错误数
+  ],
+  mutationThreshold: 30,
+  maxMutationProcessing: 50,
+
+  // 虚拟 DOM
+  enableVirtualDom: true,
+
+  // 页面监控状态
+  cacheCleanupInterval: 30000,
+  maxNodeCacheSize: 1000,
+
+  // 网络与错误阈值
+  networkRequestInterval: 1000,
+  maxTranslationErrorCount: 10,
+  maxDomErrorCount: 20,
+  maxDictionaryErrorCount: 5,
+  maxNetworkErrorCount: 3,
+  maxPerformanceErrorCount: 15,
+  maxOtherErrorCount: 25,
 };
 
 /**
@@ -267,27 +144,9 @@ const pagePatternsConfig = {
 
 /**
  * GitHub 中文翻译配置文件
- * @file config.js
+ * @file src/userscript/config/index.js
+ * @description 用户脚本的唯一配置入口：版本、调试、更新检查、性能与选择器配置。
  */
-
-// 定义greasemonkeyInfo以避免未定义错误
-const greasemonkeyInfo = typeof window === 'undefined' ? {} : (window.GM_info ?? {});
-
-/**
- * 从用户脚本头部注释中提取版本号
- * @returns {string} 版本号
- */
-function getVersionFromComment() {
-  try {
-    const versionMatch = greasemonkeyInfo?.script?.version;
-    if (versionMatch) {
-      return versionMatch;
-    }
-    return VERSION;
-  } catch (_e) {
-    return VERSION;
-  }
-}
 
 /**
  * 配置对象，包含所有可配置项
@@ -302,14 +161,6 @@ const CONFIG = {
     intervalHours: 24,
     scriptUrl: 'https://github.com/Tanox/GitHub_Chinese/raw/main/build/GitHub_zh-cn.user.js',
     autoUpdateVersion: true,
-  },
-  externalTranslation: {
-    enabled: false,
-    minLength: 20,
-    maxLength: 500,
-    timeout: 3000,
-    requestInterval: 500,
-    cacheSize: 500,
   },
   performance: performanceConfig,
   selectors: selectorsConfig,
@@ -357,6 +208,8 @@ const BATCH_DELAY_MIN_MS = 50;
 const NETWORK_INTERVAL_MIN_MS = 1000;
 const NETWORK_INTERVAL_MAX_MS = 5000;
 const BATCH_DELAY_FALLBACK_MS = 100;
+/** 翻译类错误持续出现时的最小批处理延迟（降速，避免错误雪崩） */
+const BATCH_DELAY_TRANSLATION_MS = 200;
 
 const ERROR_TYPES = {
   TRANSLATION: 'translation',
@@ -1192,7 +1045,7 @@ function mergeAllDictionaries() {
 
 /**
  * LRU缓存管理模块
- * @file cacheManager.js
+ * @file src\userscript\core\cacheManager.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut
@@ -1305,7 +1158,7 @@ class CacheManager {
 
 /**
  * Trie树数据结构模块
- * @file trie.js
+ * @file src\userscript\core\trie.js
  * @version 1.13.34
  * @date 2026-06-09
  * @author Sut
@@ -1753,7 +1606,7 @@ const dictionaryManager = {
 
 /**
  * 错误处理模块
- * @file errorHandler.js
+ * @file src\userscript\core\errorHandler\index.js
  * @version 1.13.34
  */
 
@@ -1857,7 +1710,12 @@ const ErrorHandler = {
     // 根据错误类型采取不同的紧急措施
     switch (type) {
       case this.ERROR_TYPES.TRANSLATION:
-        CONFIG.performance.enableFullTranslation = false;
+        // 翻译类错误持续出现时降速，避免错误雪崩；
+        // 此前这里只写入未被任何代码读取的 enableFullTranslation 开关，等于没有措施
+        CONFIG.performance.batchDelay = Math.max(
+          CONFIG.performance.batchDelay || 0,
+          BATCH_DELAY_TRANSLATION_MS,
+        );
         break;
       case this.ERROR_TYPES.DOM_OPERATION:
         CONFIG.performance.batchDelay = Math.max(
@@ -1925,7 +1783,7 @@ ErrorHandler.init();
 
 /**
  * 页面模式检测模块
- * @file translationCore/pageModeDetector.js
+ * @file src\userscript\translation-core\pageModeDetector.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut
@@ -2069,7 +1927,7 @@ function removeNodes(manager, ids) {
 
 /**
  * 虚拟DOM节点模块
- * @file virtualNode.js
+ * @file src/userscript/core/virtualDom/node.js
  * @version 1.13.34
  * @date 2026-06-10
  * @author Sut
@@ -2534,7 +2392,7 @@ class VirtualDomManager {
 
 /**
  * 虚拟DOM模块
- * @file virtualDom.js
+ * @file src\userscript\core\virtualDom\index.js
  */
 
 const virtualDomManager = new VirtualDomManager();
@@ -2856,7 +2714,7 @@ function isNumericOrSpecialOnly(text) {
 
 /**
  * 翻译元素选择模块
- * @file translationCore/elementSelector.js
+ * @file src\userscript\translation-core\elementSelector.js
  */
 
 const elementSelector = {
@@ -3058,7 +2916,7 @@ function translateCriticalElements(translateElementFn) {
 
 /**
  * 元素翻译模块
- * @file translationCore/elementTranslator.js
+ * @file src\userscript\translation-core\elementTranslator\index.js
  * @version 1.13.36
  * @description 只对元素自身的直接文本节点做原地替换：不搬移、不摘除、不递归子元素。
  *   旧实现把每个子元素 removeChild 到 fragment 再递归回插，等于对整棵子树做搬迁，
@@ -3131,7 +2989,7 @@ const elementTranslator = {
 
 /**
  * 性能监控模块
- * @file translationCore/performanceMonitor.js
+ * @file src\userscript\translation-core\performanceMonitor.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut
@@ -3367,7 +3225,12 @@ const cacheController = {
  */
 
 async function processElementsInBatches(inputElements, getCurrentPageModeConfig) {
-  const elements = virtualDomManager.processElements(inputElements);
+  // 开关此前只存在于配置面板、没有任何代码读取，属于「假开关」；
+  // 关闭时跳过虚拟 DOM 的状态判定，直接用候选集合翻译
+  const elements =
+    CONFIG.performance?.enableVirtualDom === false
+      ? Array.from(inputElements || [])
+      : virtualDomManager.processElements(inputElements);
   const modeConfig = getCurrentPageModeConfig();
   const batchSize = modeConfig.batchSize || CONFIG.performance?.batchSize || 50;
   const delay = CONFIG.performance?.batchDelay || 0;
@@ -3573,7 +3436,7 @@ function startCacheCleanupTimer(translationCore) {
 
 /**
  * 翻译核心主模块
- * @file translationCore/index.js
+ * @file src\userscript\translation-core\index.js
  */
 
 const translationCore = {
@@ -4002,7 +3865,7 @@ const buttonStyles = `
 
 /**
  * GitHub 中文翻译配置界面样式模块
- * @file configUI.styles.js
+ * @file src\userscript\ui\styles\configUI\index.js
  */
 
 /**
@@ -4023,8 +3886,100 @@ function addConfigUIStyles() {
 }
 
 /**
+ * 配置界面通用 DOM 构建原语
+ * @file src/userscript/ui/components/dom.js
+ * @description configUI/renderer 与 perfPanel 此前各自重复拼装 section / item 结构，
+ *   这里收敛为三个原语，保证两个面板的层级与类名一致。
+ */
+
+const SECTION_CLASS = 'github-i18n-config-section';
+const ITEM_CLASS = 'github-i18n-config-item';
+const LABEL_CLASS = 'github-i18n-config-label';
+const DEFAULT_EMOJI_COLOR = '#d29922';
+
+/**
+ * 创建配置分区（可选前置 emoji）
+ * @param {string} title - 分区标题
+ * @param {{emoji?: string, emojiColor?: string}} [options] - 标题前的 emoji
+ * @returns {HTMLElement} 分区元素
+ */
+function createSection(title, options = {}) {
+  const section = document.createElement('div');
+  section.className = SECTION_CLASS;
+
+  const heading = document.createElement('h4');
+  if (options.emoji) {
+    const badge = document.createElement('span');
+    badge.style.color = options.emojiColor || DEFAULT_EMOJI_COLOR;
+    badge.textContent = options.emoji;
+    heading.appendChild(badge);
+    heading.appendChild(document.createTextNode(` ${title}`));
+  } else {
+    heading.textContent = title;
+  }
+
+  section.appendChild(heading);
+  return section;
+}
+
+/**
+ * 创建一行配置项容器
+ * @returns {HTMLElement} 行容器
+ */
+function createItemRow() {
+  const row = document.createElement('div');
+  row.className = ITEM_CLASS;
+  return row;
+}
+
+/**
+ * 创建勾选项（label 包裹 checkbox 与文案）
+ * @param {{id: string, label: string, checked?: boolean}} item - 勾选项配置
+ * @returns {HTMLElement} 行容器
+ */
+function createCheckboxItem(item) {
+  const row = createItemRow();
+
+  const label = document.createElement('label');
+  label.className = LABEL_CLASS;
+
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.id = item.id;
+  input.checked = Boolean(item.checked);
+
+  label.appendChild(input);
+  label.appendChild(document.createTextNode(item.label));
+  row.appendChild(label);
+
+  return row;
+}
+
+/**
+ * 创建「标签 + 数值」行（数值元素由调用方后续填充）
+ * @param {string} labelText - 标签文案
+ * @param {string} valueId - 数值元素 id
+ * @returns {{row: HTMLElement, value: HTMLElement}} 行容器与数值元素
+ */
+function createTextItem(labelText, valueId) {
+  const row = createItemRow();
+
+  const label = document.createElement('span');
+  label.className = LABEL_CLASS;
+  label.textContent = labelText;
+
+  const value = document.createElement('span');
+  value.id = valueId;
+
+  row.appendChild(label);
+  row.appendChild(value);
+
+  return { row, value };
+}
+
+/**
  * GitHub 中文翻译性能监控组件
- * @file performanceMonitor.js
+ * @file src/userscript/ui/components/perfPanel.js
  * @version 1.13.34
  * @date 2026-09-23
  * @author Sut
@@ -4039,16 +3994,7 @@ const NO_DATA_FEEDBACK_MS = 1500;
  * @returns {HTMLElement} 性能监控区域元素
  */
 function createPerformanceMonitoringSection() {
-  const section = document.createElement('div');
-  section.className = 'github-i18n-config-section';
-
-  const sectionTitle = document.createElement('h4');
-  const emojiSpan = document.createElement('span');
-  emojiSpan.style.color = '#d29922';
-  emojiSpan.textContent = '📊';
-  sectionTitle.appendChild(emojiSpan);
-  sectionTitle.appendChild(document.createTextNode(' 性能监控'));
-  section.appendChild(sectionTitle);
+  const section = createSection('性能监控', { emoji: '📊' });
 
   const perfGrid = document.createElement('div');
   perfGrid.className = 'github-i18n-perf-grid';
@@ -4092,23 +4038,12 @@ function createPerformanceMonitoringSection() {
   ];
 
   advancedStats.forEach((stat) => {
-    const itemDiv = document.createElement('div');
-    itemDiv.className = 'github-i18n-config-item';
-
-    const label = document.createElement('span');
-    label.className = 'github-i18n-config-label';
-    label.textContent = stat.label;
-
-    const value = document.createElement('span');
-    value.id = stat.id;
+    const { row, value } = createTextItem(stat.label, stat.id);
     value.style.fontFamily =
       '"JetBrains Mono", "SF Mono", SFMono-Regular, Menlo, Consolas, "Courier New", monospace';
     value.style.color = '#8b949e';
     value.textContent = '-';
-
-    itemDiv.appendChild(label);
-    itemDiv.appendChild(value);
-    advancedStatsDiv.appendChild(itemDiv);
+    advancedStatsDiv.appendChild(row);
   });
 
   section.appendChild(advancedStatsDiv);
@@ -4469,33 +4404,10 @@ const configRenderer = {
   },
 
   createConfigSection(title, items) {
-    const section = document.createElement('div');
-    section.className = 'github-i18n-config-section';
-
-    const sectionTitle = document.createElement('h4');
-    sectionTitle.textContent = title;
-    section.appendChild(sectionTitle);
+    const section = createSection(title);
 
     items.forEach((item) => {
-      const itemDiv = document.createElement('div');
-      itemDiv.className = 'github-i18n-config-item';
-
-      const label = document.createElement('label');
-      label.className = 'github-i18n-config-label';
-
-      const input = document.createElement('input');
-      input.type = item.type;
-      input.id = item.id;
-      if (item.checked !== undefined) {
-        input.checked = item.checked;
-      }
-
-      const textNode = document.createTextNode(item.label);
-
-      label.appendChild(input);
-      label.appendChild(textNode);
-      itemDiv.appendChild(label);
-      section.appendChild(itemDiv);
+      section.appendChild(createCheckboxItem(item));
     });
 
     return section;
@@ -4668,7 +4580,7 @@ const configBootstrap = {
 
 /**
  * GitHub 中文翻译配置界面模块
- * @file configUI.js
+ * @file src\userscript\ui\configUI\index.js
  */
 
 class ConfigUI {
@@ -4873,7 +4785,7 @@ function safeJSONStringify(obj, defaultValue = '{}') {
 
 /**
  * 版本工具模块
- * @file versionUtils.js
+ * @file src\userscript\versionUtils.js
  * @version 1.9.24
  * @date 2026-09-19
  * @author Sut
@@ -5080,7 +4992,7 @@ const updateRenderer = {
 
 /**
  * 更新通知模块
- * @file updateNotification.js
+ * @file src\userscript\updateNotification\index.js
  */
 
 const NOTIFICATION_AUTO_HIDE_MS = 20000;
@@ -5320,7 +5232,7 @@ const versionFetcher = {
 
 /**
  * 版本更新检查模块
- * @file versionChecker.js
+ * @file src\userscript\versionChecker\index.js
  */
 
 const DEFAULT_INTERVAL_HOURS = 24;
@@ -5438,19 +5350,18 @@ const versionChecker = {
 };
 
 /**
- * 页面监控缓存管理模块
- * @file pageMonitor/cacheManager.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 管理页面监控中的缓存
+ * 页面监控状态模块
+ * @file src/userscript/page-monitor/state.js
+ * @description 承载节点检查缓存与事件监听登记（供 stop() 统一注销）；
+ *   与 core/cacheManager.js（翻译结果 LRU 缓存）职责不同，故独立命名。
  */
 
-const pageMonitorCache = {
+const pageMonitorState = {
   nodeCheckCache: new Map(),
   lastCacheCleanupTime: Date.now(),
   cacheCleanupTimerId: null,
   eventListeners: [],
+  isPageUnloading: false,
 
   startCacheCleanupTimer() {
     this.stopCacheCleanupTimer();
@@ -5515,7 +5426,7 @@ const pageMonitorCache = {
 
 /**
  * 路径变化监听模块
- * @file pageMonitor/pathListener.js
+ * @file src\userscript\page-monitor\pathListener.js
  * @version 1.13.34
  * @date 2026-06-10
  * @author Sut
@@ -5553,7 +5464,7 @@ const pathListener = {
     }, CONFIG.routeChangeDelay || 500);
 
     window.addEventListener('popstate', popstateHandler);
-    pageMonitorCache.addEventListener({
+    pageMonitorState.addEventListener({
       target: window,
       type: 'popstate',
       handler: popstateHandler,
@@ -5600,442 +5511,6 @@ const pathListener = {
     }
   },
 };
-
-/**
- * 页面分析模块
- * @file pageMonitor/pageAnalyzer.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 分析页面类型和关键区域
- */
-
-const pageAnalyzer = {
-  isComplexPage() {
-    const complexPaths = [/\/pull\/\d+/, /\/issues\/\d+/, /\/blob\//, /\/commit\//, /\/compare\//];
-
-    return complexPaths.some((pattern) => pattern.test(window.location.pathname));
-  },
-
-  getQuickPathThresholdByPageMode(pageMode) {
-    const thresholds = {
-      search: 5,
-      issues: 4,
-      pullRequests: 4,
-      wiki: 6,
-      actions: 5,
-      codespaces: 3,
-    };
-    return thresholds[pageMode] || 3;
-  },
-
-  getModeSpecificThreshold(pageMode) {
-    const thresholds = {
-      issues: 0.35,
-      pullRequests: 0.35,
-      wiki: 0.4,
-      search: 0.3,
-      codespaces: 0.25,
-    };
-    return thresholds[pageMode];
-  },
-
-  getMinTextLengthByPageMode(pageMode) {
-    const lengths = {
-      issues: 4,
-      pullRequests: 4,
-      wiki: 5,
-      search: 3,
-    };
-    return lengths[pageMode] || CONFIG.performance?.minTextLengthToTranslate || 3;
-  },
-
-  shouldSkipElementByPageMode(element, pageMode) {
-    if (!element || !pageMode) return false;
-
-    if (
-      element.tagName === 'CODE' ||
-      element.tagName === 'SCRIPT' ||
-      element.tagName === 'STYLE' ||
-      element.classList.contains('blob-code')
-    ) {
-      return true;
-    }
-
-    switch (pageMode) {
-      case 'codespaces':
-        return (
-          element.classList.contains('terminal') ||
-          element.classList.contains('command-input') ||
-          element.dataset.terminal
-        );
-      case 'wiki':
-        return (
-          element.classList.contains('codehilite') ||
-          element.classList.contains('highlight') ||
-          element.closest('.highlight')
-        );
-      case 'issues':
-      case 'pullRequests':
-        return element.classList.contains('blob-code') || element.classList.contains('diff-line');
-      case 'search':
-        if (element.classList.contains('search-match')) {
-          return false;
-        }
-        return element.classList.contains('text-small') || element.classList.contains('link-gray');
-      default:
-        return false;
-    }
-  },
-
-  identifyKeyTranslationAreas() {
-    const keySelectors = [];
-    const path = window.location.pathname;
-
-    if (/\/pull\/\d+/.test(path) || /\/issues\/\d+/.test(path)) {
-      keySelectors.push('.js-discussion', '.issue-details', '.js-issue-title', '.js-issue-labels');
-    } else if (/\/blob\//.test(path)) {
-      keySelectors.push('.blob-wrapper', '.file-header', '.file-info');
-    } else if (/\/commit\//.test(path)) {
-      keySelectors.push('.commit-meta', '.commit-files', '.commit-body', '.commit-desc');
-    } else if (/\/notifications/.test(path)) {
-      keySelectors.push('.notifications-list', '.notification-shelf');
-    } else if (/\/actions/.test(path)) {
-      keySelectors.push('.workflow-run-list', '.workflow-jobs', '.workflow-run-header');
-    } else if (/\/settings/.test(path)) {
-      keySelectors.push('.settings-content', '.js-settings-content');
-    } else if (/\/projects/.test(path)) {
-      keySelectors.push('.project-layout', '.project-columns');
-    } else if (/\/wiki/.test(path)) {
-      keySelectors.push('.wiki-wrapper', '.markdown-body');
-    } else if (/\/search/.test(path)) {
-      keySelectors.push('.codesearch-results', '.search-title');
-    } else if (/\/orgs\//.test(path) || /\/users\//.test(path)) {
-      keySelectors.push(
-        '.org-profile',
-        '.profile-timeline',
-        '.user-profile-sticky-header',
-        '.user-profile-main',
-      );
-    } else if (/\/repos\/\w+\/\w+/.test(path)) {
-      keySelectors.push('.repository-content', '.repository-meta-content', '.readme');
-    } else {
-      keySelectors.push('.repository-content', '.profile-timeline', '.application-main', 'main');
-    }
-
-    const elements = [];
-    for (const selector of keySelectors) {
-      const element = document.querySelector(selector);
-      if (element) {
-        elements.push(element);
-      }
-    }
-
-    if (elements.length === 0) {
-      const genericSelectors = ['#js-pjax-container', '.application-main', 'main', 'body'];
-      for (const selector of genericSelectors) {
-        const element = document.querySelector(selector);
-        if (element) {
-          elements.push(element);
-          break;
-        }
-      }
-    }
-
-    return elements;
-  },
-};
-
-/**
- * DOM观察器元素检查模块
- * @file src/userscript/page-monitor/domObserver/elementChecker.js
- */
-
-function isElementIgnored(target, ignoreElements, elementCheckCache, pageMode) {
-  if (target.nodeType !== Node.ELEMENT_NODE) {
-    return false;
-  }
-
-  const element = target;
-
-  if (elementCheckCache && elementCheckCache.has(element)) {
-    return elementCheckCache.get(element);
-  }
-
-  let shouldIgnore = ignoreElements.some((selector) => {
-    try {
-      return element.matches(selector);
-    } catch (_e) {
-      return false;
-    }
-  });
-
-  if (!shouldIgnore && pageMode) {
-    switch (pageMode) {
-      case 'codespaces':
-        shouldIgnore =
-          element.classList.contains('terminal') ||
-          element.tagName === 'PRE' ||
-          element.classList.contains('command-input');
-        break;
-      case 'wiki':
-        if (element.tagName === 'PRE' && element.classList.contains('codehilite')) {
-          shouldIgnore = true;
-        }
-        break;
-      case 'search':
-        if (element.tagName === 'CODE' && !element.classList.contains('search-match')) {
-          shouldIgnore = true;
-        }
-        break;
-      default:
-        break;
-    }
-  }
-
-  if (elementCheckCache) {
-    elementCheckCache.set(element, shouldIgnore);
-  }
-
-  return shouldIgnore;
-}
-
-function isElementImportant(target, importantElements, elementCheckCache, pageMode) {
-  if (pageMode && pageAnalyzer.shouldSkipElementByPageMode(target, pageMode)) {
-    return false;
-  }
-
-  if (elementCheckCache && elementCheckCache.has(target)) {
-    return elementCheckCache.get(target);
-  }
-
-  let isImportant = importantElements.some((selector) => {
-    try {
-      return target.matches(selector);
-    } catch (_e) {
-      return false;
-    }
-  });
-
-  if (!isImportant && pageMode) {
-    switch (pageMode) {
-      case 'issues':
-      case 'pullRequests':
-        isImportant =
-          target.classList.contains('comment-body') ||
-          target.classList.contains('timeline-comment-header');
-        break;
-      case 'wiki':
-        isImportant =
-          target.classList.contains('markdown-body') ||
-          target.tagName === 'H1' ||
-          target.tagName === 'H2';
-        break;
-      case 'search':
-        isImportant = target.classList.contains('search-match') || target.classList.contains('f4');
-        break;
-      case 'codespaces':
-        isImportant = target.classList.contains('codespace-status');
-        break;
-      default:
-        break;
-    }
-  }
-
-  if (elementCheckCache) {
-    elementCheckCache.set(target, isImportant);
-  }
-
-  return isImportant;
-}
-
-/**
- * DOM观察器阈值常量
- * @file src/userscript/page-monitor/domObserver/constants.js
- */
-
-const PAGE_MODE_THRESHOLDS = {
-  issues: { contentWeight: 1, importantWeight: 2, minContent: 3 },
-  pullRequests: { contentWeight: 1, importantWeight: 2, minContent: 3 },
-  wiki: { contentWeight: 1, importantWeight: 2, minContent: 4 },
-  search: { contentWeight: 1, importantWeight: 2, minContent: 3 },
-  codespaces: { contentWeight: 1, importantWeight: 2, minContent: 2 },
-};
-
-/**
- * DOM观察器变化分析模块
- * @file src/userscript/page-monitor/domObserver/mutationAnalyzer.js
- */
-
-function isMutationContentRelated(mutation, pageMode) {
-  try {
-    if (mutation.type === 'characterData' && mutation.target.nodeType === Node.TEXT_NODE) {
-      const oldValue = mutation.oldValue || '';
-      const newValue = mutation.target.textContent || '';
-
-      if (oldValue.trim() === newValue.trim()) {
-        return false;
-      }
-
-      const minLength = pageAnalyzer.getMinTextLengthByPageMode(pageMode);
-      return (
-        oldValue !== newValue &&
-        (newValue.length >= minLength ||
-          oldValue.length >= minLength ||
-          Math.abs(newValue.length - oldValue.length) >= 3)
-      );
-    }
-
-    if (
-      mutation.type === 'childList' &&
-      (mutation.addedNodes.length > 0 || mutation.removedNodes.length > 0)
-    ) {
-      return Array.from(mutation.addedNodes).some((node) => {
-        if (node.nodeType === Node.ELEMENT_NODE) {
-          const element = node;
-          if (
-            element.tagName === 'SCRIPT' ||
-            element.tagName === 'STYLE' ||
-            element.tagName === 'META'
-          ) {
-            return false;
-          }
-          if (pageMode) {
-            switch (pageMode) {
-              case 'issues':
-              case 'pullRequests':
-                return (
-                  element.classList.contains('comment-body') ||
-                  element.classList.contains('timeline-comment') ||
-                  element.classList.contains('js-issue-title')
-                );
-              case 'wiki':
-                return (
-                  element.classList.contains('markdown-body') || /^H[1-6]$/.test(element.tagName)
-                );
-              case 'codespaces':
-                if (
-                  element.classList.contains('terminal') ||
-                  element.classList.contains('command-input')
-                ) {
-                  return false;
-                }
-                break;
-              case 'search':
-                return (
-                  element.classList.contains('search-result') ||
-                  element.classList.contains('search-match')
-                );
-              default:
-                return false;
-            }
-          }
-          return true;
-        }
-        return node.nodeType === Node.TEXT_NODE;
-      });
-    }
-
-    return false;
-  } catch (_error) {
-    return false;
-  }
-}
-
-function calculateMutationWeights(mutation, pageMode, elementCheckCaches) {
-  const config = PAGE_MODE_THRESHOLDS[pageMode] || PAGE_MODE_THRESHOLDS.search;
-  const caches = elementCheckCaches || {};
-  let contentChanges = 0;
-  let importantChanges = 0;
-  let shouldTrigger = false;
-
-  if (mutation.target) {
-    const isIgnored = isElementIgnored(mutation.target, [], caches.ignoredCache, pageMode);
-
-    if (!isIgnored) {
-      const isImportant = isElementImportant(mutation.target, [], caches.importantCache, pageMode);
-
-      if (isImportant) {
-        shouldTrigger = true;
-      }
-    }
-
-    if (mutation.type === 'attributes') {
-      const importantAttributes = ['id', 'class', 'href', 'title'];
-      if (importantAttributes.includes(mutation.attributeName)) {
-        importantChanges++;
-        if (importantChanges >= 3) {
-          shouldTrigger = true;
-        }
-      }
-    }
-
-    if (isMutationContentRelated(mutation, pageMode)) {
-      contentChanges++;
-      if (contentChanges >= Math.max(5, config.minContent)) {
-        shouldTrigger = true;
-      }
-    }
-  }
-
-  return { shouldTrigger, contentChanges, importantChanges };
-}
-
-function processMutationBatch(mutations, maxCheckCount, pageMode) {
-  // ignored / important 是两个独立的布尔判定，不能共用同一个 WeakMap：
-  // 否则先写入的 ignored=false 会让 isElementImportant 直接命中，重要元素永远无法触发翻译
-  const ignoredCache = new WeakMap();
-  const importantCache = new WeakMap();
-  let totalContentChanges = 0;
-  let totalImportantChanges = 0;
-
-  for (let i = 0; i < maxCheckCount; i++) {
-    const mutation = mutations[i];
-
-    if (mutation.type === 'characterData' && CONFIG.performance?.ignoreCharacterDataMutations) {
-      continue;
-    }
-    if (mutation.type === 'attributes' && CONFIG.performance?.ignoreAttributeMutations) {
-      continue;
-    }
-
-    const result = calculateMutationWeights(mutation, pageMode, {
-      ignoredCache,
-      importantCache,
-    });
-    totalContentChanges += result.contentChanges;
-    totalImportantChanges += result.importantChanges;
-
-    if (result.shouldTrigger) {
-      return {
-        shouldTrigger: true,
-        contentChanges: totalContentChanges,
-        importantChanges: totalImportantChanges,
-      };
-    }
-  }
-
-  return {
-    shouldTrigger: false,
-    contentChanges: totalContentChanges,
-    importantChanges: totalImportantChanges,
-  };
-}
-
-function checkWeightedThreshold(contentChanges, importantChanges, maxCheckCount, pageMode) {
-  const config = PAGE_MODE_THRESHOLDS[pageMode] || PAGE_MODE_THRESHOLDS.search;
-  const minContentChanges = config.minContent;
-
-  if (contentChanges < minContentChanges) {
-    return false;
-  }
-
-  const weightedChanges =
-    contentChanges * config.contentWeight + importantChanges * config.importantWeight;
-  const threshold = pageAnalyzer.getModeSpecificThreshold(pageMode) || 0.3;
-
-  return weightedChanges / maxCheckCount > threshold;
-}
 
 /**
  * DOM观察器配置与节点选择模块
@@ -6224,7 +5699,7 @@ function setupDomObserver(domObserver, translationTriggerCallback) {
         }
       };
       document.addEventListener('DOMContentLoaded', domLoadedHandler);
-      pageMonitorCache.addEventListener({
+      pageMonitorState.addEventListener({
         target: document,
         type: 'DOMContentLoaded',
         handler: domLoadedHandler,
@@ -6240,6 +5715,447 @@ function setupFallbackMonitoring() {
   if (CONFIG.debugMode) {
     console.log('[GitHub 中文翻译] 使用降级监控方案');
   }
+}
+
+/**
+ * 页面分析模块
+ * @file src\userscript\page-monitor\pageAnalyzer.js
+ * @version 1.9.21
+ * @date 2026-06-10
+ * @author Sut
+ * @description 分析页面类型和关键区域
+ */
+
+const pageAnalyzer = {
+  isComplexPage() {
+    const complexPaths = [/\/pull\/\d+/, /\/issues\/\d+/, /\/blob\//, /\/commit\//, /\/compare\//];
+
+    return complexPaths.some((pattern) => pattern.test(window.location.pathname));
+  },
+
+  getQuickPathThresholdByPageMode(pageMode) {
+    const thresholds = {
+      search: 5,
+      issues: 4,
+      pullRequests: 4,
+      wiki: 6,
+      actions: 5,
+      codespaces: 3,
+    };
+    return thresholds[pageMode] || 3;
+  },
+
+  getModeSpecificThreshold(pageMode) {
+    const thresholds = {
+      issues: 0.35,
+      pullRequests: 0.35,
+      wiki: 0.4,
+      search: 0.3,
+      codespaces: 0.25,
+    };
+    return thresholds[pageMode];
+  },
+
+  getMinTextLengthByPageMode(pageMode) {
+    const lengths = {
+      issues: 4,
+      pullRequests: 4,
+      wiki: 5,
+      search: 3,
+    };
+    return lengths[pageMode] || CONFIG.performance?.minTextLengthToTranslate || 3;
+  },
+
+  shouldSkipElementByPageMode(element, pageMode) {
+    if (!element || !pageMode) return false;
+
+    if (
+      element.tagName === 'CODE' ||
+      element.tagName === 'SCRIPT' ||
+      element.tagName === 'STYLE' ||
+      element.classList.contains('blob-code')
+    ) {
+      return true;
+    }
+
+    switch (pageMode) {
+      case 'codespaces':
+        return (
+          element.classList.contains('terminal') ||
+          element.classList.contains('command-input') ||
+          element.dataset.terminal
+        );
+      case 'wiki':
+        return (
+          element.classList.contains('codehilite') ||
+          element.classList.contains('highlight') ||
+          element.closest('.highlight')
+        );
+      case 'issues':
+      case 'pullRequests':
+        return element.classList.contains('blob-code') || element.classList.contains('diff-line');
+      case 'search':
+        if (element.classList.contains('search-match')) {
+          return false;
+        }
+        return element.classList.contains('text-small') || element.classList.contains('link-gray');
+      default:
+        return false;
+    }
+  },
+
+  identifyKeyTranslationAreas() {
+    const keySelectors = [];
+    const path = window.location.pathname;
+
+    if (/\/pull\/\d+/.test(path) || /\/issues\/\d+/.test(path)) {
+      keySelectors.push('.js-discussion', '.issue-details', '.js-issue-title', '.js-issue-labels');
+    } else if (/\/blob\//.test(path)) {
+      keySelectors.push('.blob-wrapper', '.file-header', '.file-info');
+    } else if (/\/commit\//.test(path)) {
+      keySelectors.push('.commit-meta', '.commit-files', '.commit-body', '.commit-desc');
+    } else if (/\/notifications/.test(path)) {
+      keySelectors.push('.notifications-list', '.notification-shelf');
+    } else if (/\/actions/.test(path)) {
+      keySelectors.push('.workflow-run-list', '.workflow-jobs', '.workflow-run-header');
+    } else if (/\/settings/.test(path)) {
+      keySelectors.push('.settings-content', '.js-settings-content');
+    } else if (/\/projects/.test(path)) {
+      keySelectors.push('.project-layout', '.project-columns');
+    } else if (/\/wiki/.test(path)) {
+      keySelectors.push('.wiki-wrapper', '.markdown-body');
+    } else if (/\/search/.test(path)) {
+      keySelectors.push('.codesearch-results', '.search-title');
+    } else if (/\/orgs\//.test(path) || /\/users\//.test(path)) {
+      keySelectors.push(
+        '.org-profile',
+        '.profile-timeline',
+        '.user-profile-sticky-header',
+        '.user-profile-main',
+      );
+    } else if (/\/repos\/\w+\/\w+/.test(path)) {
+      keySelectors.push('.repository-content', '.repository-meta-content', '.readme');
+    } else {
+      keySelectors.push('.repository-content', '.profile-timeline', '.application-main', 'main');
+    }
+
+    const elements = [];
+    for (const selector of keySelectors) {
+      const element = document.querySelector(selector);
+      if (element) {
+        elements.push(element);
+      }
+    }
+
+    if (elements.length === 0) {
+      const genericSelectors = ['#js-pjax-container', '.application-main', 'main', 'body'];
+      for (const selector of genericSelectors) {
+        const element = document.querySelector(selector);
+        if (element) {
+          elements.push(element);
+          break;
+        }
+      }
+    }
+
+    return elements;
+  },
+};
+
+/**
+ * DOM观察器元素检查模块
+ * @file src/userscript/page-monitor/domObserver/elementChecker.js
+ * @description 忽略 / 重要元素判定：按页面模式走内置规则，结果写入 WeakMap 缓存。
+ *   此前的 ignoreElements / importantElements 参数恒由调用方传空数组，
+ *   相关配置表已删除，函数签名同步收敛。
+ */
+
+/**
+ * 判断元素是否应忽略（脚本 / 代码 / 终端等）
+ * @param {Node} target - 目标节点
+ * @param {WeakMap<Element, boolean>} [elementCheckCache] - 判定缓存
+ * @param {string} [pageMode] - 页面模式
+ * @returns {boolean} 是否忽略
+ */
+function isElementIgnored(target, elementCheckCache, pageMode) {
+  if (target.nodeType !== Node.ELEMENT_NODE) {
+    return false;
+  }
+
+  const element = target;
+
+  if (elementCheckCache && elementCheckCache.has(element)) {
+    return elementCheckCache.get(element);
+  }
+
+  let shouldIgnore = false;
+
+  if (!shouldIgnore && pageMode) {
+    switch (pageMode) {
+      case 'codespaces':
+        shouldIgnore =
+          element.classList.contains('terminal') ||
+          element.tagName === 'PRE' ||
+          element.classList.contains('command-input');
+        break;
+      case 'wiki':
+        if (element.tagName === 'PRE' && element.classList.contains('codehilite')) {
+          shouldIgnore = true;
+        }
+        break;
+      case 'search':
+        if (element.tagName === 'CODE' && !element.classList.contains('search-match')) {
+          shouldIgnore = true;
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  if (elementCheckCache) {
+    elementCheckCache.set(element, shouldIgnore);
+  }
+
+  return shouldIgnore;
+}
+
+/**
+ * 判断元素是否属于「重要内容」（评论正文、wiki 正文、搜索结果等）
+ * @param {Element} target - 目标元素
+ * @param {WeakMap<Element, boolean>} [elementCheckCache] - 判定缓存
+ * @param {string} [pageMode] - 页面模式
+ * @returns {boolean} 是否重要
+ */
+function isElementImportant(target, elementCheckCache, pageMode) {
+  if (pageMode && pageAnalyzer.shouldSkipElementByPageMode(target, pageMode)) {
+    return false;
+  }
+
+  if (elementCheckCache && elementCheckCache.has(target)) {
+    return elementCheckCache.get(target);
+  }
+
+  let isImportant = false;
+
+  if (!isImportant && pageMode) {
+    switch (pageMode) {
+      case 'issues':
+      case 'pullRequests':
+        isImportant =
+          target.classList.contains('comment-body') ||
+          target.classList.contains('timeline-comment-header');
+        break;
+      case 'wiki':
+        isImportant =
+          target.classList.contains('markdown-body') ||
+          target.tagName === 'H1' ||
+          target.tagName === 'H2';
+        break;
+      case 'search':
+        isImportant = target.classList.contains('search-match') || target.classList.contains('f4');
+        break;
+      case 'codespaces':
+        isImportant = target.classList.contains('codespace-status');
+        break;
+      default:
+        break;
+    }
+  }
+
+  if (elementCheckCache) {
+    elementCheckCache.set(target, isImportant);
+  }
+
+  return isImportant;
+}
+
+/**
+ * DOM观察器阈值常量
+ * @file src/userscript/page-monitor/domObserver/constants.js
+ */
+
+const PAGE_MODE_THRESHOLDS = {
+  issues: { contentWeight: 1, importantWeight: 2, minContent: 3 },
+  pullRequests: { contentWeight: 1, importantWeight: 2, minContent: 3 },
+  wiki: { contentWeight: 1, importantWeight: 2, minContent: 4 },
+  search: { contentWeight: 1, importantWeight: 2, minContent: 3 },
+  codespaces: { contentWeight: 1, importantWeight: 2, minContent: 2 },
+};
+
+/**
+ * DOM观察器变化分析模块
+ * @file src/userscript/page-monitor/domObserver/mutationAnalyzer.js
+ */
+
+function isMutationContentRelated(mutation, pageMode) {
+  try {
+    if (mutation.type === 'characterData' && mutation.target.nodeType === Node.TEXT_NODE) {
+      const oldValue = mutation.oldValue || '';
+      const newValue = mutation.target.textContent || '';
+
+      if (oldValue.trim() === newValue.trim()) {
+        return false;
+      }
+
+      const minLength = pageAnalyzer.getMinTextLengthByPageMode(pageMode);
+      return (
+        oldValue !== newValue &&
+        (newValue.length >= minLength ||
+          oldValue.length >= minLength ||
+          Math.abs(newValue.length - oldValue.length) >= 3)
+      );
+    }
+
+    if (
+      mutation.type === 'childList' &&
+      (mutation.addedNodes.length > 0 || mutation.removedNodes.length > 0)
+    ) {
+      return Array.from(mutation.addedNodes).some((node) => {
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          const element = node;
+          if (
+            element.tagName === 'SCRIPT' ||
+            element.tagName === 'STYLE' ||
+            element.tagName === 'META'
+          ) {
+            return false;
+          }
+          if (pageMode) {
+            switch (pageMode) {
+              case 'issues':
+              case 'pullRequests':
+                return (
+                  element.classList.contains('comment-body') ||
+                  element.classList.contains('timeline-comment') ||
+                  element.classList.contains('js-issue-title')
+                );
+              case 'wiki':
+                return (
+                  element.classList.contains('markdown-body') || /^H[1-6]$/.test(element.tagName)
+                );
+              case 'codespaces':
+                if (
+                  element.classList.contains('terminal') ||
+                  element.classList.contains('command-input')
+                ) {
+                  return false;
+                }
+                break;
+              case 'search':
+                return (
+                  element.classList.contains('search-result') ||
+                  element.classList.contains('search-match')
+                );
+              default:
+                return false;
+            }
+          }
+          return true;
+        }
+        return node.nodeType === Node.TEXT_NODE;
+      });
+    }
+
+    return false;
+  } catch (_error) {
+    return false;
+  }
+}
+
+function calculateMutationWeights(mutation, pageMode, elementCheckCaches) {
+  const config = PAGE_MODE_THRESHOLDS[pageMode] || PAGE_MODE_THRESHOLDS.search;
+  const caches = elementCheckCaches || {};
+  let contentChanges = 0;
+  let importantChanges = 0;
+  let shouldTrigger = false;
+
+  if (mutation.target) {
+    const isIgnored = isElementIgnored(mutation.target, caches.ignoredCache, pageMode);
+
+    if (!isIgnored) {
+      const isImportant = isElementImportant(mutation.target, caches.importantCache, pageMode);
+
+      if (isImportant) {
+        shouldTrigger = true;
+      }
+    }
+
+    if (mutation.type === 'attributes') {
+      const importantAttributes = ['id', 'class', 'href', 'title'];
+      if (importantAttributes.includes(mutation.attributeName)) {
+        importantChanges++;
+        if (importantChanges >= 3) {
+          shouldTrigger = true;
+        }
+      }
+    }
+
+    if (isMutationContentRelated(mutation, pageMode)) {
+      contentChanges++;
+      if (contentChanges >= Math.max(5, config.minContent)) {
+        shouldTrigger = true;
+      }
+    }
+  }
+
+  return { shouldTrigger, contentChanges, importantChanges };
+}
+
+function processMutationBatch(mutations, maxCheckCount, pageMode) {
+  // ignored / important 是两个独立的布尔判定，不能共用同一个 WeakMap：
+  // 否则先写入的 ignored=false 会让 isElementImportant 直接命中，重要元素永远无法触发翻译
+  const ignoredCache = new WeakMap();
+  const importantCache = new WeakMap();
+  let totalContentChanges = 0;
+  let totalImportantChanges = 0;
+
+  for (let i = 0; i < maxCheckCount; i++) {
+    const mutation = mutations[i];
+
+    if (mutation.type === 'characterData' && CONFIG.performance?.ignoreCharacterDataMutations) {
+      continue;
+    }
+    if (mutation.type === 'attributes' && CONFIG.performance?.ignoreAttributeMutations) {
+      continue;
+    }
+
+    const result = calculateMutationWeights(mutation, pageMode, {
+      ignoredCache,
+      importantCache,
+    });
+    totalContentChanges += result.contentChanges;
+    totalImportantChanges += result.importantChanges;
+
+    if (result.shouldTrigger) {
+      return {
+        shouldTrigger: true,
+        contentChanges: totalContentChanges,
+        importantChanges: totalImportantChanges,
+      };
+    }
+  }
+
+  return {
+    shouldTrigger: false,
+    contentChanges: totalContentChanges,
+    importantChanges: totalImportantChanges,
+  };
+}
+
+function checkWeightedThreshold(contentChanges, importantChanges, maxCheckCount, pageMode) {
+  const config = PAGE_MODE_THRESHOLDS[pageMode] || PAGE_MODE_THRESHOLDS.search;
+  const minContentChanges = config.minContent;
+
+  if (contentChanges < minContentChanges) {
+    return false;
+  }
+
+  const weightedChanges =
+    contentChanges * config.contentWeight + importantChanges * config.importantWeight;
+  const threshold = pageAnalyzer.getModeSpecificThreshold(pageMode) || 0.3;
+
+  return weightedChanges / maxCheckCount > threshold;
 }
 
 /**
@@ -6304,7 +6220,7 @@ function detectImportantChanges(mutations, pageMode) {
 
 /**
  * DOM变化观察器模块
- * @file pageMonitor/domObserver.js
+ * @file src/userscript/page-monitor/domObserver/index.js
  */
 
 const domObserver = {
@@ -6320,22 +6236,6 @@ const domObserver = {
 
   shouldTriggerTranslation(mutations, inputPageMode) {
     return shouldTriggerTranslation(mutations, inputPageMode);
-  },
-
-  detectImportantChanges(mutations, pageMode) {
-    return detectImportantChanges(mutations, pageMode);
-  },
-
-  isImportantElement(element, importantElements, cache, pageMode) {
-    return isElementImportant(element, importantElements, cache, pageMode);
-  },
-
-  shouldIgnoreElement(node, ignoreElements, cache, pageMode) {
-    return isElementIgnored(node, ignoreElements, cache, pageMode);
-  },
-
-  isContentRelatedMutation(mutation, pageMode) {
-    return isMutationContentRelated(mutation, pageMode);
   },
 
   handleError(operation, error) {
@@ -6369,7 +6269,7 @@ const domObserver = {
 
 /**
  * 翻译触发模块
- * @file pageMonitor/translationTrigger.js
+ * @file src\userscript\page-monitor\translationTrigger.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut
@@ -6477,7 +6377,7 @@ const translationTrigger = {
 
 /**
  * 页面监控主模块
- * @file pageMonitor/index.js
+ * @file src\userscript\page-monitor\index.js
  * @version 1.13.34
  * @date 2026-06-10
  * @author Sut
@@ -6499,7 +6399,7 @@ const pageMonitor = {
         translationTrigger.translateWithThrottle();
       });
 
-      pageMonitorCache.startCacheCleanupTimer();
+      pageMonitorState.startCacheCleanupTimer();
 
       if (CONFIG.debugMode) {
         console.log('[GitHub 中文翻译] 页面监控初始化完成');
@@ -6513,13 +6413,13 @@ const pageMonitor = {
     const unloadHandler = () => {
       this.isPageUnloading = true;
       domObserver.isPageUnloading = true;
-      pageMonitorCache.isPageUnloading = true;
+      pageMonitorState.isPageUnloading = true;
       this.cleanup();
     };
 
-    // 保留 pageMonitorCache 的监听器登记，便于 stop() 时统一移除
+    // 保留 pageMonitorState 的监听器登记，便于 stop() 时统一移除
     registerPageUnloadHandler(unloadHandler, (type, handler) => {
-      pageMonitorCache.addEventListener({ target: window, type, handler });
+      pageMonitorState.addEventListener({ target: window, type, handler });
     });
   },
 
@@ -6531,7 +6431,7 @@ const pageMonitor = {
     try {
       domObserver.stop();
       pathListener.stop();
-      pageMonitorCache.stopCacheCleanupTimer();
+      pageMonitorState.stopCacheCleanupTimer();
 
       if (CONFIG.debugMode) {
         console.log('[GitHub 中文翻译] 页面监控已停止');
@@ -6546,8 +6446,8 @@ const pageMonitor = {
   cleanup() {
     try {
       this.stop();
-      pageMonitorCache.cleanupNodeCheckCache();
-      pageMonitorCache.cleanupEventListeners();
+      pageMonitorState.cleanupNodeCheckCache();
+      pageMonitorState.cleanupEventListeners();
 
       if (CONFIG.debugMode) {
         console.log('[GitHub 中文翻译] 页面监控资源已完全清理');

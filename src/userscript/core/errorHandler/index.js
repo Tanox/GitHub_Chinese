@@ -1,6 +1,6 @@
 /**
  * 错误处理模块
- * @file errorHandler.js
+ * @file src\userscript\core\errorHandler\index.js
  * @version 1.13.34
  */
 
@@ -10,6 +10,7 @@ import {
   ERROR_TYPES,
   DEFAULT_THRESHOLD,
   BATCH_DELAY_MIN_MS,
+  BATCH_DELAY_TRANSLATION_MS,
   NETWORK_INTERVAL_MIN_MS,
   NETWORK_INTERVAL_MAX_MS,
   BATCH_DELAY_FALLBACK_MS,
@@ -117,7 +118,12 @@ export const ErrorHandler = {
     // 根据错误类型采取不同的紧急措施
     switch (type) {
       case this.ERROR_TYPES.TRANSLATION:
-        CONFIG.performance.enableFullTranslation = false;
+        // 翻译类错误持续出现时降速，避免错误雪崩；
+        // 此前这里只写入未被任何代码读取的 enableFullTranslation 开关，等于没有措施
+        CONFIG.performance.batchDelay = Math.max(
+          CONFIG.performance.batchDelay || 0,
+          BATCH_DELAY_TRANSLATION_MS,
+        );
         break;
       case this.ERROR_TYPES.DOM_OPERATION:
         CONFIG.performance.batchDelay = Math.max(

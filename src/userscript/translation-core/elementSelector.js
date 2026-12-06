@@ -1,6 +1,6 @@
 /**
  * 翻译元素选择模块
- * @file translationCore/elementSelector.js
+ * @file src\userscript\translation-core\elementSelector.js
  */
 import { CONFIG } from '../config/index.js';
 import virtualDomManager from '../core/virtualDom/index.js';

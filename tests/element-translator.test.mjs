@@ -25,7 +25,7 @@ const { dictionaryManager } =
   await import('../src/userscript/translation-core/dictionaryManager.js');
 const { elementTranslator } =
   await import('../src/userscript/translation-core/elementTranslator/index.js');
-const { VirtualNode } = await import('../src/userscript/core/virtualNode.js');
+const { VirtualNode } = await import('../src/userscript/core/virtualDom/node.js');
 const { default: virtualDomManager } = await import('../src/userscript/core/virtualDom/index.js');
 
 dictionaryManager.init();

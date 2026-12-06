@@ -1,6 +1,6 @@
 /**
  * 元素翻译模块
- * @file translationCore/elementTranslator.js
+ * @file src\userscript\translation-core\elementTranslator\index.js
  * @version 1.13.36
  * @description 只对元素自身的直接文本节点做原地替换：不搬移、不摘除、不递归子元素。
  *   旧实现把每个子元素 removeChild 到 fragment 再递归回插，等于对整棵子树做搬迁，

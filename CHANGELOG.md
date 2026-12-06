@@ -17,8 +17,17 @@
 - 增量翻译恢复：`translationTrigger` 传入的关键区域容器现在会在范围内展开为可翻译元素集合（`elementSelector.getElementsToTranslate(root)`），兜底路径同步展开关键区域内的文本元素。
 - 新增 `tests/element-translator.test.mjs`（8 用例）锁定上述约束：翻译只改文本节点、子元素实例与数量不变、空白保留、父元素不递归改写子元素、hidden 跳过、容器不计算指纹、长文本不做部分匹配。
 
+### Changed（用户脚本专项重构）
+- 用户脚本源码 5866 → 4983 行（−15.1%，66 文件不变：删 `config/elements.js`、增 `ui/components/dom.js`），产物体积 191.36 → 190.41 KB。
+- **死配置清理**：`config/performance.js` 删除 9 个零读取键（`enableDeepObserver` / `cacheExpiration` / `contentChangeWeight` / `importantChangeWeight` / `translationTriggerRatio` / `virtualDomCleanupInterval` / `virtualDomNodeTimeout` / `minContentChangesToTrigger` / `enableFullTranslation`），补上两个被读取却未定义的键（`cacheCleanupInterval` / `maxNodeCacheSize`）；`config/index.js` 删除整块零引用的 `externalTranslation` 与 `getVersionFromComment`；删除无消费者的 `config/elements.js`（126 行）。
+- **假开关落地**：`enableFullTranslation` 此前只被写入、无人读取，现改为真实生效的批处理延迟下限（`BATCH_DELAY_TRANSLATION_MS = 200`）；`enableVirtualDom` 此前只在面板存取，现由 `batchProcessor` 真正读取，关闭时跳过虚拟 DOM 路径。
+- **死参数收敛**：`elementChecker` 的 `ignoreElements` / `importantElements` 恒由调用方传空数组，参数与空 `some()` 遍历一并删除；`domObserver` 删除 4 个零外部调用的纯转发方法。
+- **命名归一**：`core/virtualNode.js` → `core/virtualDom/node.js`；`page-monitor/cacheManager.js` → `page-monitor/state.js`（导出 `pageMonitorState`，补齐 `isPageUnloading` 字段，修掉读取未定义字段）；19 处与实际路径不符的 `@file` 头注释统一为 `src/userscript/<路径>`。
+- **UI 去重**：新增 `ui/components/dom.js`（`createSection` / `createItemRow` / `createCheckboxItem` / `createTextItem`），`configUI/renderer.js` 的分区构建与 `perfPanel.js` 的高级统计行改为复用原语。
+
 ### Removed
-- `src/utils/tools/autoUpdater.js`、`src/utils/tools/index.js`、`src/utils/utils.js`、`src/utils/stringUtils.js`、`src/utils/domUtils.js`、`src/utils/urlUtils.js`、`src/utils/string/object.js`。
+- 用户脚本：`src/userscript/config/elements.js`（死配置）。
+- 工作台：`src/utils/tools/autoUpdater.js`、`src/utils/tools/index.js`、`src/utils/utils.js`、`src/utils/stringUtils.js`、`src/utils/domUtils.js`、`src/utils/urlUtils.js`、`src/utils/string/object.js`。
 
 > 本次重构与修复未变更版本号、未发布；待 Next 构建与集成测试在 CI 全绿后按 SemVer 评估发版。
 

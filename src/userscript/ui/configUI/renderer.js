@@ -3,6 +3,7 @@
  * @file src/userscript/ui/configUI/renderer.js
  */
 import { VERSION } from '../../version.js';
+import { createSection, createCheckboxItem } from '../components/dom.js';
 import { createPerformanceMonitoringSection } from '../components/perfPanel.js';
 
 export const configRenderer = {
@@ -70,33 +71,10 @@ export const configRenderer = {
   },
 
   createConfigSection(title, items) {
-    const section = document.createElement('div');
-    section.className = 'github-i18n-config-section';
-
-    const sectionTitle = document.createElement('h4');
-    sectionTitle.textContent = title;
-    section.appendChild(sectionTitle);
+    const section = createSection(title);
 
     items.forEach((item) => {
-      const itemDiv = document.createElement('div');
-      itemDiv.className = 'github-i18n-config-item';
-
-      const label = document.createElement('label');
-      label.className = 'github-i18n-config-label';
-
-      const input = document.createElement('input');
-      input.type = item.type;
-      input.id = item.id;
-      if (item.checked !== undefined) {
-        input.checked = item.checked;
-      }
-
-      const textNode = document.createTextNode(item.label);
-
-      label.appendChild(input);
-      label.appendChild(textNode);
-      itemDiv.appendChild(label);
-      section.appendChild(itemDiv);
+      section.appendChild(createCheckboxItem(item));
     });
 
     return section;

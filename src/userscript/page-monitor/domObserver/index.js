@@ -1,13 +1,11 @@
 /**
  * DOM变化观察器模块
- * @file pageMonitor/domObserver.js
+ * @file src/userscript/page-monitor/domObserver/index.js
  */
 
 import { CONFIG } from '../../config/index.js';
-import { isElementImportant, isElementIgnored } from './elementChecker.js';
-import { isMutationContentRelated } from './mutationAnalyzer.js';
 import { setupDomObserver } from './setup.js';
-import { shouldTriggerTranslation, detectImportantChanges } from './trigger.js';
+import { shouldTriggerTranslation } from './trigger.js';
 
 export const domObserver = {
   observer: null,
@@ -22,22 +20,6 @@ export const domObserver = {
 
   shouldTriggerTranslation(mutations, inputPageMode) {
     return shouldTriggerTranslation(mutations, inputPageMode);
-  },
-
-  detectImportantChanges(mutations, pageMode) {
-    return detectImportantChanges(mutations, pageMode);
-  },
-
-  isImportantElement(element, importantElements, cache, pageMode) {
-    return isElementImportant(element, importantElements, cache, pageMode);
-  },
-
-  shouldIgnoreElement(node, ignoreElements, cache, pageMode) {
-    return isElementIgnored(node, ignoreElements, cache, pageMode);
-  },
-
-  isContentRelatedMutation(mutation, pageMode) {
-    return isMutationContentRelated(mutation, pageMode);
   },
 
   handleError(operation, error) {

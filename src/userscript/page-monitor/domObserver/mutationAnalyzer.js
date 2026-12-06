@@ -90,10 +90,10 @@ export function calculateMutationWeights(mutation, pageMode, elementCheckCaches)
   let shouldTrigger = false;
 
   if (mutation.target) {
-    const isIgnored = isElementIgnored(mutation.target, [], caches.ignoredCache, pageMode);
+    const isIgnored = isElementIgnored(mutation.target, caches.ignoredCache, pageMode);
 
     if (!isIgnored) {
-      const isImportant = isElementImportant(mutation.target, [], caches.importantCache, pageMode);
+      const isImportant = isElementImportant(mutation.target, caches.importantCache, pageMode);
 
       if (isImportant) {
         shouldTrigger = true;
