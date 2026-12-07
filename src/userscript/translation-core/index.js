@@ -5,8 +5,8 @@
 import { CONFIG } from '../config/index.js';
 import { ErrorHandler } from '../core/errorHandler/index.js';
 import { isPageUnloading as isPageUnloadingNow } from '../core/pageLifecycle.js';
+import { pageModeDetector } from '../core/pageModeDetector.js';
 import { dictionaryManager } from './dictionaryManager.js';
-import { pageModeDetector } from './pageModeDetector.js';
 import { elementTranslator } from './elementTranslator/index.js';
 import { performanceMonitor } from './performanceMonitor.js';
 import { cacheController } from './cacheController.js';

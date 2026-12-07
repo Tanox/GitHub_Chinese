@@ -63,6 +63,17 @@ export const lifecycleManager = {
         translationCore.init();
       }
 
+      // 装配根注入：页面监控只感知「翻译动作」，不直连翻译核心门面
+      if (
+        typeof pageMonitor !== 'undefined' &&
+        typeof pageMonitor.setTranslateActions === 'function'
+      ) {
+        pageMonitor.setTranslateActions({
+          translate: (elements) => translationCore.translate(elements),
+          translateCriticalElementsOnly: () => translationCore.translateCriticalElementsOnly(),
+        });
+      }
+
       if (
         typeof translationCore !== 'undefined' &&
         typeof translationCore.translate === 'function'

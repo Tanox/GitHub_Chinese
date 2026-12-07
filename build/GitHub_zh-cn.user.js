@@ -538,6 +538,77 @@ function registerPageUnloadHandler(handler, register) {
 }
 
 /**
+ * 页面模式检测模块
+ * @file src/userscript/core/pageModeDetector.js
+ * @description 检测当前页面的模式；translation-core 与 page-monitor 共用，故归入 core 层
+ */
+
+const pageModeDetector = {
+  currentPageMode: null,
+
+  pageModeConfig: {
+    default: {
+      batchSize: CONFIG.performance?.batchSize,
+      enablePartialMatch: CONFIG.performance?.enablePartialMatch,
+    },
+    search: { batchSize: 100, enablePartialMatch: false },
+    repository: { batchSize: 50, enablePartialMatch: false },
+    issues: { batchSize: 75, enablePartialMatch: true },
+    pullRequests: { batchSize: 75, enablePartialMatch: true },
+    explore: { batchSize: 100, enablePartialMatch: false },
+    notifications: { batchSize: 60, enablePartialMatch: true },
+    marketplace: { batchSize: 80, enablePartialMatch: true },
+    codespaces: { batchSize: 50, enablePartialMatch: false },
+    wiki: { batchSize: 120, enablePartialMatch: true },
+    actions: { batchSize: 60, enablePartialMatch: false },
+  },
+
+  detectPageMode() {
+    try {
+      const currentPath = window.location.pathname;
+
+      for (const [mode, pattern] of Object.entries(CONFIG.pagePatterns)) {
+        if (pattern && pattern instanceof RegExp && pattern.test(currentPath)) {
+          if (mode === 'repository') {
+            const isSubPage = [
+              'issues',
+              'pullRequests',
+              'projects',
+              'wiki',
+              'actions',
+              'packages',
+              'security',
+              'insights',
+            ].some((subMode) => CONFIG.pagePatterns[subMode]?.test(currentPath));
+            if (!isSubPage) {
+              this.currentPageMode = mode;
+              return mode;
+            }
+          } else {
+            this.currentPageMode = mode;
+            return mode;
+          }
+        }
+      }
+
+      this.currentPageMode = 'default';
+      return 'default';
+    } catch (error) {
+      if (CONFIG.debugMode) {
+        console.warn('[GitHub 中文翻译] 检测页面模式失败:', error);
+      }
+      this.currentPageMode = 'default';
+      return 'default';
+    }
+  },
+
+  getCurrentPageModeConfig() {
+    const mode = this.currentPageMode || this.detectPageMode();
+    return this.pageModeConfig[mode] || this.pageModeConfig.default;
+  },
+};
+
+/**
  * 导航与菜单翻译
  * @file src/dictionaries/common/nav.js
  */
@@ -1789,80 +1860,6 @@ const dictionaryManager = {
     } catch (error) {
       console.error('[GitHub 中文翻译] 更新词典失败:', error);
     }
-  },
-};
-
-/**
- * 页面模式检测模块
- * @file src\userscript\translation-core\pageModeDetector.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 检测当前页面的模式
- */
-
-const pageModeDetector = {
-  currentPageMode: null,
-
-  pageModeConfig: {
-    default: {
-      batchSize: CONFIG.performance?.batchSize,
-      enablePartialMatch: CONFIG.performance?.enablePartialMatch,
-    },
-    search: { batchSize: 100, enablePartialMatch: false },
-    repository: { batchSize: 50, enablePartialMatch: false },
-    issues: { batchSize: 75, enablePartialMatch: true },
-    pullRequests: { batchSize: 75, enablePartialMatch: true },
-    explore: { batchSize: 100, enablePartialMatch: false },
-    notifications: { batchSize: 60, enablePartialMatch: true },
-    marketplace: { batchSize: 80, enablePartialMatch: true },
-    codespaces: { batchSize: 50, enablePartialMatch: false },
-    wiki: { batchSize: 120, enablePartialMatch: true },
-    actions: { batchSize: 60, enablePartialMatch: false },
-  },
-
-  detectPageMode() {
-    try {
-      const currentPath = window.location.pathname;
-
-      for (const [mode, pattern] of Object.entries(CONFIG.pagePatterns)) {
-        if (pattern && pattern instanceof RegExp && pattern.test(currentPath)) {
-          if (mode === 'repository') {
-            const isSubPage = [
-              'issues',
-              'pullRequests',
-              'projects',
-              'wiki',
-              'actions',
-              'packages',
-              'security',
-              'insights',
-            ].some((subMode) => CONFIG.pagePatterns[subMode]?.test(currentPath));
-            if (!isSubPage) {
-              this.currentPageMode = mode;
-              return mode;
-            }
-          } else {
-            this.currentPageMode = mode;
-            return mode;
-          }
-        }
-      }
-
-      this.currentPageMode = 'default';
-      return 'default';
-    } catch (error) {
-      if (CONFIG.debugMode) {
-        console.warn('[GitHub 中文翻译] 检测页面模式失败:', error);
-      }
-      this.currentPageMode = 'default';
-      return 'default';
-    }
-  },
-
-  getCurrentPageModeConfig() {
-    const mode = this.currentPageMode || this.detectPageMode();
-    return this.pageModeConfig[mode] || this.pageModeConfig.default;
   },
 };
 
@@ -5533,7 +5530,7 @@ const pathListener = {
 
 const domObserverConfig = {
   selectOptimalRootNode(pageMode) {
-    const effectivePageMode = pageMode || translationCore.detectPageMode();
+    const effectivePageMode = pageMode || pageModeDetector.detectPageMode();
     let candidateSelectors;
 
     switch (effectivePageMode) {
@@ -5611,7 +5608,7 @@ const domObserverConfig = {
   },
 
   getOptimizedObserverConfig(inputPageMode) {
-    const pageMode = inputPageMode || translationCore.detectPageMode();
+    const pageMode = inputPageMode || pageModeDetector.detectPageMode();
     const baseConfig = { childList: true };
 
     if (!CONFIG.performance?.ignoreCharacterDataMutations) {
@@ -5661,7 +5658,7 @@ function setupDomObserver(domObserver, translationTriggerCallback) {
       }
     }
 
-    const pageMode = translationCore.detectPageMode();
+    const pageMode = pageModeDetector.detectPageMode();
     const rootNode = domObserverConfig.selectOptimalRootNode(pageMode);
     const observerConfig = domObserverConfig.getOptimizedObserverConfig(pageMode);
 
@@ -5671,7 +5668,7 @@ function setupDomObserver(domObserver, translationTriggerCallback) {
 
     const handleMutations = (mutations) => {
       try {
-        const pageMode = translationCore.detectPageMode();
+        const pageMode = pageModeDetector.detectPageMode();
         if (domObserver.shouldTriggerTranslation(mutations, pageMode)) {
           if (translationTriggerCallback) {
             translationTriggerCallback();
@@ -6178,7 +6175,7 @@ function checkWeightedThreshold(contentChanges, importantChanges, maxCheckCount,
  */
 
 function shouldTriggerTranslation(mutations, inputPageMode) {
-  const pageMode = inputPageMode || translationCore.detectPageMode();
+  const pageMode = inputPageMode || pageModeDetector.detectPageMode();
   try {
     if (!mutations || mutations.length === 0) {
       return false;
@@ -6292,6 +6289,43 @@ const domObserver = {
 const translationTrigger = {
   lastTranslateTimestamp: 0,
   scheduledTranslate: null,
+  /**
+   * @type {null | { translate: Function, translateCriticalElementsOnly: Function }}
+   * 翻译动作：由装配根注入，页面监控不直接依赖翻译核心门面
+   */
+  translateActions: null,
+
+  /**
+   * 注入翻译动作
+   * @param {null | { translate: Function, translateCriticalElementsOnly: Function }} actions - 动作集合
+   */
+  setTranslateActions(actions) {
+    this.translateActions = actions || null;
+  },
+
+  /**
+   * 执行全页或指定元素翻译（动作未注入时静默跳过）
+   * @param {HTMLElement[] | null} [elements] - 待翻译元素，省略则整页
+   * @returns {Promise<void>}
+   */
+  async runTranslate(elements = null) {
+    if (!this.translateActions) {
+      if (CONFIG.debugMode) {
+        console.warn('[GitHub 中文翻译] 翻译动作未注入，跳过本次翻译触发');
+      }
+      return;
+    }
+    await this.translateActions.translate(elements);
+  },
+
+  /**
+   * 执行关键元素最小化翻译（错误恢复用）
+   * @returns {Promise<void>}
+   */
+  async runTranslateCritical() {
+    if (!this.translateActions) return;
+    await this.translateActions.translateCriticalElementsOnly();
+  },
 
   translateWithThrottle() {
     try {
@@ -6349,7 +6383,7 @@ const translationTrigger = {
           console.log(`[GitHub 中文翻译] 已翻译关键区域: ${keyAreas.length} 个`);
         }
       } else {
-        await translationCore.translate();
+        await this.runTranslate();
         if (CONFIG.debugMode) {
           console.log('[GitHub 中文翻译] 已翻译整个页面');
         }
@@ -6368,7 +6402,7 @@ const translationTrigger = {
 
     for (let i = 0; i < elements.length; i += batchSize) {
       const batch = elements.slice(i, i + batchSize);
-      await translationCore.translate(batch);
+      await this.runTranslate(batch);
     }
   },
 
@@ -6377,7 +6411,7 @@ const translationTrigger = {
 
     if (CONFIG.performance?.enableErrorRecovery !== false) {
       try {
-        await translationCore.translateCriticalElementsOnly();
+        await this.runTranslateCritical();
         if (CONFIG.debugMode) {
           console.log('[GitHub 中文翻译] 已尝试最小化翻译恢复');
         }
@@ -6434,6 +6468,14 @@ const pageMonitor = {
 
   translateWithThrottle() {
     return translationTrigger.translateWithThrottle();
+  },
+
+  /**
+   * 注入翻译动作（由装配根调用），页面监控只负责触发时机
+   * @param {{ translate: Function, translateCriticalElementsOnly: Function }} actions - 动作集合
+   */
+  setTranslateActions(actions) {
+    translationTrigger.setTranslateActions(actions);
   },
 
   stop() {
@@ -6533,6 +6575,17 @@ const lifecycleManager = {
 
       if (typeof translationCore !== 'undefined' && typeof translationCore.init === 'function') {
         translationCore.init();
+      }
+
+      // 装配根注入：页面监控只感知「翻译动作」，不直连翻译核心门面
+      if (
+        typeof pageMonitor !== 'undefined' &&
+        typeof pageMonitor.setTranslateActions === 'function'
+      ) {
+        pageMonitor.setTranslateActions({
+          translate: (elements) => translationCore.translate(elements),
+          translateCriticalElementsOnly: () => translationCore.translateCriticalElementsOnly(),
+        });
       }
 
       if (

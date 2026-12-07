@@ -52,6 +52,14 @@ export const pageMonitor = {
     return translationTrigger.translateWithThrottle();
   },
 
+  /**
+   * 注入翻译动作（由装配根调用），页面监控只负责触发时机
+   * @param {{ translate: Function, translateCriticalElementsOnly: Function }} actions - 动作集合
+   */
+  setTranslateActions(actions) {
+    translationTrigger.setTranslateActions(actions);
+  },
+
   stop() {
     try {
       domObserver.stop();

@@ -3,11 +3,11 @@
  * @file src/userscript/page-monitor/domObserver.config.js
  */
 import { CONFIG } from '../../config/index.js';
-import { translationCore } from '../../translation-core/index.js';
+import { pageModeDetector } from '../../core/pageModeDetector.js';
 
 export const domObserverConfig = {
   selectOptimalRootNode(pageMode) {
-    const effectivePageMode = pageMode || translationCore.detectPageMode();
+    const effectivePageMode = pageMode || pageModeDetector.detectPageMode();
     let candidateSelectors;
 
     switch (effectivePageMode) {
@@ -85,7 +85,7 @@ export const domObserverConfig = {
   },
 
   getOptimizedObserverConfig(inputPageMode) {
-    const pageMode = inputPageMode || translationCore.detectPageMode();
+    const pageMode = inputPageMode || pageModeDetector.detectPageMode();
     const baseConfig = { childList: true };
 
     if (!CONFIG.performance?.ignoreCharacterDataMutations) {

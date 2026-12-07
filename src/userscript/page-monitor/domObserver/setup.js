@@ -4,7 +4,7 @@
  */
 import { CONFIG } from '../../config/index.js';
 import { debounce } from '../../../utils/functionUtils.js';
-import { translationCore } from '../../translation-core/index.js';
+import { pageModeDetector } from '../../core/pageModeDetector.js';
 import { domObserverConfig } from './config.js';
 import { pageMonitorState } from '../state.js';
 
@@ -21,7 +21,7 @@ export function setupDomObserver(domObserver, translationTriggerCallback) {
       }
     }
 
-    const pageMode = translationCore.detectPageMode();
+    const pageMode = pageModeDetector.detectPageMode();
     const rootNode = domObserverConfig.selectOptimalRootNode(pageMode);
     const observerConfig = domObserverConfig.getOptimizedObserverConfig(pageMode);
 
@@ -31,7 +31,7 @@ export function setupDomObserver(domObserver, translationTriggerCallback) {
 
     const handleMutations = (mutations) => {
       try {
-        const pageMode = translationCore.detectPageMode();
+        const pageMode = pageModeDetector.detectPageMode();
         if (domObserver.shouldTriggerTranslation(mutations, pageMode)) {
           if (translationTriggerCallback) {
             translationTriggerCallback();

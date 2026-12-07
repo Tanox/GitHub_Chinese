@@ -7,12 +7,48 @@
  * @description 管理翻译触发和节流
  */
 import { CONFIG } from '../config/index.js';
-import { translationCore } from '../translation-core/index.js';
 import { pageAnalyzer } from './pageAnalyzer.js';
 
 export const translationTrigger = {
   lastTranslateTimestamp: 0,
   scheduledTranslate: null,
+  /**
+   * @type {null | { translate: Function, translateCriticalElementsOnly: Function }}
+   * 翻译动作：由装配根注入，页面监控不直接依赖翻译核心门面
+   */
+  translateActions: null,
+
+  /**
+   * 注入翻译动作
+   * @param {null | { translate: Function, translateCriticalElementsOnly: Function }} actions - 动作集合
+   */
+  setTranslateActions(actions) {
+    this.translateActions = actions || null;
+  },
+
+  /**
+   * 执行全页或指定元素翻译（动作未注入时静默跳过）
+   * @param {HTMLElement[] | null} [elements] - 待翻译元素，省略则整页
+   * @returns {Promise<void>}
+   */
+  async runTranslate(elements = null) {
+    if (!this.translateActions) {
+      if (CONFIG.debugMode) {
+        console.warn('[GitHub 中文翻译] 翻译动作未注入，跳过本次翻译触发');
+      }
+      return;
+    }
+    await this.translateActions.translate(elements);
+  },
+
+  /**
+   * 执行关键元素最小化翻译（错误恢复用）
+   * @returns {Promise<void>}
+   */
+  async runTranslateCritical() {
+    if (!this.translateActions) return;
+    await this.translateActions.translateCriticalElementsOnly();
+  },
 
   translateWithThrottle() {
     try {
@@ -70,7 +106,7 @@ export const translationTrigger = {
           console.log(`[GitHub 中文翻译] 已翻译关键区域: ${keyAreas.length} 个`);
         }
       } else {
-        await translationCore.translate();
+        await this.runTranslate();
         if (CONFIG.debugMode) {
           console.log('[GitHub 中文翻译] 已翻译整个页面');
         }
@@ -89,7 +125,7 @@ export const translationTrigger = {
 
     for (let i = 0; i < elements.length; i += batchSize) {
       const batch = elements.slice(i, i + batchSize);
-      await translationCore.translate(batch);
+      await this.runTranslate(batch);
     }
   },
 
@@ -98,7 +134,7 @@ export const translationTrigger = {
 
     if (CONFIG.performance?.enableErrorRecovery !== false) {
       try {
-        await translationCore.translateCriticalElementsOnly();
+        await this.runTranslateCritical();
         if (CONFIG.debugMode) {
           console.log('[GitHub 中文翻译] 已尝试最小化翻译恢复');
         }

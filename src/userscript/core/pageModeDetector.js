@@ -1,10 +1,7 @@
 /**
  * 页面模式检测模块
- * @file src\userscript\translation-core\pageModeDetector.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 检测当前页面的模式
+ * @file src/userscript/core/pageModeDetector.js
+ * @description 检测当前页面的模式；translation-core 与 page-monitor 共用，故归入 core 层
  */
 import { CONFIG } from '../config/index.js';
 
