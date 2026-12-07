@@ -10,7 +10,6 @@ import { shouldTriggerTranslation } from './trigger.js';
 export const domObserver = {
   observer: null,
   onTranslationTrigger: null,
-  isPageUnloading: false,
   errorCount: 0,
 
   init(translationTriggerCallback) {

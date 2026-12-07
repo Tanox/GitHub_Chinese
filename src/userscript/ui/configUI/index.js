@@ -17,10 +17,17 @@ class ConfigUI {
     this.isOpen = false;
     this.container = null;
     this.settings = configStore.loadUserSettings();
-    this.isPageUnloading = false;
     this.eventListeners = [];
+    /** @type {null | (() => Promise<void>)} 翻译动作，由装配根注入，避免 UI 直连核心门面 */
+    this.translateAction = null;
+  }
 
-    this.setupPageUnloadHandler();
+  /**
+   * 注入翻译动作（由 main/lifecycle 装配时调用）
+   * @param {() => Promise<void>} fn - 执行一次全页翻译
+   */
+  setTranslateAction(fn) {
+    this.translateAction = typeof fn === 'function' ? fn : null;
   }
 
   /**
@@ -31,20 +38,10 @@ class ConfigUI {
 
     configBootstrap.registerMenuCommands({
       open: () => this.show(),
-      translate: () => window.GitHub_i18n?.translationCore?.translate?.(),
+      translate: () => this.translateAction?.(),
     });
 
     configBootstrap.createFloatingButton(() => this.toggle());
-  }
-
-  setupPageUnloadHandler() {
-    const handlePageUnload = () => {
-      this.isPageUnloading = true;
-      this.cleanup();
-    };
-
-    window.addEventListener('beforeunload', handlePageUnload, { once: true });
-    window.addEventListener('unload', handlePageUnload, { once: true });
   }
 
   cleanup() {

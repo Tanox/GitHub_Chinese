@@ -5,6 +5,7 @@
  * @description 节点创建/查询与翻译状态判定；清理策略与生命周期钩子拆分到同目录子模块
  */
 import { CONFIG } from '../../config/index.js';
+import { isPageUnloading as isPageUnloadingNow } from '../pageLifecycle.js';
 import { CLEANUP_INTERVAL_MS, MAX_NODES_DEFAULT } from './constants.js';
 import { collectStaleNodeIds, removeNodes } from './cleanup.js';
 import { getOrCreateNode } from './nodes.js';
@@ -18,10 +19,18 @@ export class VirtualDomManager {
     this.cleanupInterval = CLEANUP_INTERVAL_MS;
     this.maxNodes = MAX_NODES_DEFAULT;
     this.cleanupTimer = null;
-    this.isPageUnloading = false;
 
     bindPageUnloadHandler(this);
     this.startAutoCleanup();
+  }
+
+  /**
+   * 页面是否正在卸载（只读，单一来源为 core/pageLifecycle）
+   * @returns {boolean} 正在卸载返回 true
+   */
+  // eslint-disable-next-line class-methods-use-this -- 状态来自模块级单一事实源，无需实例状态
+  get isPageUnloading() {
+    return isPageUnloadingNow();
   }
 
   /**

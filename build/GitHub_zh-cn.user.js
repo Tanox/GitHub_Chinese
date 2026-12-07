@@ -221,6 +221,74 @@ const ERROR_TYPES = {
 };
 
 /**
+ * 错误阈值判定与紧急降级措施
+ * @file src/userscript/core/errorHandler/overflow.js
+ * @description 从 ErrorHandler 抽出的纯策略层：只读 CONFIG.performance 与注入的恢复钩子，
+ *   不持有任何计数状态，便于单测与复用。
+ */
+
+/**
+ * 解析某类错误的触发阈值
+ * @param {string} type - 错误类型
+ * @param {Object} [performance] - CONFIG.performance 配置
+ * @returns {number} 阈值
+ */
+function resolveErrorThreshold(type, performance = {}) {
+  const thresholds = {
+    [ERROR_TYPES.TRANSLATION]: performance.maxTranslationErrorCount || 10,
+    [ERROR_TYPES.DOM_OPERATION]: performance.maxDomErrorCount || DEFAULT_THRESHOLD,
+    [ERROR_TYPES.DICTIONARY]: performance.maxDictionaryErrorCount || 5,
+    [ERROR_TYPES.NETWORK]: performance.maxNetworkErrorCount || 3,
+    [ERROR_TYPES.PERFORMANCE]: performance.maxPerformanceErrorCount || 15,
+    [ERROR_TYPES.OTHER]: performance.maxOtherErrorCount || 25,
+  };
+
+  return thresholds[type] || DEFAULT_THRESHOLD;
+}
+
+/**
+ * 按错误类型应用紧急降级措施（就地修改 performance 配置）
+ * @param {string} type - 错误类型
+ * @param {Object} performance - CONFIG.performance 配置对象
+ * @param {null | (() => void)} dictionaryRecovery - 词典恢复钩子
+ * @returns {void}
+ */
+function applyEmergencyMeasure(type, performance, dictionaryRecovery) {
+  switch (type) {
+    case ERROR_TYPES.TRANSLATION:
+      // 翻译类错误持续出现时降速，避免错误雪崩
+      performance.batchDelay = Math.max(performance.batchDelay || 0, BATCH_DELAY_TRANSLATION_MS);
+      break;
+    case ERROR_TYPES.DOM_OPERATION:
+      performance.batchDelay = Math.max(performance.batchDelay || 0, BATCH_DELAY_MIN_MS);
+      break;
+    case ERROR_TYPES.DICTIONARY:
+      // 词典恢复由上层注册的钩子执行：不复用 translationCore.init()（后者会重复挂载卸载钩子与定时器）
+      if (typeof dictionaryRecovery === 'function') {
+        try {
+          dictionaryRecovery();
+        } catch (error) {
+          console.error('[GitHub 中文翻译] 词典紧急恢复失败:', error);
+        }
+      }
+      break;
+    case ERROR_TYPES.NETWORK:
+      // 网络异常时拉长间隔（上限），而非强制恒定值
+      performance.networkRequestInterval = Math.min(
+        Math.max(
+          performance.networkRequestInterval || NETWORK_INTERVAL_MIN_MS,
+          NETWORK_INTERVAL_MIN_MS,
+        ),
+        NETWORK_INTERVAL_MAX_MS,
+      );
+      break;
+    default:
+      performance.batchDelay = Math.max(performance.batchDelay || 0, BATCH_DELAY_FALLBACK_MS);
+      break;
+  }
+}
+
+/**
  * 错误恢复逻辑模块
  * @file src/userscript/core/errorHandler/recovery.js
  * @version 1.13.28
@@ -273,6 +341,201 @@ const recoveryManager = {
     }
   },
 };
+
+/**
+ * 错误处理模块
+ * @file src\userscript\core\errorHandler\index.js
+ * @version 1.13.34
+ */
+
+/**
+ * 词典紧急恢复钩子：由上层（translation-core）在装配时注册，避免 core 反向依赖业务层
+ * @type {null | (() => void)}
+ */
+let dictionaryRecoveryFn = null;
+
+const ErrorHandler = {
+  // 错误计数器
+  errorCounts: new Map(),
+
+  // 错误类型定义
+  ERROR_TYPES,
+
+  /**
+   * 初始化错误处理器
+   */
+  init() {
+    this.errorCounts.clear();
+    // 初始化所有错误类型的计数器
+    Object.values(this.ERROR_TYPES).forEach((type) => {
+      this.errorCounts.set(type, 0);
+    });
+  },
+
+  /**
+   * 处理错误
+   * @param {string} context - 错误发生的上下文
+   * @param {Error} error - 错误对象
+   * @param {string} type - 错误类型
+   * @param {Object} [options] - 错误处理选项
+   * @param {boolean} [options.retryable] - 是否可重试
+   * @param {Function} [options.recoveryFn] - 恢复函数
+   * @param {number} [options.maxRetries] - 最大重试次数
+   */
+  handleError(context, error, type = this.ERROR_TYPES.OTHER, options = {}) {
+    // 更新错误计数
+    const currentCount = this.errorCounts.get(type) || 0;
+    this.errorCounts.set(type, currentCount + 1);
+
+    // 记录错误日志
+    this.logError(context, error, type);
+
+    // 检查是否需要进行恢复
+    // 检查是否需要采取紧急措施
+    this.checkErrorThreshold(type, currentCount + 1);
+
+    // 把恢复结果回传给调用方（异步恢复可能失败），由调用方决定 resolve / reject
+    if (options.recoveryFn && typeof options.recoveryFn === 'function') {
+      return recoveryManager.attemptRecovery(context, options.recoveryFn, options.maxRetries || 1);
+    }
+    return undefined;
+  },
+
+  /**
+   * 记录错误日志
+   * @param {string} context - 错误发生的上下文
+   * @param {Error} error - 错误对象
+   * @param {string} type - 错误类型
+   */
+  logError(context, error, type) {
+    const sanitizedMessage = sanitizeErrorMessage(error);
+    const errorMessage = `[GitHub 中文翻译] ${context}时出错 (${type}): ${sanitizedMessage}`;
+
+    if (CONFIG.debugMode) {
+      console.error(errorMessage);
+    } else {
+      console.error(errorMessage);
+    }
+  },
+
+  /**
+   * 检查错误阈值
+   * @param {string} type - 错误类型
+   * @param {number} count - 当前错误计数
+   */
+  checkErrorThreshold(type, count) {
+    const threshold = resolveErrorThreshold(type, CONFIG.performance);
+
+    if (count >= threshold) {
+      this.handleErrorOverflow(type, count, threshold);
+    }
+  },
+
+  /**
+   * 注册词典紧急恢复钩子（由 translation-core 装配时注入，core 层不感知词典实现）
+   * @param {() => void} fn - 词典重建函数
+   */
+  registerDictionaryRecovery(fn) {
+    dictionaryRecoveryFn = typeof fn === 'function' ? fn : null;
+  },
+
+  /**
+   * 处理错误溢出
+   * @param {string} type - 错误类型
+   * @param {number} count - 当前错误计数
+   * @param {number} threshold - 阈值
+   */
+  handleErrorOverflow(type, count, threshold) {
+    if (CONFIG.debugMode) {
+      console.warn(`[GitHub 中文翻译] ${type} 错误超过阈值 (${count}/${threshold})，采取紧急措施`);
+    }
+
+    if (type === this.ERROR_TYPES.DICTIONARY && typeof dictionaryRecoveryFn !== 'function') {
+      if (CONFIG.debugMode) {
+        console.warn('[GitHub 中文翻译] 词典恢复钩子未注册，跳过词典紧急恢复');
+      }
+    }
+
+    // 降级策略抽到 overflow.js：本模块只负责计数、日志与调度
+    applyEmergencyMeasure(type, CONFIG.performance, dictionaryRecoveryFn);
+
+    // 重置错误计数
+    this.errorCounts.set(type, 0);
+  },
+
+  /**
+   * 获取错误统计信息
+   * @returns {Object} 错误统计对象
+   */
+  getErrorStats() {
+    const stats = {};
+    this.errorCounts.forEach((count, type) => {
+      stats[type] = count;
+    });
+    return stats;
+  },
+
+  /**
+   * 重置错误计数
+   * @param {string} [type] - 可选的错误类型，不提供则重置所有
+   */
+  resetErrorCounts(type) {
+    if (type) {
+      this.errorCounts.set(type, 0);
+    } else {
+      this.init();
+    }
+  },
+};
+
+// 初始化错误处理器
+ErrorHandler.init();
+
+/**
+ * 页面生命周期状态与卸载事件统一注册
+ * @file src/userscript/core/pageLifecycle.js
+ * @description 全脚本唯一的「页面是否正在卸载」事实源，以及统一的 beforeunload /
+ *   unload / pagehide 注册清单。此前该状态在 6 个对象上各自维护一份、perfPanel 还读了一个
+ *   从未被赋值的 window 全局，现统一收口到本模块。
+ */
+
+/** 页面卸载事件清单（三个事件覆盖刷新、关闭、往返缓存） */
+const PAGE_UNLOAD_EVENTS = ['beforeunload', 'unload', 'pagehide'];
+
+/** @type {boolean} 页面是否进入卸载流程（模块级单例状态） */
+let pageUnloading = false;
+
+/**
+ * 标记页面进入卸载流程（幂等，可重复调用）
+ * @returns {void}
+ */
+function markPageUnloading() {
+  pageUnloading = true;
+}
+
+/**
+ * 查询页面是否正在卸载
+ * @returns {boolean} 正在卸载返回 true
+ */
+function isPageUnloading() {
+  return pageUnloading;
+}
+
+/**
+ * 注册页面卸载处理
+ * @param {Function} handler - 卸载回调
+ * @param {(type: string, handler: Function) => void} [register] - 自定义注册器；
+ *   默认直接绑定到 window（需要记录监听器以便清理的域可传入自己的注册器）
+ * @returns {void}
+ */
+function registerPageUnloadHandler(handler, register) {
+  const add =
+    register ||
+    ((type, fn) => {
+      window.addEventListener(type, fn);
+    });
+  for (const type of PAGE_UNLOAD_EVENTS) add(type, handler);
+}
 
 /**
  * 导航与菜单翻译
@@ -1530,183 +1793,6 @@ const dictionaryManager = {
 };
 
 /**
- * 错误处理模块
- * @file src\userscript\core\errorHandler\index.js
- * @version 1.13.34
- */
-
-const ErrorHandler = {
-  // 错误计数器
-  errorCounts: new Map(),
-
-  // 错误类型定义
-  ERROR_TYPES,
-
-  /**
-   * 初始化错误处理器
-   */
-  init() {
-    this.errorCounts.clear();
-    // 初始化所有错误类型的计数器
-    Object.values(this.ERROR_TYPES).forEach((type) => {
-      this.errorCounts.set(type, 0);
-    });
-  },
-
-  /**
-   * 处理错误
-   * @param {string} context - 错误发生的上下文
-   * @param {Error} error - 错误对象
-   * @param {string} type - 错误类型
-   * @param {Object} [options] - 错误处理选项
-   * @param {boolean} [options.retryable] - 是否可重试
-   * @param {Function} [options.recoveryFn] - 恢复函数
-   * @param {number} [options.maxRetries] - 最大重试次数
-   */
-  handleError(context, error, type = this.ERROR_TYPES.OTHER, options = {}) {
-    // 更新错误计数
-    const currentCount = this.errorCounts.get(type) || 0;
-    this.errorCounts.set(type, currentCount + 1);
-
-    // 记录错误日志
-    this.logError(context, error, type);
-
-    // 检查是否需要进行恢复
-    // 检查是否需要采取紧急措施
-    this.checkErrorThreshold(type, currentCount + 1);
-
-    // 把恢复结果回传给调用方（异步恢复可能失败），由调用方决定 resolve / reject
-    if (options.recoveryFn && typeof options.recoveryFn === 'function') {
-      return recoveryManager.attemptRecovery(context, options.recoveryFn, options.maxRetries || 1);
-    }
-    return undefined;
-  },
-
-  /**
-   * 记录错误日志
-   * @param {string} context - 错误发生的上下文
-   * @param {Error} error - 错误对象
-   * @param {string} type - 错误类型
-   */
-  logError(context, error, type) {
-    const sanitizedMessage = sanitizeErrorMessage(error);
-    const errorMessage = `[GitHub 中文翻译] ${context}时出错 (${type}): ${sanitizedMessage}`;
-
-    if (CONFIG.debugMode) {
-      console.error(errorMessage);
-    } else {
-      console.error(errorMessage);
-    }
-  },
-
-  /**
-   * 检查错误阈值
-   * @param {string} type - 错误类型
-   * @param {number} count - 当前错误计数
-   */
-  checkErrorThreshold(type, count) {
-    const thresholds = {
-      [this.ERROR_TYPES.TRANSLATION]: CONFIG.performance?.maxTranslationErrorCount || 10,
-      [this.ERROR_TYPES.DOM_OPERATION]: CONFIG.performance?.maxDomErrorCount || DEFAULT_THRESHOLD,
-      [this.ERROR_TYPES.DICTIONARY]: CONFIG.performance?.maxDictionaryErrorCount || 5,
-      [this.ERROR_TYPES.NETWORK]: CONFIG.performance?.maxNetworkErrorCount || 3,
-      [this.ERROR_TYPES.PERFORMANCE]: CONFIG.performance?.maxPerformanceErrorCount || 15,
-      [this.ERROR_TYPES.OTHER]: CONFIG.performance?.maxOtherErrorCount || 25,
-    };
-
-    const threshold = thresholds[type] || DEFAULT_THRESHOLD;
-
-    if (count >= threshold) {
-      this.handleErrorOverflow(type, count, threshold);
-    }
-  },
-
-  /**
-   * 处理错误溢出
-   * @param {string} type - 错误类型
-   * @param {number} count - 当前错误计数
-   * @param {number} threshold - 阈值
-   */
-  handleErrorOverflow(type, count, threshold) {
-    if (CONFIG.debugMode) {
-      console.warn(`[GitHub 中文翻译] ${type} 错误超过阈值 (${count}/${threshold})，采取紧急措施`);
-    }
-
-    // 根据错误类型采取不同的紧急措施
-    switch (type) {
-      case this.ERROR_TYPES.TRANSLATION:
-        // 翻译类错误持续出现时降速，避免错误雪崩；
-        // 此前这里只写入未被任何代码读取的 enableFullTranslation 开关，等于没有措施
-        CONFIG.performance.batchDelay = Math.max(
-          CONFIG.performance.batchDelay || 0,
-          BATCH_DELAY_TRANSLATION_MS,
-        );
-        break;
-      case this.ERROR_TYPES.DOM_OPERATION:
-        CONFIG.performance.batchDelay = Math.max(
-          CONFIG.performance.batchDelay || 0,
-          BATCH_DELAY_MIN_MS,
-        );
-        break;
-      case this.ERROR_TYPES.DICTIONARY:
-        // 词典恢复是独立入口，不复用 translationCore.init()（后者会重复挂载卸载钩子与定时器）
-        try {
-          dictionaryManager.init();
-        } catch (error) {
-          console.error('[GitHub 中文翻译] 词典紧急恢复失败:', error);
-        }
-        break;
-      case this.ERROR_TYPES.NETWORK:
-        // 网络异常时拉长间隔（上限），而非强制恒定值
-        CONFIG.performance.networkRequestInterval = Math.min(
-          Math.max(
-            CONFIG.performance.networkRequestInterval || NETWORK_INTERVAL_MIN_MS,
-            NETWORK_INTERVAL_MIN_MS,
-          ),
-          NETWORK_INTERVAL_MAX_MS,
-        );
-        break;
-      default:
-        CONFIG.performance.batchDelay = Math.max(
-          CONFIG.performance.batchDelay || 0,
-          BATCH_DELAY_FALLBACK_MS,
-        );
-        break;
-    }
-
-    // 重置错误计数
-    this.errorCounts.set(type, 0);
-  },
-
-  /**
-   * 获取错误统计信息
-   * @returns {Object} 错误统计对象
-   */
-  getErrorStats() {
-    const stats = {};
-    this.errorCounts.forEach((count, type) => {
-      stats[type] = count;
-    });
-    return stats;
-  },
-
-  /**
-   * 重置错误计数
-   * @param {string} [type] - 可选的错误类型，不提供则重置所有
-   */
-  resetErrorCounts(type) {
-    if (type) {
-      this.errorCounts.set(type, 0);
-    } else {
-      this.init();
-    }
-  },
-};
-
-// 初始化错误处理器
-ErrorHandler.init();
-
-/**
  * 页面模式检测模块
  * @file src\userscript\translation-core\pageModeDetector.js
  * @version 1.9.21
@@ -2057,32 +2143,6 @@ function getOrCreateNode(manager, element) {
 }
 
 /**
- * 页面卸载事件统一注册
- * @file src/userscript/core/pageLifecycle.js
- * @description 收敛 virtualDom / page-monitor / translation-core 三处重复的
- *   「beforeunload + unload + pagehide」注册逻辑，保证三个域监听同一事件清单。
- */
-
-/** 页面卸载事件清单（三个事件覆盖刷新、关闭、往返缓存） */
-const PAGE_UNLOAD_EVENTS = ['beforeunload', 'unload', 'pagehide'];
-
-/**
- * 注册页面卸载处理
- * @param {Function} handler - 卸载回调
- * @param {(type: string, handler: Function) => void} [register] - 自定义注册器；
- *   默认直接绑定到 window（需要记录监听器以便清理的域可传入自己的注册器）
- * @returns {void}
- */
-function registerPageUnloadHandler(handler, register) {
-  const add =
-    register ||
-    ((type, fn) => {
-      window.addEventListener(type, fn);
-    });
-  for (const type of PAGE_UNLOAD_EVENTS) add(type, handler);
-}
-
-/**
  * 虚拟 DOM 生命周期钩子
  * @file src/userscript/core/virtualDom/lifecycle.js
  * @description 页面卸载时的标记与清理、自动清理定时器的启停
@@ -2094,7 +2154,7 @@ function registerPageUnloadHandler(handler, register) {
  */
 function bindPageUnloadHandler(manager) {
   const unloadHandler = () => {
-    manager.isPageUnloading = true;
+    markPageUnloading();
     manager.cleanup();
   };
 
@@ -2144,10 +2204,18 @@ class VirtualDomManager {
     this.cleanupInterval = CLEANUP_INTERVAL_MS;
     this.maxNodes = MAX_NODES_DEFAULT;
     this.cleanupTimer = null;
-    this.isPageUnloading = false;
 
     bindPageUnloadHandler(this);
     this.startAutoCleanup();
+  }
+
+  /**
+   * 页面是否正在卸载（只读，单一来源为 core/pageLifecycle）
+   * @returns {boolean} 正在卸载返回 true
+   */
+  // eslint-disable-next-line class-methods-use-this -- 状态来自模块级单一事实源，无需实例状态
+  get isPageUnloading() {
+    return isPageUnloadingNow();
   }
 
   /**
@@ -3336,7 +3404,7 @@ function translateCriticalElementsOnly() {
 
 function setupPageUnloadHandler(translationCore) {
   const unloadHandler = () => {
-    translationCore.isPageUnloading = true;
+    markPageUnloading();
     translationCore.cleanup();
   };
 
@@ -3365,12 +3433,17 @@ function startCacheCleanupTimer(translationCore) {
  */
 
 const translationCore = {
-  isPageUnloading: false,
+  /** 页面是否正在卸载（只读，单一来源为 core/pageLifecycle） */
+  get isPageUnloading() {
+    return isPageUnloadingNow();
+  },
   cacheCleanupTimer: null,
   unloadHandler: null,
 
   init() {
     try {
+      // 向 core 层注入词典恢复能力：core 只持有钩子，不感知词典实现
+      ErrorHandler.registerDictionaryRecovery(() => dictionaryManager.init());
       dictionaryManager.init();
       this.unloadHandler = setupPageUnloadHandler(this);
       this.cacheCleanupTimer = startCacheCleanupTimer(this);
@@ -3915,6 +3988,21 @@ function createTextItem(labelText, valueId) {
 const NO_DATA_FEEDBACK_MS = 1500;
 
 /**
+ * @type {null | { getPerformanceStats: () => Object }}
+ * 性能数据源：由装配根注入，UI 组件不直接依赖翻译核心门面
+ */
+let performanceSource = null;
+
+/**
+ * 注入性能数据源（由 main/lifecycle 装配时调用）
+ * @param {null | { getPerformanceStats: () => Object }} source - 数据源
+ * @returns {void}
+ */
+function setPerformanceSource(source) {
+  performanceSource = source && typeof source.getPerformanceStats === 'function' ? source : null;
+}
+
+/**
  * 创建性能监控区域
  * @returns {HTMLElement} 性能监控区域元素
  */
@@ -4009,10 +4097,10 @@ function createPerformanceMonitoringSection() {
  * 更新性能统计数据显示
  */
 function updatePerformanceStats() {
-  if (window.isPageUnloading) return;
+  if (isPageUnloading()) return;
 
-  if (translationCore && typeof translationCore.getPerformanceStats === 'function') {
-    const stats = translationCore.getPerformanceStats();
+  if (performanceSource) {
+    const stats = performanceSource.getPerformanceStats();
 
     const durationEl = document.getElementById('github-i18n-stat-duration');
     if (durationEl) durationEl.textContent = `${stats.totalDuration} ms`;
@@ -4048,8 +4136,8 @@ function updatePerformanceStats() {
  * @returns {Object} 性能数据对象
  */
 function exportPerformanceStats() {
-  if (translationCore && typeof translationCore.getPerformanceStats === 'function') {
-    const stats = translationCore.getPerformanceStats();
+  if (performanceSource) {
+    const stats = performanceSource.getPerformanceStats();
     const exportData = {
       timestamp: new Date().toISOString(),
       version: VERSION,
@@ -4515,10 +4603,17 @@ class ConfigUI {
     this.isOpen = false;
     this.container = null;
     this.settings = configStore.loadUserSettings();
-    this.isPageUnloading = false;
     this.eventListeners = [];
+    /** @type {null | (() => Promise<void>)} 翻译动作，由装配根注入，避免 UI 直连核心门面 */
+    this.translateAction = null;
+  }
 
-    this.setupPageUnloadHandler();
+  /**
+   * 注入翻译动作（由 main/lifecycle 装配时调用）
+   * @param {() => Promise<void>} fn - 执行一次全页翻译
+   */
+  setTranslateAction(fn) {
+    this.translateAction = typeof fn === 'function' ? fn : null;
   }
 
   /**
@@ -4529,20 +4624,10 @@ class ConfigUI {
 
     configBootstrap.registerMenuCommands({
       open: () => this.show(),
-      translate: () => window.GitHub_i18n?.translationCore?.translate?.(),
+      translate: () => this.translateAction?.(),
     });
 
     configBootstrap.createFloatingButton(() => this.toggle());
-  }
-
-  setupPageUnloadHandler() {
-    const handlePageUnload = () => {
-      this.isPageUnloading = true;
-      this.cleanup();
-    };
-
-    window.addEventListener('beforeunload', handlePageUnload, { once: true });
-    window.addEventListener('unload', handlePageUnload, { once: true });
   }
 
   cleanup() {
@@ -5286,7 +5371,11 @@ const pageMonitorState = {
   lastCacheCleanupTime: Date.now(),
   cacheCleanupTimerId: null,
   eventListeners: [],
-  isPageUnloading: false,
+
+  /** 页面是否正在卸载（只读，单一来源为 core/pageLifecycle） */
+  get isPageUnloading() {
+    return isPageUnloadingNow();
+  },
 
   startCacheCleanupTimer() {
     this.stopCacheCleanupTimer();
@@ -6151,7 +6240,6 @@ function detectImportantChanges(mutations, pageMode) {
 const domObserver = {
   observer: null,
   onTranslationTrigger: null,
-  isPageUnloading: false,
   errorCount: 0,
 
   init(translationTriggerCallback) {
@@ -6310,8 +6398,6 @@ const translationTrigger = {
  */
 
 const pageMonitor = {
-  isPageUnloading: false,
-
   init() {
     try {
       this.setupPageUnloadHandler();
@@ -6336,9 +6422,7 @@ const pageMonitor = {
 
   setupPageUnloadHandler() {
     const unloadHandler = () => {
-      this.isPageUnloading = true;
-      domObserver.isPageUnloading = true;
-      pageMonitorState.isPageUnloading = true;
+      markPageUnloading();
       this.cleanup();
     };
 
@@ -6464,6 +6548,10 @@ const lifecycleManager = {
       if (typeof pageMonitor !== 'undefined' && typeof pageMonitor.init === 'function') {
         pageMonitor.init();
       }
+
+      // 装配根注入：UI 不直连核心门面，核心也不感知 UI
+      configUI.setTranslateAction(() => translationCore.translate());
+      setPerformanceSource(translationCore);
 
       if (typeof configUI !== 'undefined' && typeof configUI.init === 'function') {
         configUI.init();

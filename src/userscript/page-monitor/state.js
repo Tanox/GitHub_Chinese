@@ -5,13 +5,18 @@
  *   与 core/cacheManager.js（翻译结果 LRU 缓存）职责不同，故独立命名。
  */
 import { CONFIG } from '../config/index.js';
+import { isPageUnloading as isPageUnloadingNow } from '../core/pageLifecycle.js';
 
 export const pageMonitorState = {
   nodeCheckCache: new Map(),
   lastCacheCleanupTime: Date.now(),
   cacheCleanupTimerId: null,
   eventListeners: [],
-  isPageUnloading: false,
+
+  /** 页面是否正在卸载（只读，单一来源为 core/pageLifecycle） */
+  get isPageUnloading() {
+    return isPageUnloadingNow();
+  },
 
   startCacheCleanupTimer() {
     this.stopCacheCleanupTimer();

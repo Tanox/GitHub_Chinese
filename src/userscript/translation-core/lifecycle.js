@@ -3,11 +3,11 @@
  * @file src/userscript/translation-core/lifecycle.js
  */
 
-import { registerPageUnloadHandler } from '../core/pageLifecycle.js';
+import { markPageUnloading, registerPageUnloadHandler } from '../core/pageLifecycle.js';
 
 export function setupPageUnloadHandler(translationCore) {
   const unloadHandler = () => {
-    translationCore.isPageUnloading = true;
+    markPageUnloading();
     translationCore.cleanup();
   };
 

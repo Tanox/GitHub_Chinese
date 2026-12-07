@@ -7,15 +7,13 @@
  * @description 页面监控主入口，整合所有子模块
  */
 import { CONFIG } from '../config/index.js';
-import { registerPageUnloadHandler } from '../core/pageLifecycle.js';
+import { markPageUnloading, registerPageUnloadHandler } from '../core/pageLifecycle.js';
 import { pathListener } from './pathListener.js';
 import { domObserver } from './domObserver/index.js';
 import { translationTrigger } from './translationTrigger.js';
 import { pageMonitorState } from './state.js';
 
 export const pageMonitor = {
-  isPageUnloading: false,
-
   init() {
     try {
       this.setupPageUnloadHandler();
@@ -40,9 +38,7 @@ export const pageMonitor = {
 
   setupPageUnloadHandler() {
     const unloadHandler = () => {
-      this.isPageUnloading = true;
-      domObserver.isPageUnloading = true;
-      pageMonitorState.isPageUnloading = true;
+      markPageUnloading();
       this.cleanup();
     };
 

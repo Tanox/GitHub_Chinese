@@ -11,6 +11,7 @@ import { versionChecker } from '../versionChecker/index.js';
 import { translationCore } from '../translation-core/index.js';
 import { pageMonitor } from '../page-monitor/index.js';
 import { configUI } from '../ui/configUI/index.js';
+import { setPerformanceSource } from '../ui/components/perfPanel.js';
 
 /** 缓存事件回调引用：removeEventListener 必须使用与 addEventListener 相同的函数对象 */
 let unloadHandler = null;
@@ -75,6 +76,10 @@ export const lifecycleManager = {
       if (typeof pageMonitor !== 'undefined' && typeof pageMonitor.init === 'function') {
         pageMonitor.init();
       }
+
+      // 装配根注入：UI 不直连核心门面，核心也不感知 UI
+      configUI.setTranslateAction(() => translationCore.translate());
+      setPerformanceSource(translationCore);
 
       if (typeof configUI !== 'undefined' && typeof configUI.init === 'function') {
         configUI.init();

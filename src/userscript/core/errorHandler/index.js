@@ -6,15 +6,8 @@
 
 import { CONFIG } from '../../config/index.js';
 import { sanitizeErrorMessage } from '../../../utils/string/security.js';
-import {
-  ERROR_TYPES,
-  DEFAULT_THRESHOLD,
-  BATCH_DELAY_MIN_MS,
-  BATCH_DELAY_TRANSLATION_MS,
-  NETWORK_INTERVAL_MIN_MS,
-  NETWORK_INTERVAL_MAX_MS,
-  BATCH_DELAY_FALLBACK_MS,
-} from './constants.js';
+import { ERROR_TYPES } from './constants.js';
+import { applyEmergencyMeasure, resolveErrorThreshold } from './overflow.js';
 import { recoveryManager } from './recovery.js';
 
 /**
@@ -93,16 +86,7 @@ export const ErrorHandler = {
    * @param {number} count - 当前错误计数
    */
   checkErrorThreshold(type, count) {
-    const thresholds = {
-      [this.ERROR_TYPES.TRANSLATION]: CONFIG.performance?.maxTranslationErrorCount || 10,
-      [this.ERROR_TYPES.DOM_OPERATION]: CONFIG.performance?.maxDomErrorCount || DEFAULT_THRESHOLD,
-      [this.ERROR_TYPES.DICTIONARY]: CONFIG.performance?.maxDictionaryErrorCount || 5,
-      [this.ERROR_TYPES.NETWORK]: CONFIG.performance?.maxNetworkErrorCount || 3,
-      [this.ERROR_TYPES.PERFORMANCE]: CONFIG.performance?.maxPerformanceErrorCount || 15,
-      [this.ERROR_TYPES.OTHER]: CONFIG.performance?.maxOtherErrorCount || 25,
-    };
-
-    const threshold = thresholds[type] || DEFAULT_THRESHOLD;
+    const threshold = resolveErrorThreshold(type, CONFIG.performance);
 
     if (count >= threshold) {
       this.handleErrorOverflow(type, count, threshold);
@@ -128,51 +112,14 @@ export const ErrorHandler = {
       console.warn(`[GitHub 中文翻译] ${type} 错误超过阈值 (${count}/${threshold})，采取紧急措施`);
     }
 
-    // 根据错误类型采取不同的紧急措施
-    switch (type) {
-      case this.ERROR_TYPES.TRANSLATION:
-        // 翻译类错误持续出现时降速，避免错误雪崩；
-        // 此前这里只写入未被任何代码读取的 enableFullTranslation 开关，等于没有措施
-        CONFIG.performance.batchDelay = Math.max(
-          CONFIG.performance.batchDelay || 0,
-          BATCH_DELAY_TRANSLATION_MS,
-        );
-        break;
-      case this.ERROR_TYPES.DOM_OPERATION:
-        CONFIG.performance.batchDelay = Math.max(
-          CONFIG.performance.batchDelay || 0,
-          BATCH_DELAY_MIN_MS,
-        );
-        break;
-      case this.ERROR_TYPES.DICTIONARY:
-        // 词典恢复由上层注册的钩子执行：不复用 translationCore.init()（后者会重复挂载卸载钩子与定时器）
-        if (typeof dictionaryRecoveryFn === 'function') {
-          try {
-            dictionaryRecoveryFn();
-          } catch (error) {
-            console.error('[GitHub 中文翻译] 词典紧急恢复失败:', error);
-          }
-        } else if (CONFIG.debugMode) {
-          console.warn('[GitHub 中文翻译] 词典恢复钩子未注册，跳过词典紧急恢复');
-        }
-        break;
-      case this.ERROR_TYPES.NETWORK:
-        // 网络异常时拉长间隔（上限），而非强制恒定值
-        CONFIG.performance.networkRequestInterval = Math.min(
-          Math.max(
-            CONFIG.performance.networkRequestInterval || NETWORK_INTERVAL_MIN_MS,
-            NETWORK_INTERVAL_MIN_MS,
-          ),
-          NETWORK_INTERVAL_MAX_MS,
-        );
-        break;
-      default:
-        CONFIG.performance.batchDelay = Math.max(
-          CONFIG.performance.batchDelay || 0,
-          BATCH_DELAY_FALLBACK_MS,
-        );
-        break;
+    if (type === this.ERROR_TYPES.DICTIONARY && typeof dictionaryRecoveryFn !== 'function') {
+      if (CONFIG.debugMode) {
+        console.warn('[GitHub 中文翻译] 词典恢复钩子未注册，跳过词典紧急恢复');
+      }
     }
+
+    // 降级策略抽到 overflow.js：本模块只负责计数、日志与调度
+    applyEmergencyMeasure(type, CONFIG.performance, dictionaryRecoveryFn);
 
     // 重置错误计数
     this.errorCounts.set(type, 0);

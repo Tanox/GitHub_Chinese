@@ -8,11 +8,26 @@
  */
 
 import { VERSION } from '../../version.js';
-import { translationCore } from '../../translation-core/index.js';
+import { isPageUnloading } from '../../core/pageLifecycle.js';
 import { createSection, createTextItem } from './dom.js';
 
 /** 无数据时按钮反馈文案的自动复位时长（毫秒） */
 const NO_DATA_FEEDBACK_MS = 1500;
+
+/**
+ * @type {null | { getPerformanceStats: () => Object }}
+ * 性能数据源：由装配根注入，UI 组件不直接依赖翻译核心门面
+ */
+let performanceSource = null;
+
+/**
+ * 注入性能数据源（由 main/lifecycle 装配时调用）
+ * @param {null | { getPerformanceStats: () => Object }} source - 数据源
+ * @returns {void}
+ */
+export function setPerformanceSource(source) {
+  performanceSource = source && typeof source.getPerformanceStats === 'function' ? source : null;
+}
 
 /**
  * 创建性能监控区域
@@ -109,10 +124,10 @@ export function createPerformanceMonitoringSection() {
  * 更新性能统计数据显示
  */
 export function updatePerformanceStats() {
-  if (window.isPageUnloading) return;
+  if (isPageUnloading()) return;
 
-  if (translationCore && typeof translationCore.getPerformanceStats === 'function') {
-    const stats = translationCore.getPerformanceStats();
+  if (performanceSource) {
+    const stats = performanceSource.getPerformanceStats();
 
     const durationEl = document.getElementById('github-i18n-stat-duration');
     if (durationEl) durationEl.textContent = `${stats.totalDuration} ms`;
@@ -148,8 +163,8 @@ export function updatePerformanceStats() {
  * @returns {Object} 性能数据对象
  */
 export function exportPerformanceStats() {
-  if (translationCore && typeof translationCore.getPerformanceStats === 'function') {
-    const stats = translationCore.getPerformanceStats();
+  if (performanceSource) {
+    const stats = performanceSource.getPerformanceStats();
     const exportData = {
       timestamp: new Date().toISOString(),
       version: VERSION,

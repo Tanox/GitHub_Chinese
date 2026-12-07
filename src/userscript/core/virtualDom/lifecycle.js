@@ -4,7 +4,7 @@
  * @description 页面卸载时的标记与清理、自动清理定时器的启停
  */
 
-import { registerPageUnloadHandler } from '../pageLifecycle.js';
+import { markPageUnloading, registerPageUnloadHandler } from '../pageLifecycle.js';
 
 /**
  * 绑定页面卸载处理器（卸载时标记并整体清理）
@@ -12,7 +12,7 @@ import { registerPageUnloadHandler } from '../pageLifecycle.js';
  */
 export function bindPageUnloadHandler(manager) {
   const unloadHandler = () => {
-    manager.isPageUnloading = true;
+    markPageUnloading();
     manager.cleanup();
   };
 
