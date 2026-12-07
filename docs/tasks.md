@@ -15,6 +15,7 @@ _暂无未完成任务。_
 > **2026-12-04 重构交付（v1.13.35）**：REF-1~REF-8 在分支 `refactor/structural-cleanup` 全量执行完成并已归档至 `tasks-done.md`；方案与实施偏差见 [refactor-plan.md](./refactor-plan.md) §9。最终实测 177 文件 / 14902 行 / 83 模块 / 190.74 KB，178 单测全绿。Open 清单清零。
 > **2026-12-04 缺陷修复（T40，未发版）**：修复「脚本导致 GitHub 页面加载不完全」——`translateElement` 改为只改写直接文本节点的 `nodeValue`（不再摘除/回插子元素），隐藏判定换 `Element.checkVisibility()`，容器跳过内容指纹，Trie 部分匹配加 120 字符上限。新增 `tests/element-translator.test.mjs` 8 用例，全量 186 用例全绿，产物 191.36 KB。Open 清单仍为空。
 > **2026-12-07 重构交付（T41，未发版）**：参照 `Vercel-cn` 的清单化与校验体系治理词典——分册清单收敛到 `registry.js`，消除 77 处跨分册重复键（去重前后逐键一致），删 `codespaces.js` 与 `misc.js` 门面，新增 `lint:dict` / `lint:i18n` 门禁，版本校验 3 → 7 槽位，修复词典管理台完成率恒 100%。产物 188.47 KB / 82 模块 / 186 单测全绿。Open 清单清零，详见 `tasks-done.md`。
+> **2026-12-07 结构重构（T42，未发版）**：用户脚本按「底座→业务→适配→装配」重排依赖方向——解除 `core` 对 `translation-core` 的反向依赖（改钩子注入）、`isPageUnloading` 由 6 处副本收敛为 `core/pageLifecycle` 唯一事实源（另修掉 `perfPanel` 读幽灵全局）、`pageModeDetector` 下沉 `core`、`main/lifecycle` 作为装配根向页面监控与 UI 注入能力、`errorHandler` 拆出 `overflow.js`、删除 `translationCore` 五个零引用转发。产物 192.88 KB / 83 模块 / 186 单测全绿，方案与实施见 `refactor-plan.md` §12。
 
 ---
 

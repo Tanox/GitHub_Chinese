@@ -68,9 +68,10 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
   - 查询上下文（`dictionary` / `dictionaryTrie` / `regexCache`）由 `dictionaryManager` 在调用时注入，
     本模块**不反向依赖** `dictionaryManager`，以避免循环引用
 - **batchProcessor.js / cacheController.js / lifecycle.js**：分批执行、缓存治理与卸载清理
-- **pageModeDetector.js**：检测当前页面的模式
 - **performanceMonitor.js**：监控翻译性能数据
-- **index.js**：翻译核心主入口
+- **index.js**：组合根门面，只保留生命周期、翻译执行、缓存治理与性能快照；
+  页面模式探测（`core/pageModeDetector.js`）与词典恢复钩子（`core/errorHandler`）都下沉到 core，
+  本模块不再被下层反向依赖
 
 #### 2.1.3 核心功能
 ```javascript
@@ -81,8 +82,7 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 - translateCriticalElementsOnly() // 仅翻译关键元素
 - cleanCache()       // 清理缓存
 - clearCache()       // 清除所有缓存
-- getPerformanceStats() // 获取性能统计数据
-- exportPerformanceData() // 导出性能数据
+- getPerformanceStats() // 获取性能快照（作为装配根注入 UI 性能面板的数据源）
 ```
 
 ### 2.2 页面监控模块 (page-monitor)
@@ -91,11 +91,11 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 - 监控页面变化，包括 URL 路径变化和 DOM 变化，触发翻译更新。
 
 #### 2.2.2 子模块组成
-- **domObserver.js**：观察 DOM 变化并触发翻译
+- **domObserver/**：观察 DOM 变化并触发翻译（`index.js` + `config.js` 观察器配置 / `trigger.js` 阈值判定 / `setup.js` 订阅）
 - **pathListener.js**：监听 URL 路径变化
-- **translationTrigger.js**：管理翻译触发和节流
+- **translationTrigger.js**：管理翻译触发和节流；翻译动作由装配根注入（`pageMonitor.setTranslateActions`），不直连翻译核心门面
 - **pageAnalyzer.js**：分析页面类型和关键区域
-- **state.js**：页面监控运行状态（路径、模式、卸载标记、DOM 缓存）
+- **state.js**：页面监控运行状态（节点检查缓存、事件监听登记）；页面卸载标记统一读 `core/pageLifecycle`
 - **index.js**：页面监控主入口
 
 #### 2.2.3 核心功能
@@ -104,6 +104,7 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 - init()              // 初始化页面监控
 - stop()              // 停止监控
 - translateWithThrottle() // 带节流的翻译触发
+- setTranslateActions()   // 注入翻译动作（由 main/lifecycle 装配）
 - restart()           // 重启监控
 ```
 
@@ -154,10 +155,12 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 
 #### 2.5.2 组件组成
 - **cacheManager.js**：LRU 缓存管理器
-- **errorHandler/**：统一错误处理（`index.js` + `constants.js`）
+- **errorHandler/**：统一错误处理（`index.js` 计数与调度 + `constants.js` 类型常量 + `overflow.js` 阈值与降级策略 + `recovery.js` 重试）
+  - 词典恢复通过 `registerDictionaryRecovery(fn)` 钩子注入，core 层不感知词典实现
 - **trie.js**：Trie 树数据结构
-- **virtualDom/**：虚拟 DOM 优化（`manager.js` / `node.js` / `nodes.js` / `constants.js`）
-- **pageLifecycle.js**：页面卸载事件统一注册
+- **virtualDom/**：虚拟 DOM 优化（`manager.js` / `node.js` / `nodes.js` / `constants.js` / `cleanup.js` / `lifecycle.js`）
+- **pageLifecycle.js**：页面卸载事件统一注册，并充当全脚本唯一「页面是否正在卸载」状态源（`markPageUnloading` / `isPageUnloading`）
+- **pageModeDetector.js**：页面模式探测（translation-core 与 page-monitor 共用，故下沉到 core）
 
 ### 2.6 主入口 (main/index.js)
 
@@ -176,16 +179,27 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 
 `src/userscript/main/index.js` 仅作为薄入口，实际编排收敛在 `main/lifecycle.js` 的 `lifecycleManager`：
 
-- `init()`：版本检查 → 翻译核心初始化 → 首次翻译 → 页面监控 → 配置界面初始化
+- `init()`：版本检查 → 翻译核心初始化 → **注入翻译动作与性能数据源** → 首次翻译 → 页面监控 → 配置界面初始化
 - `startScript()`：根据 `document.readyState` 决定立即初始化或等待 `DOMContentLoaded`
 - `cleanup()`：停止页面监控、清理翻译缓存、销毁配置界面、移除事件监听
 
-同时 `main/index.js` 暴露 `window.GitHub_i18n = { translationCore, configUI }`，供错误处理器的词典恢复与脚本菜单命令使用。
+**装配根（composition root）职责**：`lifecycleManager.init()` 是唯一同时知道全部子系统的位置，负责把
+translationCore 的能力以回调形式注入下游，避免下游反向依赖核心门面：
+
+| 下游 | 注入方法 | 注入内容 |
+|------|----------|----------|
+| page-monitor | `pageMonitor.setTranslateActions()` | `translate(elements)` / `translateCriticalElementsOnly()` |
+| ui/configUI | `configUI.setTranslateAction()` | 菜单「立即翻译页面」的动作 |
+| ui/components/perfPanel | `setPerformanceSource()` | 性能快照数据源（`getPerformanceStats`） |
+
+同时 `main/index.js` 暴露 `window.GitHub_i18n = { translationCore, configUI }`，仅作为调试入口；
+运行期依赖（菜单动作、性能数据、错误恢复）已全部改为上面的注入路径。
 
 ### 2.8 配置界面启动链 (ui/configUI)
 
 ```
 lifecycleManager.init()
+  ├─ configUI.setTranslateAction()             ← 注入「立即翻译页面」动作（不读 window 全局）
   └─ configUI.init()
       ├─ mergeUserConfig()                     ← 合并 localStorage 中的用户配置
       ├─ configBootstrap.registerMenuCommands() ← 注册「打开配置面板 / 立即翻译页面」

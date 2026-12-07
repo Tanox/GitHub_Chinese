@@ -391,3 +391,57 @@ build:userscript / test:unit 门禁；单元测试 178 用例全绿。
 - 版本号未 bump（1.13.35），未发版。
 
 **未采纳**：目录扁平化、IIFE 化、手工模块清单、`new Function` 语法校验（理由见 11.1）。
+
+## 12. 用户脚本结构重构（T42，2026-12-07）
+
+### 12.1 诊断（脚本实测，非人工判断）
+
+对 `src/userscript` 做了一次依赖图 + 状态归属审计（临时脚本 `.tmp/audit-userscript2.mjs`、`.tmp/audit-edges.mjs`，不入库）：
+
+| 项 | 实测 |
+|----|------|
+| 规模 | 66 文件 / 5764 行（非空 4897 行）/ 源码 168.35 KB |
+| 循环依赖 | 0 |
+| 孤立模块 | 0（入口 `main/index.js` 可达全部文件） |
+| 断链 import | 13 处，均为**设计内**的 `src/utils`、`src/dictionaries` 跨域引用（构建白名单放行） |
+| 最大文件 | 191 行（上限 200），无超限 |
+| 跨目录依赖边 | 72 条，其中 6 条方向违规 |
+
+结论：**代码本身不脏，问题在依赖方向与状态归属**。
+
+1. `core/errorHandler/index.js` → `translation-core/dictionaryManager.js`：底座反向依赖业务层。
+2. `isPageUnloading` 在 6 个对象各存一份（`virtualDom.manager` / `domObserver` / `pageMonitorState` / `pageMonitor` / `translationCore` / `configUI`）；其中 `domObserver`、`pageMonitor`、`configUI` 只写不读；`perfPanel` 读的 `window.isPageUnloading` 从未被赋值（guard 永不生效）。
+3. `page-monitor/domObserver/{config,setup,trigger}.js` 与 `translationTrigger.js` 直接穿透 `translationCore` 门面（观察者依赖核心业务层）。
+4. `ui/configUI/index.js` 通过 `window.GitHub_i18n?.translationCore?.translate?.()` 取翻译动作（隐式全局耦合）。
+5. `ui/components/perfPanel.js` 直接 `import translationCore` 取性能数据（UI 组件依赖核心门面）。
+6. `translationCore` 门面上有 5 个零外部引用的转发方法（`updateDictionary` / `resetPerformanceData` / `logPerformanceData` / `recordPerformanceEvent` / `exportPerformanceData`）；`translator.js` 反过来经门面调用 `detectPageMode()`，形成同域回环。
+
+### 12.2 方案与边界
+
+- 采用「架构重排」而非「推倒重写」：保持对外 API（`window.GitHub_i18n`、`translationCore` 现有方法签名、`pageMonitor` / `configUI` 方法）不变，186 单测不改。
+- 统一手段是**依赖注入**：底座只暴露能力/钩子，装配根（`main/lifecycle.js`）负责接线。
+- 不搬迁目录树（再大改路径收益低、断链风险高）；目录分层另行评估。
+- 保留 `src/userscript/version.js`、`versionUtils.js` 在根级：前者是构建与 7 槽位版本校验的约定位置，移动只增风险。
+
+### 12.3 实施（四个原子提交）
+
+| 批次 | 提交 | 改动 |
+|------|------|------|
+| 1 | `d14465b` | `ErrorHandler.registerDictionaryRecovery(fn)` 钩子替代 core→translation-core 的 import；`translationCore.init()` 装配时注册 |
+| 2 | `028f983` | `core/pageLifecycle.js` 新增 `markPageUnloading` / `isPageUnloading`；各域改只读 getter（调用点签名不变）；删除 3 处死状态；`perfPanel` 改读真实状态；`errorHandler` 拆出 `overflow.js`（190 → 155 行）；`configUI` 删除自身卸载注册（由装配根统一 cleanup） |
+| 3 | `79faa49` | `pageModeDetector` 由 `translation-core/` 迁 `core/`；`domObserver` 三文件改直接依赖；`translationTrigger` 增加 `setTranslateActions` / `runTranslate` / `runTranslateCritical`；`pageMonitor.setTranslateActions()` 由装配根注入 |
+| 4 | `e271c6e` | `configUI.setTranslateAction()` + `setPerformanceSource()` 注入；删除 `translationCore` 5 个零引用转发；`translator.js` 去掉门面参数、直连 `pageModeDetector` |
+
+### 12.4 结果与验证
+
+- 用户脚本：66 → 67 文件（新增 `overflow.js`）、非空 4897 → 5025 行；产物体积 188.47 → **192.88 KB**、模块 82 → 83。
+- `src/`：175 文件不变，非空行 13012 → 12982。
+- 依赖方向：`core` 目录已无任何对 `translation-core` / `page-monitor` / `ui` 的 import（仅注释提及）；`page-monitor` 已无对 `translation-core` 的引用。
+- 门禁：lint / lint:length / lint:dict / lint:i18n / 版本 7 槽位 / build:userscript / `node --test` 186 用例，全部通过；每次提交后重建产物并与提交版本比对无差异。
+- 产物体积上升 4.41 KB 的原因：构建不剥离注释，本轮新增的文档注释与注入方法直接进产物；未做注释剥离（会牺牲产物可审计性）。
+
+### 12.5 未采纳 / 待决策
+
+- **目录分层重排**（`kernel/` / `domain/` / `adapters/` / `app/`）：会改动 60+ 文件路径与全部 import，收益主要是可读性，需单独评估后执行。
+- **全局命名空间统一**（`window.GitHub_i18n` → 与产物名 `GitHub_zh-cn` 一致）：涉及对外兼容，保留现状并保留别名桥接方案。
+- **切断对 `src/utils` / `src/dictionaries` 的 13 处跨域依赖**：会让用户脚本自包含，但需把 `security.js` / `json.js` / `regex.js` / `functionUtils.js` 的必要函数内联，存在双份实现风险；构建白名单当前已显式放行。

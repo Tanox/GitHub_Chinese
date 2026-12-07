@@ -35,6 +35,15 @@
 - 修复词典管理台完成率恒为 100%：`DictionaryStats` 原先依赖浏览器端字符串扫描（服务端恒 0）且 import 已指向不存在的 `utils.js`，现改为按「待翻译: 」占位口径统计，与覆盖率看板一致。
 - 产物体积 190.41 → 188.47 KB，纳入模块 83 → 82。
 
+### Changed（用户脚本结构重构 T42）
+- **层级倒置修复**：`core/errorHandler` 不再 `import translation-core/dictionaryManager`（底座反向依赖业务层）。改为 `ErrorHandler.registerDictionaryRecovery(fn)` 钩子，由 `translationCore.init()` 装配时注入；未注册时只记一条 debug 警告。
+- **页面卸载状态收敛为单一事实源**：`isPageUnloading` 原先在 6 个对象上各存一份（`virtualDom.manager` / `domObserver` / `pageMonitorState` / `pageMonitor` / `translationCore` / `configUI`），其中 `domObserver`、`pageMonitor`、`configUI` 三处只写不读；`ui/components/perfPanel` 读的 `window.isPageUnloading` 更是从未被赋值的全局。现统一为 `core/pageLifecycle.js` 的 `markPageUnloading()` / `isPageUnloading()`，各域改用只读 getter 或直接查询，调用点签名不变。
+- **页面模式探测下沉 core**：`pageModeDetector.js` 由 `translation-core/` 迁至 `core/`（translation-core 与 page-monitor 共用），`domObserver/{config,setup,trigger}.js` 三处改为直接依赖 core，不再穿透 `translationCore` 门面。
+- **装配根注入替代隐式全局**：`main/lifecycle.js` 成为唯一装配点——`pageMonitor.setTranslateActions()` 注入翻译动作、`configUI.setTranslateAction()` 注入菜单「立即翻译」、`setPerformanceSource()` 注入性能快照。页面监控、配置界面、性能面板不再直接 import 翻译核心门面，也不再读 `window.GitHub_i18n`。
+- **错误处理拆分**：阈值表与降级 `switch` 抽到 `core/errorHandler/overflow.js`（`resolveErrorThreshold` / `applyEmergencyMeasure`），`index.js` 只保留计数、日志与调度，文件 190 → 155 行。
+- **门面瘦身**：删除 `translationCore` 上 5 个零外部引用的转发（`updateDictionary` / `resetPerformanceData` / `logPerformanceData` / `recordPerformanceEvent` / `exportPerformanceData`）；`translator.js` 去掉经门面回环的 `translationCore` 参数，直接依赖 `pageModeDetector` 与本地 `translateCriticalElementsOnly`。
+- 指标：用户脚本 66 → 67 文件（新增 `overflow.js`）、4983 → 5113 行（增量均为文档注释与注入方法）、产物 188.47 → 192.88 KB、纳入模块 82 → 83；构建保留源码注释，产物体积随注释同步增长。
+
 ### Removed
 - 用户脚本：`src/userscript/config/elements.js`（死配置）。
 - 词典：`src/dictionaries/codespaces.js`、`src/dictionaries/common/misc.js`（门面，registry 取代）。

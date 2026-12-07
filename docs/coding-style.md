@@ -500,6 +500,27 @@ CI 发布链路已按本规范对齐：`scripts/extract-release-notes.cjs` 写 `
 
 ---
 
+## 21. 分层与依赖方向（userscript）
+
+用户脚本按「底座 → 业务 → 适配 → 装配」单向依赖，**下层不得 import 上层**：
+
+| 层 | 目录 | 允许依赖 |
+|----|------|----------|
+| 底座 | `core/`（`cacheManager` / `trie` / `errorHandler` / `virtualDom` / `pageLifecycle` / `pageModeDetector`）、`config/`、`version.js` | 仅同层与 `src/utils`、`src/dictionaries` |
+| 业务 | `translation-core/` | 底座 + `src/dictionaries` |
+| 适配 | `page-monitor/`、`ui/`、`updateNotification/`、`versionChecker/` | 底座 + 业务（仅限注入后的回调） |
+| 装配 | `main/` | 全部 |
+
+三条硬性约束：
+
+1. **底座不得 import 业务**：`core/` 若需要业务能力（如重建词典），用钩子注入——参考 `ErrorHandler.registerDictionaryRecovery(fn)`，由 `translationCore.init()` 注册。
+2. **适配层不直连业务门面**：页面监控、配置界面、性能面板通过 `main/lifecycle.js` 注入的回调（`setTranslateActions` / `setTranslateAction` / `setPerformanceSource`）取能力，禁止 `import { translationCore }`，也禁止读 `window.GitHub_i18n` 之类的隐式全局。
+3. **全局状态只允许一个事实源**：跨域共享的运行状态（如「页面是否正在卸载」）必须放在 `core/` 并由模块级变量持有；各域用只读 getter 或查询函数读取，不得各自维护副本。
+
+> 门面（`*/index.js`）只允许保留生命周期、真实能力与对外契约；纯转发方法若无外部调用即删除。
+
+---
+
 ## 相关文档
 
 - [development.md](./development.md) — 分支 / 提交 / 审查 / 测试 / 发布流程

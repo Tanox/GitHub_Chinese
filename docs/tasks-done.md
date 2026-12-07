@@ -27,6 +27,7 @@
 | REF-1~REF-8 | 结构性重构：死代码清理、桶导出拆解、重复实现归并、门面归位、lib 边界固化、构建白名单化、文档回写 | 未发版（重构分支） |
 | T40 | 用户脚本导致 GitHub 页面加载不完整：翻译器改为原地改写文本节点（不再搬移 DOM），隐藏判定与内容指纹去重化，Trie 部分匹配加长度上限 | 未发版（重构分支） |
 | T41 | 词典治理与门禁补齐（参照 Vercel-cn）：分册清单单一来源、77 处重复键去重、词典/翻译/版本三类校验脚本 | 未发版（重构分支） |
+| T42 | 用户脚本结构重构：解除 core 反向依赖、页面卸载状态单一事实源、页面模式下沉 core、装配根依赖注入、门面瘦身 | 未发版 |
 
 ---
 
@@ -43,6 +44,7 @@
 - **REF-1~REF-8（2026-12-04，未发版）**：结构性重构，方案与实施偏差见 `docs/refactor-plan.md` §9。核心结果——产物 200.86 KB → 190.74 KB（−5.0%），模块 92 → 83，源码 183 文件 / 15279 行 → 177 文件 / 14902 行；删除桶导出 `utils/utils.js` 与 12 个零使用导出；`describeError` / `delay` / 卸载事件注册 / 采集作用域判定各收敛为单一来源；`elementTranslator` / `domObserver` / 配置面板样式统一为目录门面 `index.js`；`request-body` 成对文件合为目录；构建边界改白名单并对未登记目录告警。门禁：lint / lint:length / typecheck / build:userscript / 178 单测全绿。
 - **T40（2026-12-04，未发版）**：用户反馈「脚本导致 GitHub 页面加载不完全」。根因是 `elementTranslator.translateElement` 对每个候选元素把全部子元素 `removeChild` 到 `DocumentFragment`、递归翻译后逐个回插——在 GitHub 这类 React + 多 MutationObserver 的页面上，反复摘除重插会打断组件渲染（页面停在骨架屏），并产生海量 `childList` 记录反向触发翻译。修复：① 只改写元素自身直接文本节点的 `nodeValue`，不搬移任何元素节点；② `shouldTranslateElement` 改用直接文本子节点判定，隐藏判定换 `Element.checkVisibility()`（回退样式判定）；③ `VirtualNode` 对 `childElementCount ≥ 8` 的容器跳过内容指纹；④ Trie 部分匹配加 120 字符上限并去掉逐字符拼接；⑤ 增量与兜底路径在容器范围内展开可翻译元素。验证：jsdom 压测 6004 节点 / 4500 候选元素 1.29 s 完成，节点数与容器子元素数前后完全一致；`tests/element-translator.test.mjs` 8 用例 + 全量 186 用例全绿；产物 191.36 KB。
 - **T41（2026-12-07，未发版）**：参照 `Vercel-cn` 的「分册清单 + 单一校验入口」治理词典。诊断：10 个词典文件里 77 处跨分册重复键（76 同名 + 1 大小写变体），逐条比对译文全部相同、0 处值冲突；`codespaces.js` 16 键中 15 键是别册副本。处置：新增 `registry.js` 作分册清单唯一来源（合并 / 看板 / 门禁共用）；按语义归属重排后删除重复键，`mergeAllDictionaries()` 去重前后逐键一致（仅 `Code review` 大小写归一）；`codespaces.js` 剩余 1 条错误提示迁入 `miscActions` 后删册；删 `common/misc.js` 门面。门禁：新增 `lint:dict`（未登记分册 / 跨册重复 / 非法词条 / 词条基线）与 `lint:i18n`（真实引擎 18 条抽样）；版本校验 3 → 7 槽位；顺带修复词典管理台完成率恒 100%（`stringExtractor` import 断裂且方法未实现，改按「待翻译: 」口径并删文件）。验证：lint / lint:length / typecheck / lint:dict / lint:i18n / build / validate / 186 单测全绿；产物 188.47 KB / 82 模块。
+- **T42（2026-12-07，未发版）**：用户脚本结构重构（方案与四批实施见 `docs/refactor-plan.md` §12）。诊断（脚本实测）：66 文件 / 4897 非空代码行，0 循环依赖、0 孤立模块，最大文件 191 行；真问题是**依赖方向与状态归属**——① `core/errorHandler` 反向 import `translation-core/dictionaryManager`；② `isPageUnloading` 在 6 个对象各存一份，其中 3 处只写不读，`perfPanel` 还读一个从未赋值的 `window.isPageUnloading`；③ `page-monitor` 的 `domObserver` 与 `translationTrigger` 直接穿透 `translationCore` 门面；④ `configUI` 通过 `window.GitHub_i18n` 取翻译动作；⑤ `perfPanel` 直接 import 核心门面。处置：钩子化词典恢复、`pageLifecycle` 成为唯一卸载状态源、`pageModeDetector` 下沉 core、`main/lifecycle` 作为装配根注入三类能力、`errorHandler` 拆出 `overflow.js`、删除 `translationCore` 上 5 个零引用转发并断开 `translator` 内部回环。验证：lint / lint:length / lint:dict / lint:i18n / 版本 7 槽位 / build / 186 单测全绿；产物 192.88 KB / 83 模块。
 
 ---
 
