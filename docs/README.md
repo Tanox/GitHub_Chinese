@@ -101,6 +101,9 @@ docs/
 ├── tasks.md           活动任务清单
 ├── tasks-done.md      已交付任务归档
 ├── refactor-plan.md   结构性重构方案（REF）
+├── seo-geo.md         仓库页 SEO / GEO 优化方案（含基线与评估方法）
+├── releases/          Release 说明规范与可粘贴文案
+├── wiki/              Wiki 页面源文件（Home / Installation / FAQ / Dictionary-Contribution）
 ├── collect-service.md 无浏览器采集自托管部署与接入（W5）
 ├── code-review/       审查标准 / 清单 / 流程 / 配置
 ├── assets/            文档配图
@@ -147,6 +150,9 @@ prototype/             prototype.html / wireframes.html / app.html（自包含�
 | 部署 / 接入自托管采集服务（无浏览器采集） | `collect-service.md` |
 | 查看当前任务 | `tasks.md` |
 | 推进结构性重构（死代码 / 桶导出 / 门面命名 / 构建边界） | `refactor-plan.md` + `tasks.md` |
+| 优化仓库页搜索表现 / 被 AI 正确引用 | `seo-geo.md` |
+| 写或改 GitHub Release 说明 | `releases/README.md` + `releases/history.md` |
+| 维护 Wiki 页面 | `wiki/` 下的同名 Markdown |
 | 查看已交付任务追溯 | `tasks-done.md` |
 
 ## 6. 文档维护义务

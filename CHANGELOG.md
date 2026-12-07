@@ -53,6 +53,15 @@
 - 重构分支 `refactor/structural-cleanup` 以 merge commit 合入 `main`（`e288b63`）后删除；仓库长期分支收敛为 `main` / `dev`，本地与远端一致。
 - `.github/workflows/ci-cd.yml` 的 push 触发分支由 `develop` 改为 `dev`；`docs/development.md` 分支清单与工作流图同步。
 
+### Docs（仓库页 SEO / GEO 与社区文件）
+- README 重构为检索友好结构：事实卡、目录、核心功能表、安装三步、使用示例、工作原理、8 条 FAQ、相关链接表与配图；保留版本行与产物安装直链。
+- 新增 `docs/seo-geo.md`：检索意图与关键词矩阵、优化前基线（含 5 组站内搜索实测位次）、A/B/C 三层实施清单、GEO 策略与可复核的评估方法。
+- 新增 `CODE_OF_CONDUCT.md`（Contributor Covenant 2.1 中文版），`CONTRIBUTING.md` 的行为准则改为引用该文件。
+- 新增 `llms.txt`：供生成式引擎一次读全的项目摘要（定位 / 事实 / 安装 / 不做什么 / 链接）。
+- 新增 `docs/releases/`（写作规范 + 7 条历史补全文案 + v1.13.35 发布草稿）与 `docs/wiki/`（4 个 Wiki 页源文件）；`docs/README.md` 文档地图同步登记。
+- 仓库设置：description 改为中英双语关键词版（223 字符），Topics 13 → 20（补 `github-chinese` / `chinese-translation` / `github-ui` / `offline-translation` / `ui-translation` / `browser-userscript` / `userscripts`），启用 Wiki。
+- 新增社交预览图 `docs/assets/social-preview.jpg`（1280×640 / 74.9 KB）。
+
 > 本次重构与修复未变更版本号、未发布；待 Next 构建与集成测试在 CI 全绿后按 SemVer 评估发版。
 
 ---
