@@ -1,7 +1,7 @@
 /**
  * 翻译触发模块
  * @file src\userscript\page-monitor\translationTrigger.js
- * @version 1.9.21
+ * @version 1.13.35
  * @date 2026-06-10
  * @author Sut
  * @description 管理翻译触发和节流

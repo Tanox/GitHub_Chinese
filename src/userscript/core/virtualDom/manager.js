@@ -1,7 +1,7 @@
 /**
  * 虚拟DOM管理器类
  * @file src/userscript/core/virtualDom/manager.js
- * @version 1.9.24
+ * @version 1.13.35
  * @description 节点创建/查询与翻译状态判定；清理策略与生命周期钩子拆分到同目录子模块
  */
 import { CONFIG } from '../../config/index.js';

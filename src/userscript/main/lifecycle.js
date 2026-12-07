@@ -1,7 +1,7 @@
 /**
  * 脚本生命周期管理器
  * @file src/userscript/main/lifecycle.js
- * @version 1.13.34
+ * @version 1.13.35
  * @date 2026-11-06
  * @author Sut
  * @description 管理 init / start / cleanup 生命周期编排：翻译核心、页面监控与 UI 的启停

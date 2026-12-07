@@ -1,6 +1,9 @@
 /**
  * 错误阈值判定与紧急降级措施
  * @file src/userscript/core/errorHandler/overflow.js
+ * @version 1.13.35
+ * @date 2026-12-07
+ * @author Sut
  * @description 从 ErrorHandler 抽出的纯策略层：只读 CONFIG.performance 与注入的恢复钩子，
  *   不持有任何计数状态，便于单测与复用。
  */

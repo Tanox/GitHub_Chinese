@@ -73,7 +73,7 @@ export const translationCore = {
   },
 
   async translate(targetElements = null) {
-    return translate(targetElements, this);
+    return translate(targetElements);
   },
 
   translateCriticalElementsOnly() {
@@ -92,15 +92,9 @@ export const translationCore = {
     cacheController.warmUpCache(this.isPageUnloading);
   },
 
-  updateDictionary(newDictionary) {
-    dictionaryManager.updateDictionary(newDictionary);
-  },
-
-  // 暴露性能监控方法
-  resetPerformanceData: () => performanceMonitor.resetPerformanceData(),
-  logPerformanceData: () => performanceMonitor.logPerformanceData(),
-  recordPerformanceEvent: (eventType, data) =>
-    performanceMonitor.recordPerformanceEvent(eventType, data),
+  /**
+   * 性能快照：作为装配根注入给 UI 性能面板的数据源
+   * @returns {Object} 性能统计
+   */
   getPerformanceStats: () => performanceMonitor.getPerformanceStats(),
-  exportPerformanceData: () => performanceMonitor.exportPerformanceData(),
 };

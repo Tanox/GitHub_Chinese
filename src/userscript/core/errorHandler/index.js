@@ -1,7 +1,7 @@
 /**
  * 错误处理模块
  * @file src\userscript\core\errorHandler\index.js
- * @version 1.13.34
+ * @version 1.13.35
  */
 
 import { CONFIG } from '../../config/index.js';

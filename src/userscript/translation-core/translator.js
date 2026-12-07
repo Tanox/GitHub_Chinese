@@ -6,6 +6,7 @@
  */
 import { CONFIG } from '../config/index.js';
 import { ErrorHandler } from '../core/errorHandler/index.js';
+import { pageModeDetector } from '../core/pageModeDetector.js';
 import { dictionaryManager } from './dictionaryManager.js';
 import { elementSelector } from './elementSelector.js';
 import { elementTranslator } from './elementTranslator/index.js';
@@ -21,12 +22,11 @@ function finishPerformance() {
 /**
  * 批处理失败后执行「关键元素」恢复，并把恢复结果映射到外层 Promise
  * @param {unknown} batchError - 原始批处理错误
- * @param {object} translationCore - 翻译核心实例
  * @param {() => void} resolve - 外层 Promise resolve
  * @param {(error: unknown) => void} reject - 外层 Promise reject
  * @returns {void}
  */
-function recoverFromBatchError(batchError, translationCore, resolve, reject) {
+function recoverFromBatchError(batchError, resolve, reject) {
   const recovery = ErrorHandler.handleError(
     '批处理过程',
     batchError,
@@ -34,7 +34,7 @@ function recoverFromBatchError(batchError, translationCore, resolve, reject) {
     {
       retryable: true,
       // 必须返回 Promise：recoveryManager 会 await 它并据此判断是否重试
-      recoveryFn: () => translationCore.translateCriticalElementsOnly(),
+      recoveryFn: () => translateCriticalElementsOnly(),
       maxRetries: 2,
     },
   );
@@ -50,13 +50,13 @@ function recoverFromBatchError(batchError, translationCore, resolve, reject) {
     });
 }
 
-export async function translate(targetElements = null, translationCore) {
+export async function translate(targetElements = null) {
   if (!dictionaryManager.dictionary || Object.keys(dictionaryManager.dictionary).length === 0) {
     dictionaryManager.init();
   }
 
-  const pageMode = translationCore.detectPageMode();
-  const modeConfig = translationCore.getCurrentPageModeConfig();
+  const pageMode = pageModeDetector.detectPageMode();
+  const modeConfig = pageModeDetector.getCurrentPageModeConfig();
 
   if (CONFIG.debugMode) {
     console.log(`[GitHub 中文翻译] 当前页面模式: ${pageMode}`, modeConfig);
@@ -100,14 +100,14 @@ export async function translate(targetElements = null, translationCore) {
         return;
       }
 
-      processElementsInBatches(elements, () => translationCore.getCurrentPageModeConfig())
+      processElementsInBatches(elements, () => pageModeDetector.getCurrentPageModeConfig())
         .then(() => {
           finishPerformance();
           resolve();
         })
-        .catch((batchError) => recoverFromBatchError(batchError, translationCore, resolve, reject));
+        .catch((batchError) => recoverFromBatchError(batchError, resolve, reject));
     } catch (error) {
-      recoverFromBatchError(error, translationCore, resolve, reject);
+      recoverFromBatchError(error, resolve, reject);
     }
   });
 }

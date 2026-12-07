@@ -223,6 +223,9 @@ const ERROR_TYPES = {
 /**
  * 错误阈值判定与紧急降级措施
  * @file src/userscript/core/errorHandler/overflow.js
+ * @version 1.13.35
+ * @date 2026-12-07
+ * @author Sut
  * @description 从 ErrorHandler 抽出的纯策略层：只读 CONFIG.performance 与注入的恢复钩子，
  *   不持有任何计数状态，便于单测与复用。
  */
@@ -345,7 +348,7 @@ const recoveryManager = {
 /**
  * 错误处理模块
  * @file src\userscript\core\errorHandler\index.js
- * @version 1.13.34
+ * @version 1.13.35
  */
 
 /**
@@ -540,6 +543,9 @@ function registerPageUnloadHandler(handler, register) {
 /**
  * 页面模式检测模块
  * @file src/userscript/core/pageModeDetector.js
+ * @version 1.13.35
+ * @date 2026-12-07
+ * @author Sut
  * @description 检测当前页面的模式；translation-core 与 page-monitor 共用，故归入 core 层
  */
 
@@ -2189,7 +2195,7 @@ function stopCleanupTimer(manager) {
 /**
  * 虚拟DOM管理器类
  * @file src/userscript/core/virtualDom/manager.js
- * @version 1.9.24
+ * @version 1.13.35
  * @description 节点创建/查询与翻译状态判定；清理策略与生命周期钩子拆分到同目录子模块
  */
 
@@ -3299,12 +3305,11 @@ function finishPerformance() {
 /**
  * 批处理失败后执行「关键元素」恢复，并把恢复结果映射到外层 Promise
  * @param {unknown} batchError - 原始批处理错误
- * @param {object} translationCore - 翻译核心实例
  * @param {() => void} resolve - 外层 Promise resolve
  * @param {(error: unknown) => void} reject - 外层 Promise reject
  * @returns {void}
  */
-function recoverFromBatchError(batchError, translationCore, resolve, reject) {
+function recoverFromBatchError(batchError, resolve, reject) {
   const recovery = ErrorHandler.handleError(
     '批处理过程',
     batchError,
@@ -3312,7 +3317,7 @@ function recoverFromBatchError(batchError, translationCore, resolve, reject) {
     {
       retryable: true,
       // 必须返回 Promise：recoveryManager 会 await 它并据此判断是否重试
-      recoveryFn: () => translationCore.translateCriticalElementsOnly(),
+      recoveryFn: () => translateCriticalElementsOnly(),
       maxRetries: 2,
     },
   );
@@ -3328,13 +3333,13 @@ function recoverFromBatchError(batchError, translationCore, resolve, reject) {
     });
 }
 
-async function translate(targetElements = null, translationCore) {
+async function translate(targetElements = null) {
   if (!dictionaryManager.dictionary || Object.keys(dictionaryManager.dictionary).length === 0) {
     dictionaryManager.init();
   }
 
-  const pageMode = translationCore.detectPageMode();
-  const modeConfig = translationCore.getCurrentPageModeConfig();
+  const pageMode = pageModeDetector.detectPageMode();
+  const modeConfig = pageModeDetector.getCurrentPageModeConfig();
 
   if (CONFIG.debugMode) {
     console.log(`[GitHub 中文翻译] 当前页面模式: ${pageMode}`, modeConfig);
@@ -3378,14 +3383,14 @@ async function translate(targetElements = null, translationCore) {
         return;
       }
 
-      processElementsInBatches(elements, () => translationCore.getCurrentPageModeConfig())
+      processElementsInBatches(elements, () => pageModeDetector.getCurrentPageModeConfig())
         .then(() => {
           finishPerformance();
           resolve();
         })
-        .catch((batchError) => recoverFromBatchError(batchError, translationCore, resolve, reject));
+        .catch((batchError) => recoverFromBatchError(batchError, resolve, reject));
     } catch (error) {
-      recoverFromBatchError(error, translationCore, resolve, reject);
+      recoverFromBatchError(error, resolve, reject);
     }
   });
 }
@@ -3489,7 +3494,7 @@ const translationCore = {
   },
 
   async translate(targetElements = null) {
-    return translate(targetElements, this);
+    return translate(targetElements);
   },
 
   translateCriticalElementsOnly() {
@@ -3508,17 +3513,11 @@ const translationCore = {
     cacheController.warmUpCache(this.isPageUnloading);
   },
 
-  updateDictionary(newDictionary) {
-    dictionaryManager.updateDictionary(newDictionary);
-  },
-
-  // 暴露性能监控方法
-  resetPerformanceData: () => performanceMonitor.resetPerformanceData(),
-  logPerformanceData: () => performanceMonitor.logPerformanceData(),
-  recordPerformanceEvent: (eventType, data) =>
-    performanceMonitor.recordPerformanceEvent(eventType, data),
+  /**
+   * 性能快照：作为装配根注入给 UI 性能面板的数据源
+   * @returns {Object} 性能统计
+   */
   getPerformanceStats: () => performanceMonitor.getPerformanceStats(),
-  exportPerformanceData: () => performanceMonitor.exportPerformanceData(),
 };
 
 /**
@@ -3975,7 +3974,7 @@ function createTextItem(labelText, valueId) {
 /**
  * GitHub 中文翻译性能监控组件
  * @file src/userscript/ui/components/perfPanel.js
- * @version 1.13.34
+ * @version 1.13.35
  * @date 2026-09-23
  * @author Sut
  * @description 性能监控区域组件
@@ -6280,7 +6279,7 @@ const domObserver = {
 /**
  * 翻译触发模块
  * @file src\userscript\page-monitor\translationTrigger.js
- * @version 1.9.21
+ * @version 1.13.35
  * @date 2026-06-10
  * @author Sut
  * @description 管理翻译触发和节流
@@ -6425,7 +6424,7 @@ const translationTrigger = {
 /**
  * 页面监控主模块
  * @file src\userscript\page-monitor\index.js
- * @version 1.13.34
+ * @version 1.13.35
  * @date 2026-06-10
  * @author Sut
  * @description 页面监控主入口，整合所有子模块
@@ -6521,7 +6520,7 @@ const pageMonitor = {
 /**
  * 脚本生命周期管理器
  * @file src/userscript/main/lifecycle.js
- * @version 1.13.34
+ * @version 1.13.35
  * @date 2026-11-06
  * @author Sut
  * @description 管理 init / start / cleanup 生命周期编排：翻译核心、页面监控与 UI 的启停

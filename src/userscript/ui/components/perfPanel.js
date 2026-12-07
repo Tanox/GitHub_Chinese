@@ -1,7 +1,7 @@
 /**
  * GitHub 中文翻译性能监控组件
  * @file src/userscript/ui/components/perfPanel.js
- * @version 1.13.34
+ * @version 1.13.35
  * @date 2026-09-23
  * @author Sut
  * @description 性能监控区域组件
