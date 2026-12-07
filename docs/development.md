@@ -90,8 +90,8 @@ npm run dev        # http://localhost:3000
 | 分支 | 用途 | 规则 |
 |------|------|------|
 | `main` | 唯一稳定发布分支 | 禁止直接 push；必须经 PR + 1 个 approval + CI 全绿后合并 |
-| `develop` | 可选集成分支 | CI 的 push 触发包含它；未启用时无需创建，不得绕过 `main` 保护 |
-| `feature/<描述>` | 新功能 | 从 `main`（或启用 `develop` 时从其）创建 |
+| `dev` | 集成分支（仓库仅保留 `main` / `dev` 两条长期分支） | CI 的 push 触发包含它；功能分支合入后先落 `dev`，再经 PR 到 `main`；不得绕过 `main` 保护 |
+| `feature/<描述>` | 新功能 | 从 `main`（或 `dev`）创建 |
 | `fix/<描述>` | 缺陷修复 | 同上 |
 | `refactor/<描述>` | 重构 | 同上 |
 | `docs/<描述>` | 文档变更 | 同上 |
@@ -103,7 +103,7 @@ npm run dev        # http://localhost:3000
 ### 3.2 工作流
 
 ```
-feature/* ──PR──▶ main（或 develop ──PR──▶ main）
+feature/* ──PR──▶ dev ──PR──▶ main
     ▲                 │
     │                 ├─ push main      → CI 全量 + 部署 Pages + 全绿自动发布 Release
     └─ 从 main 创建    ├─ push tag v*    → CI 全量 + 发布 Release（版本须与单一版本源一致）
@@ -202,7 +202,7 @@ Version: v1.13.22
 
 ### 6.2 CI 流水线（`.github/workflows/ci-cd.yml`）
 
-触发条件：`push` 到 `main` / `develop`、推送 `v*` tag、`pull_request` 到 `main`。同一 ref 并发取消在途作业。
+触发条件：`push` 到 `main` / `dev`、推送 `v*` tag、`pull_request` 到 `main`。同一 ref 并发取消在途作业。
 
 | 作业 | 依赖 | 内容 |
 |------|------|------|

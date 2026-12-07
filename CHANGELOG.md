@@ -40,6 +40,10 @@
 - 词典：`src/dictionaries/codespaces.js`、`src/dictionaries/common/misc.js`（门面，registry 取代）。
 - 工作台：`src/utils/tools/stringExtractor.js`（import 断裂且调用的方法从未实现）、`src/utils/tools/autoUpdater.js`、`src/utils/tools/index.js`、`src/utils/utils.js`、`src/utils/stringUtils.js`、`src/utils/domUtils.js`、`src/utils/urlUtils.js`、`src/utils/string/object.js`。
 
+### Chore（分支收敛）
+- 重构分支 `refactor/structural-cleanup` 以 merge commit 合入 `main`（`e288b63`）后删除；仓库长期分支收敛为 `main` / `dev`，本地与远端一致。
+- `.github/workflows/ci-cd.yml` 的 push 触发分支由 `develop` 改为 `dev`；`docs/development.md` 分支清单与工作流图同步。
+
 > 本次重构与修复未变更版本号、未发布；待 Next 构建与集成测试在 CI 全绿后按 SemVer 评估发版。
 
 ---
