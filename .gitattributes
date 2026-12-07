@@ -1,2 +1,6 @@
-# Auto detect text files and perform LF normalization
+# 文本文件按内容自动识别并统一 LF
 * text=auto
+
+# 构建产物由 scripts/build/build.cjs 以 LF 写出；固定 eol=lf，
+# 避免 Windows 下 core.autocrlf=true 时每次构建后 status 出现「假修改」
+build/*.user.js text eol=lf
