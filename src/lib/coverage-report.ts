@@ -8,9 +8,7 @@
 import fs from 'fs';
 import path from 'path';
 import { mergeAllDictionaries } from '@/dictionaries/index';
-import { commonDictionary } from '@/dictionaries/common';
-import { codespacesDictionary } from '@/dictionaries/codespaces';
-import { exploreDictionary } from '@/dictionaries/explore';
+import { DICTIONARY_PARTS } from '@/dictionaries/registry';
 
 /** 待翻译占位前缀：值为「待翻译: x」的条目视作词典缺口 */
 const UNTRANSLATED_PREFIX = '待翻译: ';
@@ -18,7 +16,7 @@ const UNTRANSLATED_PREFIX = '待翻译: ';
 const TERMS_FILE = path.join(process.cwd(), 'docs', 'untranslated-terms.txt');
 
 export interface FileCoverage {
-  /** 词典模块名（common/codespaces/explore…） */
+  /** 词典分册名（nav / repo / pr / issue / misc* / explore） */
   name: string;
   total: number;
   translated: number;
@@ -88,11 +86,10 @@ function normKey(key: string): string {
  * @returns 覆盖率报告
  */
 export function getCoverageReport(): CoverageReport {
-  const modules: Record<string, Record<string, string>> = {
-    common: commonDictionary as Record<string, string>,
-    codespaces: codespacesDictionary as Record<string, string>,
-    explore: exploreDictionary as Record<string, string>,
-  };
+  // 分册清单取自 registry.js：新增分册自动进入看板，不再出现「看板只列三册」的漏统计
+  const modules: Record<string, Record<string, string>> = Object.fromEntries(
+    DICTIONARY_PARTS.map((part) => [part.name, part.dict as Record<string, string>]),
+  );
 
   const byFile: FileCoverage[] = Object.entries(modules).map(([name, dict]) => ({
     name,

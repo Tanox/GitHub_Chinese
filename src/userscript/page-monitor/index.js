@@ -1,16 +1,17 @@
 /**
  * 页面监控主模块
- * @file pageMonitor/index.js
+ * @file src\userscript\page-monitor\index.js
  * @version 1.13.34
  * @date 2026-06-10
  * @author Sut
  * @description 页面监控主入口，整合所有子模块
  */
 import { CONFIG } from '../config/index.js';
+import { registerPageUnloadHandler } from '../core/pageLifecycle.js';
 import { pathListener } from './pathListener.js';
-import { domObserver } from './domObserver.js';
+import { domObserver } from './domObserver/index.js';
 import { translationTrigger } from './translationTrigger.js';
-import { pageMonitorCache } from './cacheManager.js';
+import { pageMonitorState } from './state.js';
 
 export const pageMonitor = {
   isPageUnloading: false,
@@ -27,7 +28,7 @@ export const pageMonitor = {
         translationTrigger.translateWithThrottle();
       });
 
-      pageMonitorCache.startCacheCleanupTimer();
+      pageMonitorState.startCacheCleanupTimer();
 
       if (CONFIG.debugMode) {
         console.log('[GitHub 中文翻译] 页面监控初始化完成');
@@ -41,24 +42,13 @@ export const pageMonitor = {
     const unloadHandler = () => {
       this.isPageUnloading = true;
       domObserver.isPageUnloading = true;
-      pageMonitorCache.isPageUnloading = true;
+      pageMonitorState.isPageUnloading = true;
       this.cleanup();
     };
 
-    pageMonitorCache.addEventListener({
-      target: window,
-      type: 'beforeunload',
-      handler: unloadHandler,
-    });
-    pageMonitorCache.addEventListener({
-      target: window,
-      type: 'unload',
-      handler: unloadHandler,
-    });
-    pageMonitorCache.addEventListener({
-      target: window,
-      type: 'pagehide',
-      handler: unloadHandler,
+    // 保留 pageMonitorState 的监听器登记，便于 stop() 时统一移除
+    registerPageUnloadHandler(unloadHandler, (type, handler) => {
+      pageMonitorState.addEventListener({ target: window, type, handler });
     });
   },
 
@@ -70,7 +60,7 @@ export const pageMonitor = {
     try {
       domObserver.stop();
       pathListener.stop();
-      pageMonitorCache.stopCacheCleanupTimer();
+      pageMonitorState.stopCacheCleanupTimer();
 
       if (CONFIG.debugMode) {
         console.log('[GitHub 中文翻译] 页面监控已停止');
@@ -85,8 +75,8 @@ export const pageMonitor = {
   cleanup() {
     try {
       this.stop();
-      pageMonitorCache.cleanupNodeCheckCache();
-      pageMonitorCache.cleanupEventListeners();
+      pageMonitorState.cleanupNodeCheckCache();
+      pageMonitorState.cleanupEventListeners();
 
       if (CONFIG.debugMode) {
         console.log('[GitHub 中文翻译] 页面监控资源已完全清理');

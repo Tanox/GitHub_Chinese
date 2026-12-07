@@ -5,10 +5,15 @@
 import { CONFIG } from '../config/index.js';
 import { ErrorHandler } from '../core/errorHandler/index.js';
 import virtualDomManager from '../core/virtualDom/index.js';
-import { elementTranslator } from './elementTranslator.js';
+import { elementTranslator } from './elementTranslator/index.js';
 
 export async function processElementsInBatches(inputElements, getCurrentPageModeConfig) {
-  const elements = virtualDomManager.processElements(inputElements);
+  // 开关此前只存在于配置面板、没有任何代码读取，属于「假开关」；
+  // 关闭时跳过虚拟 DOM 的状态判定，直接用候选集合翻译
+  const elements =
+    CONFIG.performance?.enableVirtualDom === false
+      ? Array.from(inputElements || [])
+      : virtualDomManager.processElements(inputElements);
   const modeConfig = getCurrentPageModeConfig();
   const batchSize = modeConfig.batchSize || CONFIG.performance?.batchSize || 50;
   const delay = CONFIG.performance?.batchDelay || 0;

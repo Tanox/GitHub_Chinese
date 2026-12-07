@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const { buildModuleOrder, listAllSources } = require('./moduleGraph.cjs');
+const { buildModuleOrder, listAllSources, findUnknownRootSegments } = require('./moduleGraph.cjs');
 const { assembleBundle, findConflicts, readModules } = require('./transform.cjs');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
@@ -18,9 +18,6 @@ const SRC_DIR = path.join(PROJECT_ROOT, 'src');
 const BUILD_DIR = path.join(PROJECT_ROOT, 'build');
 const OUTPUT_FILE = path.join(BUILD_DIR, 'GitHub_zh-cn.user.js');
 const ENTRY_FILE = path.join(SRC_DIR, 'userscript', 'main', 'index.js');
-
-/** 未被入口引用、但需继续随用户脚本发布的模块 */
-const EXTRA_ENTRIES = [path.join(SRC_DIR, 'utils', 'tools', 'index.js')];
 
 const USER_SCRIPT_HEADER = `// ==UserScript==
 // @name         GitHub Chinese 简体中文
@@ -77,29 +74,16 @@ function prepareBuildDir() {
  * @returns {{files: string[], orphans: string[], cycles: string[][]}} 打包文件与诊断信息
  */
 function resolveModules() {
-  const order = [];
-  const seen = new Set();
-  const cycles = [];
-
-  for (const entry of [ENTRY_FILE, ...EXTRA_ENTRIES]) {
-    if (!fs.existsSync(entry)) {
-      // 主入口缺失必须失败：此前静默 continue 会让空产物也 exit 0，本地 npm test 全绿却无产物内容
-      if (entry === ENTRY_FILE) {
-        throw new Error(`用户脚本主入口不存在: ${entry}`);
-      }
-      continue;
-    }
-    const graph = buildModuleOrder(entry, SRC_DIR);
-    cycles.push(...graph.cycles);
-    for (const file of graph.order) {
-      if (!seen.has(file)) {
-        seen.add(file);
-        order.push(file);
-      }
-    }
+  // 主入口缺失必须失败：此前静默 continue 会让空产物也 exit 0，本地 npm test 全绿却无产物内容
+  if (!fs.existsSync(ENTRY_FILE)) {
+    throw new Error(`用户脚本主入口不存在: ${ENTRY_FILE}`);
   }
 
-  const orphans = listAllSources(SRC_DIR, SRC_DIR).filter((file) => !seen.has(file));
+  const graph = buildModuleOrder(ENTRY_FILE, SRC_DIR);
+  const order = graph.order;
+  const cycles = graph.cycles;
+
+  const orphans = listAllSources(SRC_DIR, SRC_DIR).filter((file) => !graph.order.includes(file));
   const modules = readModules(order);
   const conflicts = findConflicts(modules);
   if (conflicts.length > 0) {
@@ -148,6 +132,14 @@ function build() {
 
   const version = readCurrentVersion();
   console.log(`📌 当前版本: ${version}`);
+
+  const unknownSegments = findUnknownRootSegments(SRC_DIR);
+  if (unknownSegments.length > 0) {
+    console.warn(
+      `⚠️  未登记的根级目录（不打包）: ${unknownSegments.join(', ')}；` +
+        '如属用户脚本域请在 moduleGraph.cjs 的 USERSCRIPT_ROOT_SEGMENTS 登记',
+    );
+  }
 
   const { files, orphans, cycles } = resolveModules();
   console.log(`🔗 入口模块: ${path.relative(PROJECT_ROOT, ENTRY_FILE)}`);

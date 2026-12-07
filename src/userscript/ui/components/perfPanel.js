@@ -1,6 +1,6 @@
 /**
  * GitHub 中文翻译性能监控组件
- * @file performanceMonitor.js
+ * @file src/userscript/ui/components/perfPanel.js
  * @version 1.13.34
  * @date 2026-09-23
  * @author Sut
@@ -9,6 +9,7 @@
 
 import { VERSION } from '../../version.js';
 import { translationCore } from '../../translation-core/index.js';
+import { createSection, createTextItem } from './dom.js';
 
 /** 无数据时按钮反馈文案的自动复位时长（毫秒） */
 const NO_DATA_FEEDBACK_MS = 1500;
@@ -18,16 +19,7 @@ const NO_DATA_FEEDBACK_MS = 1500;
  * @returns {HTMLElement} 性能监控区域元素
  */
 export function createPerformanceMonitoringSection() {
-  const section = document.createElement('div');
-  section.className = 'github-i18n-config-section';
-
-  const sectionTitle = document.createElement('h4');
-  const emojiSpan = document.createElement('span');
-  emojiSpan.style.color = '#d29922';
-  emojiSpan.textContent = '📊';
-  sectionTitle.appendChild(emojiSpan);
-  sectionTitle.appendChild(document.createTextNode(' 性能监控'));
-  section.appendChild(sectionTitle);
+  const section = createSection('性能监控', { emoji: '📊' });
 
   const perfGrid = document.createElement('div');
   perfGrid.className = 'github-i18n-perf-grid';
@@ -71,23 +63,12 @@ export function createPerformanceMonitoringSection() {
   ];
 
   advancedStats.forEach((stat) => {
-    const itemDiv = document.createElement('div');
-    itemDiv.className = 'github-i18n-config-item';
-
-    const label = document.createElement('span');
-    label.className = 'github-i18n-config-label';
-    label.textContent = stat.label;
-
-    const value = document.createElement('span');
-    value.id = stat.id;
+    const { row, value } = createTextItem(stat.label, stat.id);
     value.style.fontFamily =
       '"JetBrains Mono", "SF Mono", SFMono-Regular, Menlo, Consolas, "Courier New", monospace';
     value.style.color = '#8b949e';
     value.textContent = '-';
-
-    itemDiv.appendChild(label);
-    itemDiv.appendChild(value);
-    advancedStatsDiv.appendChild(itemDiv);
+    advancedStatsDiv.appendChild(row);
   });
 
   section.appendChild(advancedStatsDiv);

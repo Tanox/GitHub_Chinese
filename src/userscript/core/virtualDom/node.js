@@ -1,16 +1,22 @@
 /**
  * 虚拟DOM节点模块
- * @file virtualNode.js
+ * @file src/userscript/core/virtualDom/node.js
  * @version 1.13.34
  * @date 2026-06-10
  * @author Sut
  * @description 虚拟DOM节点类，表示一个DOM元素的虚拟映射
  */
-import { CONFIG } from '../config/index.js';
+import { CONFIG } from '../../config/index.js';
 
 const RANDOM_BASE = 36;
 const RANDOM_START_INDEX = 2;
 const RANDOM_LENGTH = 9;
+/**
+ * 子元素数达到该阈值的元素视为「容器」，不再计算内容指纹。
+ * 容器 textContent 会把整棵子树拼成一个字符串，在 GitHub 这类大页面上是
+ * O(子树节点数) 的同步开销；容器内容变化由子元素各自的指纹负责。
+ */
+const MAX_HASH_CHILD_ELEMENTS = 8;
 
 function hashString(str) {
   let hash = 0;
@@ -64,6 +70,11 @@ class VirtualNode {
 
   updateContentHash() {
     try {
+      if (this.element.childElementCount >= MAX_HASH_CHILD_ELEMENTS) {
+        this.contentHash = null;
+        return null;
+      }
+
       const content = this.element.textContent || '';
       this.contentHash = hashString(content);
       return this.contentHash;

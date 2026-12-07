@@ -1,13 +1,13 @@
 /**
  * 性能监控模块
- * @file translationCore/performanceMonitor.js
+ * @file src\userscript\translation-core\performanceMonitor.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut
  * @description 监控翻译性能数据
  */
 import { CONFIG } from '../config/index.js';
-import { elementTranslator } from './elementTranslator.js';
+import { elementTranslator } from './elementTranslator/index.js';
 
 export const performanceMonitor = {
   get performanceData() {

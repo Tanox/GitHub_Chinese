@@ -94,7 +94,7 @@ src/
 ├── components/              # 工作台组件（服务端外壳 + 'use client' 客户端岛）
 ├── hooks/                   # 工作台状态 Hook（useCollector 等）
 ├── lib/                     # 工作台服务端逻辑（采集核心 / api-guard / SSE / 指标）
-├── dictionaries/            # 翻译词典（common[+common/ 分片] / codespaces / explore）
+├── dictionaries/            # 翻译词典（registry 分册清单 / common[+common/ 分册] / explore）
 ├── types/                   # 类型声明（puppeteer-core.d.ts 等）
 ├── userscript/              # 用户脚本引擎
 │   ├── main/                # 入口（index.js）与生命周期编排（lifecycle.js）

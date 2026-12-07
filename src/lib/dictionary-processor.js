@@ -10,6 +10,7 @@
 
 import path from 'path';
 import { spawn } from 'child_process';
+import { delay } from '../utils/functionUtils.js';
 import { CollectErrorCode } from './collect-codes.js';
 import { makeTempPath } from './temp-paths.js';
 
@@ -39,17 +40,6 @@ const CHILD_TIMEOUT_MS = 120_000;
  */
 export function createRawTermsPath() {
   return makeTempPath('github-i18n-raw', '.txt');
-}
-
-/**
- * 等待指定毫秒
- * @param {number} ms - 毫秒数
- * @returns {Promise<void>} 等待完成的 Promise
- */
-function delay(ms) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
 }
 
 /**

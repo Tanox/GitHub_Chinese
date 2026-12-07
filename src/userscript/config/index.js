@@ -1,30 +1,12 @@
 /**
  * GitHub 中文翻译配置文件
- * @file config.js
+ * @file src/userscript/config/index.js
+ * @description 用户脚本的唯一配置入口：版本、调试、更新检查、性能与选择器配置。
  */
 
 import { VERSION } from '../version.js';
 import { performanceConfig } from './performance.js';
 import { selectorsConfig, pagePatternsConfig } from './selectors.js';
-
-// 定义greasemonkeyInfo以避免未定义错误
-const greasemonkeyInfo = typeof window === 'undefined' ? {} : (window.GM_info ?? {});
-
-/**
- * 从用户脚本头部注释中提取版本号
- * @returns {string} 版本号
- */
-function getVersionFromComment() {
-  try {
-    const versionMatch = greasemonkeyInfo?.script?.version;
-    if (versionMatch) {
-      return versionMatch;
-    }
-    return VERSION;
-  } catch (_e) {
-    return VERSION;
-  }
-}
 
 /**
  * 配置对象，包含所有可配置项
@@ -40,17 +22,7 @@ export const CONFIG = {
     scriptUrl: 'https://github.com/Tanox/GitHub_Chinese/raw/main/build/GitHub_zh-cn.user.js',
     autoUpdateVersion: true,
   },
-  externalTranslation: {
-    enabled: false,
-    minLength: 20,
-    maxLength: 500,
-    timeout: 3000,
-    requestInterval: 500,
-    cacheSize: 500,
-  },
   performance: performanceConfig,
   selectors: selectorsConfig,
   pagePatterns: pagePatternsConfig,
 };
-
-export { getVersionFromComment };

@@ -1,14 +1,14 @@
 /**
  * 路径变化监听模块
- * @file pageMonitor/pathListener.js
+ * @file src\userscript\page-monitor\pathListener.js
  * @version 1.13.34
  * @date 2026-06-10
  * @author Sut
  * @description 监听URL路径变化
  */
 import { CONFIG } from '../config/index.js';
-import { utils } from '../../utils/utils.js';
-import { pageMonitorCache } from './cacheManager.js';
+import { debounce } from '../../utils/functionUtils.js';
+import { pageMonitorState } from './state.js';
 
 export const pathListener = {
   lastPath: '',
@@ -33,7 +33,7 @@ export const pathListener = {
   },
 
   setupPathListener() {
-    const popstateHandler = utils.debounce(() => {
+    const popstateHandler = debounce(() => {
       const currentPath = window.location.pathname + window.location.search;
       if (currentPath !== this.lastPath) {
         this.handlePathChange();
@@ -41,7 +41,7 @@ export const pathListener = {
     }, CONFIG.routeChangeDelay || 500);
 
     window.addEventListener('popstate', popstateHandler);
-    pageMonitorCache.addEventListener({
+    pageMonitorState.addEventListener({
       target: window,
       type: 'popstate',
       handler: popstateHandler,

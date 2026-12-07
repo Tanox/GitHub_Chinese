@@ -5,12 +5,12 @@
 import { CONFIG } from '../../config/index.js';
 import { translationCore } from '../../translation-core/index.js';
 import { pageAnalyzer } from '../pageAnalyzer.js';
+import { isElementImportant } from './elementChecker.js';
 import {
-  isElementImportant,
   isMutationContentRelated,
   processMutationBatch,
   checkWeightedThreshold,
-} from '../domObserver.utils.js';
+} from './mutationAnalyzer.js';
 
 export function shouldTriggerTranslation(mutations, inputPageMode) {
   const pageMode = inputPageMode || translationCore.detectPageMode();

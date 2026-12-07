@@ -1,12 +1,12 @@
 /**
  * 翻译核心主模块
- * @file translationCore/index.js
+ * @file src\userscript\translation-core\index.js
  */
 import { CONFIG } from '../config/index.js';
 import { ErrorHandler } from '../core/errorHandler/index.js';
 import { dictionaryManager } from './dictionaryManager.js';
 import { pageModeDetector } from './pageModeDetector.js';
-import { elementTranslator } from './elementTranslator.js';
+import { elementTranslator } from './elementTranslator/index.js';
 import { performanceMonitor } from './performanceMonitor.js';
 import { cacheController } from './cacheController.js';
 import { translate, translateCriticalElementsOnly } from './translator.js';

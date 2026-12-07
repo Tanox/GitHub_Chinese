@@ -1,6 +1,6 @@
 # 已交付任务归档（Task Archive）
 
-> 版本：**v1.13.35** ｜ 更新日期：2026-11-07
+> 版本：**v1.13.35** ｜ 更新日期：2026-12-07
 > 本文件归档 `docs/tasks.md` 中**已交付**的任务，便于追溯。
 > 活跃任务清单见 [`docs/tasks.md`](./tasks.md)（唯一权威来源）。
 
@@ -24,6 +24,9 @@
 | 未编号 | 文档治理：建立 SSOT 体系、重写 `coding-style`/`development`/`README`、修正失真路径与术语、修复 CI/钩子缺口 | v1.13.24 |
 | W5 | 采集工作台 serverless / 无浏览器架构——决议采纳「自托管服务」路径，交付权威文档 `docs/collect-service.md` | v1.13.26 |
 | 未编号 | 全量代码审查：页脚版本 / build 编号规范（10 位 `yymmddhhmm`）落地、SSRF 与 Cookie 域名边界加固、子进程 / SSE / 异步恢复等缺陷修复、语义化 id 补齐、回归测试与文档记忆同步 | v1.13.28 |
+| REF-1~REF-8 | 结构性重构：死代码清理、桶导出拆解、重复实现归并、门面归位、lib 边界固化、构建白名单化、文档回写 | 未发版（重构分支） |
+| T40 | 用户脚本导致 GitHub 页面加载不完整：翻译器改为原地改写文本节点（不再搬移 DOM），隐藏判定与内容指纹去重化，Trie 部分匹配加长度上限 | 未发版（重构分支） |
+| T41 | 词典治理与门禁补齐（参照 Vercel-cn）：分册清单单一来源、77 处重复键去重、词典/翻译/版本三类校验脚本 | 未发版（重构分支） |
 
 ---
 
@@ -37,6 +40,9 @@
 - **T19 / T20 / T23 / T24 / T25（v1.13.9）**：词库管理台能力统一经「词库管理」页接入；T20 合并入库以「入库补丁」（added/updated 分离）形式产出，供手动入库到 `src/dictionaries/`；T23 历史对比读取 `docs/collect-history.json`，采集流程写入后自动生效。
 - **v1.13.24 文档治理**：详见 `CHANGELOG.md` 1.13.24 节。核心为——单一权威来源（SSOT）分工表 + 统一术语表；编码/开发规范以代码实况为准（修正函数 150 行/参数 5/复杂度 30 等失真数值）；修正失效路径（`main/index.js`、五页路由、`docs/collect-history.json`）；消除 6 处重复定义；修复 `package.json` 的 `main` 路径、`validate` 脚本、缺失的 `.husky/pre-commit`、失效 CODEOWNERS。
 - **W5（v1.13.26）**：维护者决议采纳「自托管服务」路径（三选一：自托管服务 / 无头浏览器池化 / 纯客户端增强）。现状代码已完备——`server/collect-service/`（Express + SSE，复用 `collector-core`）+ `src/lib/collect-service-client.js`（代理与回退）+ 双端令牌契约均有实现与单测覆盖，故零额外核心开发；本轮交付唯一权威文档 `docs/collect-service.md`（部署 / 接口契约 / 鉴权成对配置 / 排查 / 安全建议），并在 `docs/README.md` 索引、`docs/architecture.md` 数据流要点、`docs/project.md` 任务注记中挂接引用。
+- **REF-1~REF-8（2026-12-04，未发版）**：结构性重构，方案与实施偏差见 `docs/refactor-plan.md` §9。核心结果——产物 200.86 KB → 190.74 KB（−5.0%），模块 92 → 83，源码 183 文件 / 15279 行 → 177 文件 / 14902 行；删除桶导出 `utils/utils.js` 与 12 个零使用导出；`describeError` / `delay` / 卸载事件注册 / 采集作用域判定各收敛为单一来源；`elementTranslator` / `domObserver` / 配置面板样式统一为目录门面 `index.js`；`request-body` 成对文件合为目录；构建边界改白名单并对未登记目录告警。门禁：lint / lint:length / typecheck / build:userscript / 178 单测全绿。
+- **T40（2026-12-04，未发版）**：用户反馈「脚本导致 GitHub 页面加载不完全」。根因是 `elementTranslator.translateElement` 对每个候选元素把全部子元素 `removeChild` 到 `DocumentFragment`、递归翻译后逐个回插——在 GitHub 这类 React + 多 MutationObserver 的页面上，反复摘除重插会打断组件渲染（页面停在骨架屏），并产生海量 `childList` 记录反向触发翻译。修复：① 只改写元素自身直接文本节点的 `nodeValue`，不搬移任何元素节点；② `shouldTranslateElement` 改用直接文本子节点判定，隐藏判定换 `Element.checkVisibility()`（回退样式判定）；③ `VirtualNode` 对 `childElementCount ≥ 8` 的容器跳过内容指纹；④ Trie 部分匹配加 120 字符上限并去掉逐字符拼接；⑤ 增量与兜底路径在容器范围内展开可翻译元素。验证：jsdom 压测 6004 节点 / 4500 候选元素 1.29 s 完成，节点数与容器子元素数前后完全一致；`tests/element-translator.test.mjs` 8 用例 + 全量 186 用例全绿；产物 191.36 KB。
+- **T41（2026-12-07，未发版）**：参照 `Vercel-cn` 的「分册清单 + 单一校验入口」治理词典。诊断：10 个词典文件里 77 处跨分册重复键（76 同名 + 1 大小写变体），逐条比对译文全部相同、0 处值冲突；`codespaces.js` 16 键中 15 键是别册副本。处置：新增 `registry.js` 作分册清单唯一来源（合并 / 看板 / 门禁共用）；按语义归属重排后删除重复键，`mergeAllDictionaries()` 去重前后逐键一致（仅 `Code review` 大小写归一）；`codespaces.js` 剩余 1 条错误提示迁入 `miscActions` 后删册；删 `common/misc.js` 门面。门禁：新增 `lint:dict`（未登记分册 / 跨册重复 / 非法词条 / 词条基线）与 `lint:i18n`（真实引擎 18 条抽样）；版本校验 3 → 7 槽位；顺带修复词典管理台完成率恒 100%（`stringExtractor` import 断裂且方法未实现，改按「待翻译: 」口径并删文件）。验证：lint / lint:length / typecheck / lint:dict / lint:i18n / build / validate / 186 单测全绿；产物 188.47 KB / 82 模块。
 
 ---
 

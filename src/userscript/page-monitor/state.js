@@ -1,18 +1,17 @@
 /**
- * 页面监控缓存管理模块
- * @file pageMonitor/cacheManager.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 管理页面监控中的缓存
+ * 页面监控状态模块
+ * @file src/userscript/page-monitor/state.js
+ * @description 承载节点检查缓存与事件监听登记（供 stop() 统一注销）；
+ *   与 core/cacheManager.js（翻译结果 LRU 缓存）职责不同，故独立命名。
  */
 import { CONFIG } from '../config/index.js';
 
-export const pageMonitorCache = {
+export const pageMonitorState = {
   nodeCheckCache: new Map(),
   lastCacheCleanupTime: Date.now(),
   cacheCleanupTimerId: null,
   eventListeners: [],
+  isPageUnloading: false,
 
   startCacheCleanupTimer() {
     this.stopCacheCleanupTimer();

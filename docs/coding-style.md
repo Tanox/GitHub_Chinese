@@ -39,6 +39,7 @@
 - [17. 安全红线](#17-安全红线)
 - [18. 工具使用](#18-工具使用)
 - [19. 临时文件管理](#19-临时文件管理)
+- [20. 词典归属规则](#20-词典归属规则)
 
 ---
 
@@ -59,7 +60,7 @@ src/                        应用与脚本源码
 ├── components/             工作台组件（服务端外壳 + 'use client' 客户端岛）
 ├── hooks/                  工作台状态 Hook（useCollector 等）
 ├── lib/                    工作台服务端逻辑（采集核心 / 守卫 / SSE / 指标）
-├── dictionaries/           翻译词典数据（common[+common/ 分片]、codespaces、explore）
+├── dictionaries/           翻译词典（registry 分册清单 + common[+common/ 分册] + explore）
 ├── types/                  类型声明（如 puppeteer-core.d.ts）
 ├── userscript/             用户脚本引擎（见 1.2）
 ├── utils/                  双端共用工具（string/、tools/ 分片）
@@ -81,14 +82,18 @@ userscript/
 ├── core/                   基础设施（LRU 缓存、错误处理、Trie、虚拟 DOM）
 ├── translation-core/       翻译核心（词典管理、元素翻译、部分匹配、性能监控）
 ├── page-monitor/           页面监控（DOM / 路径监听）
-├── ui/                     配置面板（configUI/ 拆为 index/store/renderer/bootstrap）
-│   └── styles/configUI/    配置面板样式分片
+├── ui/                     配置面板（configUI/ 门面 index.js + store/renderer/bootstrap 分片）
+│   └── styles/configUI/    样式门面 index.js + base/buttons/components 分片
 ├── config/                 全局配置与配置分片
 ├── versionChecker/         版本更新检查
 ├── updateNotification/     更新通知 UI
 ├── version.js              单一版本源（VERSION）
 └── versionUtils.js         版本工具
 ```
+
+**门面约定（强制）**：一个域拆分为多个文件时，必须收敛在同名目录内，且门面固定命名为 `index.js`；
+配置命名 `config.js`、常量命名 `constants.js`。禁止「门面文件在目录外 + 同名目录」（如 `domObserver.js` + `domObserver/`）
+以及纯转发的中间层（如只做 re-export 的 `domObserver.utils.js`）。跨模块只允许 import 门面或明确的具体分片。
 
 ### 1.3 新文件归属
 
@@ -111,7 +116,7 @@ userscript/
 | 对象 | 规则 | 示例 |
 |------|------|------|
 | 目录 | kebab-case（`src/userscript/` 内历史模块名为 kebab：`translation-core/`、`page-monitor/`） | `collect-service/` |
-| `src/userscript/`、`src/utils/` 文件 | camelCase | `dictionaryManager.js`、`domUtils.js` |
+| `src/userscript/`、`src/utils/` 文件 | camelCase | `dictionaryManager.js`、`string/regex.js` |
 | `src/lib/` 文件 | kebab-case | `api-guard.ts`、`sse-stream.ts` |
 | `src/app/` 路由与特殊文件 | Next 约定小写 | `page.tsx`、`route.ts`、`layout.tsx`、`not-found.tsx` |
 | 组件文件与导出 | PascalCase | `ScriptInjector.tsx`、`DataCenter.tsx` |
@@ -279,7 +284,9 @@ userscript/
 - `tsconfig.json` 开启 `strict`；`npm run typecheck` 必须零错误。
 - **禁止 `any`**：用 `unknown` + 类型收窄，或定义明确接口。
 - 外部可选依赖无类型时，写最小 `declare module`（见 `src/types/puppeteer-core.d.ts`），并收敛在 `src/types/`。
-- 类型只做声明用途：`src/lib/` 服务端逻辑可 TS 也可 JS（既有混合），**新文件优先 TS**；公共数据结构类型放 `src/hooks/collector-types.ts` 等就近模块。
+- 类型只做声明用途：`src/lib/` 存量以 `.js` + JSDoc 为主，**新文件优先 TS**；公共数据结构类型放 `src/hooks/collector-types.ts` 等就近模块。
+- **同域后缀约定（强制）**：同一业务域不得出现 `foo.js` 与 `foo-bar.ts` 的成对文件，也不得靠后缀区分职责；
+  拆分为目录门面（`lib/request-body/index.js` + `limit.ts`），由 `index.js` 表达域入口。
 
 ### 8.2 React（Next.js 16 App Router）
 
@@ -346,7 +353,8 @@ userscript/
 - 单个**源代码文件** ≤ 200 行，覆盖 `.js / .cjs / .mjs / .ts / .tsx / .css`，由 `npm run lint:length` 强制（门禁 fail 即流水线失败）。
 - 超出时按职责拆分：UI 组件 / hooks / 工具函数 / 类型 / 常量分别成文件；**拆分不得改变外部导出契约**。
 - 文档（`.md`）与原型 HTML 不适用该规则，必须保持完整连贯。
-- 既有拆分实践（新拆分参照）：`utils/string/*`、`utils/tools/*`、`translation-core/elementTranslator/*`、`translation-core/selectorUtils/*`、`page-monitor/domObserver/*`、`ui/configUI/*`、`ui/styles/configUI/*`、`scripts/build/*`、`src/app/styles/*`。
+- 既有拆分实践（新拆分参照）：`utils/string/*`、`translation-core/elementTranslator/*`、`translation-core/selectorUtils/*`、`page-monitor/domObserver/*`、`ui/configUI/*`、`ui/styles/configUI/*`、`lib/request-body/*`、`scripts/build/*`、`src/app/styles/*`。
+- 门面固定为目录内 `index.js`（见 §1.2）；删除纯转发层，调用方直接 import 实际分片。
 
 ---
 
@@ -460,6 +468,35 @@ npm test                # 质量流水线：lint → lint:length → build → t
 CI 发布链路已按本规范对齐：`scripts/extract-release-notes.cjs` 写 `.tmp/release-notes.md`；
 发布包在 `.tmp/release/` 组装，zip 落在 `.tmp/`；`softprops/action-gh-release` 的 `body_path` 与 `files`
 均指向 `.tmp/`。
+
+---
+
+## 20. 词典归属规则
+
+**单一清单**：分册只有 `src/dictionaries/registry.js` 一处登记。合并顺序、覆盖率看板统计、
+门禁校验都读这份清单；新增分册只改这一处 + 新建文件，不再改 `common.js` / `index.js` 的 import 列表。
+
+| 分册 | 收什么 | 不收什么 |
+|------|--------|----------|
+| `common/nav` | 全局导航、搜索、菜单、页脚链接 | 页面专有文案 |
+| `common/repo` | 仓库首页 / 文件页 / 设置页 | 通用动作按钮 |
+| `common/pr` | Pull Request 页专有 | Issue/仓库页共用词 |
+| `common/issue` | Issue 页专有 | 同上 |
+| `common/miscOrganization` | 组织 / 团队 / 计费页面 | 页面营销文案 |
+| `common/miscMarketing` | 首页、产品、解决方案营销区块 | 通用 UI 动作 |
+| `common/miscActions` | 通用动作按钮、状态、错误提示 | 任一页面专有文案 |
+| `explore` | Explore 页专有营销区块 | 其他页面也出现的通用词 |
+
+**硬约束**
+
+1. 同一个键（大小写不敏感）只能出现在一个分册。`npm run lint:dict` 会拦跨册重复；
+   仅大小写不同的变体同样算重复，只保留语义所属分册的那一条。
+2. 键保持页面原文原样（大小写、空格、标点不改），值不得为空或纯空白。
+3. 分册文件 ≤ 200 行（§13）；超出按主题继续拆，拆分后必须在 `registry.js` 登记。
+4. 词条总数有基线（`tests/dictionary-baseline.json`）：只新增不减少；有意合并需
+   `node scripts/check-dictionary.cjs --update` 并说明原因。
+5. `npm run lint:i18n` 用真实 `dictionaryManager` 跑 18 条抽样，锁住精确命中、大小写不敏感、
+   未命中返回 `null`、长文本不做部分匹配四类行为。
 
 ---
 

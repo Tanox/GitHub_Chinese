@@ -55,22 +55,27 @@ npm run dev     # 启动词典采集工作台 http://localhost:3000
 
 ### 词典文件位置
 
-- `src/dictionaries/common.js`（及 `common/` 分片）— 通用翻译
-- `src/dictionaries/codespaces.js` — Codespaces 相关
-- `src/dictionaries/explore.js` — Explore 页面相关
-- 新页面词典经 `src/dictionaries/index.js` 汇总注册
+分册清单只有一处权威来源：`src/dictionaries/registry.js`（名称、分组、合并顺序）。
+
+- `src/dictionaries/common/nav.js` — 全局导航、搜索、菜单、页脚链接
+- `src/dictionaries/common/repo.js` / `pr.js` / `issue.js` — 仓库页 / PR 页 / Issue 页
+- `src/dictionaries/common/miscOrganization.js` / `miscMarketing.js` / `miscActions.js` — 组织信息、营销文案、通用操作与状态
+- `src/dictionaries/explore.js` — Explore 页面专有文案
+- `src/dictionaries/common.js` — 通用分册门面（自动按 registry 展开，勿在其中加词条）
 
 ### 添加新词条
 
-1. 找到对应词典文件，遵循文件内既有风格（键为英文原文小写、空格用下划线，值为简体中文）
-2. 按字母顺序插入，保持文件行数 ≤ 200 行（超出时拆入 `common/` 分片）
-3. 更新 `docs/CHANGELOG.md` 与词典覆盖相关文档
+1. 按归属规则选分册：全局界面词进 `nav`/`miscActions`，仓库/PR/Issue 页进对应分册，Explore 页文案进 `explore`
+2. 键保持**页面原文原样**（大小写、空格、标点都不改），值为简体中文；在同一分组的已有词条旁插入
+3. 保持文件 ≤ 200 行（超出时按主题继续拆分新的 `common/` 分册，并在 `registry.js` 登记）
+4. 跑 `npm run lint:dict`（跨分册重复键 / 非法词条 / 未登记分册）与 `npm run lint:i18n`（抽样回归）
 
 ```javascript
-export const commonDictionary = {
-  // ... 已有词条
-  pull_requests: '拉取请求',
-  new_feature: '新功能', // 新增词条
+export const miscActionsDictionary = {
+  // ===== 保存按钮 =====
+  Save: '保存',
+  'Save changes': '保存更改',
+  'Save and close': '保存并关闭', // 新增词条
 };
 ```
 

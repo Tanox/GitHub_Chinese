@@ -8,21 +8,15 @@
  */
 
 export const exploreDictionary = {
-  'Navigation Menu': '导航菜单',
-  'Toggle navigation': '切换导航',
   'Sign in\n          \n              \n    \n        \n    \n\nAppearance settings':
     '登录\n          \n              \n    \n        \n    \n\n外观设置',
-  'Sign in': '登录',
   'Appearance settings': '外观设置',
-  New: '新建',
   'Actions\n\n        \n\n        Automate any workflow':
     'Actions\n\n        \n\n        自动化任何工作流',
-  Actions: 'Actions',
   'Codespaces\n\n        \n\n        Instant dev environments':
     'Codespaces\n\n        \n\n        即时开发环境',
   'Issues\n\n        \n\n        Plan and track work':
     'Issues\n\n        \n\n        计划和跟踪工作',
-  Issues: '问题',
   'Code Review\n\n        \n\n        Manage code changes':
     '代码审查\n\n        \n\n        管理代码变更',
   'Code Review': '代码审查',
@@ -31,7 +25,6 @@ export const exploreDictionary = {
   'Code Search\n\n        \n\n        Find more, search less':
     '代码搜索\n\n        \n\n        查找更多，搜索更少',
   'Code Search': '代码搜索',
-  Explore: '探索',
   Blog: '博客',
   'MCP Registry': 'MCP 注册表',
   'View all features': '查看全部功能',
@@ -68,27 +61,11 @@ export const exploreDictionary = {
     '高级支持\n\n        \n\n        企业级 24/7 支持',
   'Premium Support': '高级支持',
   Pricing: '价格',
-  'Search or jump to...': '搜索或跳转到...',
-  Search: '搜索',
-  Clear: '清除',
-  'Search syntax tips': '搜索语法提示',
-  'Provide feedback': '提供反馈',
-  'We read every piece of feedback, and take your input very seriously.':
-    '我们会阅读每一条反馈，并非常重视您的意见。',
   'Cancel\n\n              Submit feedback': '取消\n\n              提交反馈',
   Cancel: '取消',
-  'Submit feedback': '提交反馈',
   'Saved searches\n      \n        Use saved searches to filter your results more quickly':
     '已保存的搜索\n      \n        使用已保存的搜索更快地筛选结果',
-  'Saved searches': '已保存的搜索',
-  'Use saved searches to filter your results more quickly': '使用已保存的搜索更快地筛选结果',
-  Name: '名称',
-  Query: '查询',
-  'To see all available qualifiers, see our documentation.': '查看我们的文档了解所有可用的限定符。',
   'Cancel\n\n              Create saved search': '取消\n\n              创建已保存的搜索',
-  'Create saved search': '创建已保存的搜索',
-  'Sign up': '注册',
-  'Resetting focus': '重置焦点',
   Events: '活动',
   'Collections\n    Curated lists and insight into burgeoning industries, topics, and communities.':
     '收藏集\n    精选列表和对新兴行业、主题和社区的洞察。',
@@ -141,10 +118,7 @@ export const exploreDictionary = {
   'juspay          /\n          hyperswitch': 'juspay          /\n          hyperswitch',
   juspay: 'juspay',
   'Star\n          35.6k': '星标\n          35.6k',
-  Star: '星标',
   '35.6k': '35.6k',
-  Code: '代码',
-  'Pull requests': '拉取请求',
   'An open source payments switch written in Rust to make payments fast, reliable and affordable':
     '一个用 Rust 编写的开源支付交换机，使支付变得快速、可靠且经济实惠',
   rust: 'rust',

@@ -8,6 +8,7 @@
  */
 
 import { guardUrl } from './url-guard.js';
+import { describeError } from './collect-errors.js';
 import {
   RetryableError,
   sleep,
@@ -125,11 +126,6 @@ export async function autoScroll(page, { steps = SCROLL_STEPS } = {}) {
 
 /** HTTP 429 限流状态码（退避触发条件） */
 const HTTP_TOO_MANY_REQUESTS = 429;
-
-/** 将错误转换为可读消息 */
-function describeError(error) {
-  return error instanceof Error ? error.message : String(error);
-}
 
 /**
  * 带指数退避重试的导航（T14）：处理导航超时 / 反爬(429) / 网络错误，

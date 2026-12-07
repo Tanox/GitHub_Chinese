@@ -1,6 +1,6 @@
 /**
  * 虚拟DOM模块
- * @file virtualDom.js
+ * @file src\userscript\core\virtualDom\index.js
  */
 import { VirtualDomManager } from './manager.js';
 

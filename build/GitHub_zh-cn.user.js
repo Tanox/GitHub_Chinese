@@ -26,7 +26,7 @@
 'use strict';
 /**
  * 版本信息模块
- * @file version.js
+ * @file src\userscript\version.js
  * @version 1.13.35
  * @date 2026-11-07
  * @author Sut
@@ -48,149 +48,30 @@ const VERSION = '1.13.35';
 const BUILD_DATE = '2026-11-07';
 
 /**
- * GitHub 元素选择器列表配置
- * @file src/userscript/config/elements.js
- */
-
-const importantElements = [
-  '.HeaderNavlink',
-  '.js-selected-navigation-item',
-  '.js-issue-title',
-  '.js-commit-message',
-  '.js-details-container',
-  '.js-comment-body',
-  '.js-activity-item',
-  '.js-blob-content',
-  '.js-repo-description',
-  '.js-issue-row',
-  '.js-pinned-issue-list-item',
-  '.js-project-card-content',
-  '.js-user-profile-bio',
-  '.js-header-search-input',
-  '.js-file-line',
-  '.Header-link',
-  '.TabNav-link',
-  '.UnderlineNav-link',
-  '.Label',
-  '.btn-primary',
-  '.btn-secondary',
-  '.TimelineItem-body',
-  '.Box-title',
-  '.Subhead-heading',
-  '.f4',
-  '.f5',
-  '.text-bold',
-  '.text-semibold',
-  '.avatar-user',
-  '.contributor-avatar',
-  '.commit-author',
-  '.issue-author',
-];
-
-const ignoreElements = [
-  'script',
-  'style',
-  'link',
-  'meta',
-  'svg',
-  'canvas',
-  'pre',
-  'code',
-  'kbd',
-  'samp',
-  '.blob-code-inner',
-  '.file-line',
-  '.highlight',
-  '.language-*',
-  '.mermaid',
-  '.mathjax',
-  '.js-zeroclipboard-button',
-  '.js-minimizable-content',
-  '.reponav-dropdown',
-  '.dropdown-caret',
-  '.avatar',
-  '.emoji',
-  '.blob-code',
-  '.blob-code-marker',
-  '.blob-num',
-  '.blob-num-hunk',
-  '.diff-line',
-  '.diff-addition',
-  '.diff-deletion',
-  '.diff-header',
-  '.line-comment',
-  '.inline-comment',
-  '.commit-diff-title',
-  '.copyable-area',
-  '.copy-button',
-  '.token',
-  '.syntax--',
-  '.octicon',
-  '.github-icon',
-  '.icon',
-  '.spinner',
-  '.timestamp',
-  '.time-ago',
-  '.relative-time',
-  '.local-time',
-  '.sha',
-  '.shortsha',
-  '.commit-sha',
-  '.blob-sha',
-  '.username',
-  '.login',
-  '.user-mention',
-  '.team-mention',
-  '.repo-name',
-  '.repo-name',
-  '.branch-name',
-  '.tag-name',
-  '.file-name',
-  '.file-path',
-  '.directory',
-  '.folder',
-  '.language-color',
-  '.repo-language-color',
-  '.color-block',
-  '.progress-bar',
-  '.meter',
-  '.counter',
-  '.number',
-  '.size',
-  '.bytes',
-  '.count',
-  '.stat',
-  '.statistic',
-  '.code-search-result-match',
-  '.search-match',
-  '.highlighted-text',
-  '.notification-indicator',
-  '.notification-badge',
-  '.notification-count',
-  '.unread-indicator',
-  '.new-indicator',
-  '.badge',
-  '.label',
-];
-
-/**
  * 性能相关配置
  * @file src/userscript/config/performance.js
+ * @description 仅保留有实际读取点的配置项；零读取的键已删除（避免「配置看着有、行为不生效」）。
+ *   读取点由 `grep` 全量核对，新增键必须同时落地消费代码。
  */
-
 const performanceConfig = {
-  enableDeepObserver: true,
+  // 翻译
   enablePartialMatch: true,
   maxDictSize: 2000,
   enableTranslationCache: true,
+  minTextLengthToTranslate: 3,
+
+  // 批处理与节流
   batchSize: 50,
   batchDelay: 0,
   logTiming: false,
-  cacheExpiration: 3600000, // 缓存过期时间（毫秒）
-  minTextLengthToTranslate: 3, // 最小翻译文本长度
-  minTranslateInterval: 500, // 最小翻译间隔（毫秒）
-  observeAttributes: true, // 是否观察属性变化
-  observeSubtree: true, // 是否观察子树变化
+  minTranslateInterval: 500,
+  useSmartThrottling: true,
+
+  // DOM 观察
+  observeAttributes: true,
+  observeSubtree: true,
+  ignoreCharacterDataMutations: false,
+  ignoreAttributeMutations: false,
   importantAttributes: [
     'title',
     'alt',
@@ -198,29 +79,25 @@ const performanceConfig = {
     'placeholder',
     'data-hovercard-url',
     'data-hovercard-type',
-  ], // 重要的属性列表
-  importantElements,
-  ignoreElements,
-  mutationThreshold: 30, // 单次突变数量阈值
-  contentChangeWeight: 1, // 内容变化权重
-  importantChangeWeight: 2, // 重要变化权重
-  translationTriggerRatio: 0.3, // 触发翻译的变化比例
-  enableVirtualDom: true, // 是否启用虚拟DOM优化
-  virtualDomCleanupInterval: 60000, // 虚拟DOM清理间隔（毫秒）
-  virtualDomNodeTimeout: 3600000, // 虚拟DOM节点超时时间（毫秒）
-  useSmartThrottling: true, // 启用智能节流
-  ignoreCharacterDataMutations: false, // 是否忽略字符数据变化（用于性能优化）
-  ignoreAttributeMutations: false, // 是否忽略属性变化（用于性能优化）
-  minContentChangesToTrigger: 3, // 触发翻译的最小内容变化数
-  maxMutationProcessing: 50, // 单次处理的最大突变数
-  enableFullTranslation: true, // 是否启用完整翻译模式
-  networkRequestInterval: 1000, // 网络请求间隔（毫秒）
-  maxTranslationErrorCount: 10, // 最大翻译错误数
-  maxDomErrorCount: 20, // 最大DOM操作错误数
-  maxDictionaryErrorCount: 5, // 最大词典错误数
-  maxNetworkErrorCount: 3, // 最大网络错误数
-  maxPerformanceErrorCount: 15, // 最大性能错误数
-  maxOtherErrorCount: 25, // 最大其他错误数
+  ],
+  mutationThreshold: 30,
+  maxMutationProcessing: 50,
+
+  // 虚拟 DOM
+  enableVirtualDom: true,
+
+  // 页面监控状态
+  cacheCleanupInterval: 30000,
+  maxNodeCacheSize: 1000,
+
+  // 网络与错误阈值
+  networkRequestInterval: 1000,
+  maxTranslationErrorCount: 10,
+  maxDomErrorCount: 20,
+  maxDictionaryErrorCount: 5,
+  maxNetworkErrorCount: 3,
+  maxPerformanceErrorCount: 15,
+  maxOtherErrorCount: 25,
 };
 
 /**
@@ -267,27 +144,9 @@ const pagePatternsConfig = {
 
 /**
  * GitHub 中文翻译配置文件
- * @file config.js
+ * @file src/userscript/config/index.js
+ * @description 用户脚本的唯一配置入口：版本、调试、更新检查、性能与选择器配置。
  */
-
-// 定义greasemonkeyInfo以避免未定义错误
-const greasemonkeyInfo = typeof window === 'undefined' ? {} : (window.GM_info ?? {});
-
-/**
- * 从用户脚本头部注释中提取版本号
- * @returns {string} 版本号
- */
-function getVersionFromComment() {
-  try {
-    const versionMatch = greasemonkeyInfo?.script?.version;
-    if (versionMatch) {
-      return versionMatch;
-    }
-    return VERSION;
-  } catch (_e) {
-    return VERSION;
-  }
-}
 
 /**
  * 配置对象，包含所有可配置项
@@ -303,261 +162,10 @@ const CONFIG = {
     scriptUrl: 'https://github.com/Tanox/GitHub_Chinese/raw/main/build/GitHub_zh-cn.user.js',
     autoUpdateVersion: true,
   },
-  externalTranslation: {
-    enabled: false,
-    minLength: 20,
-    maxLength: 500,
-    timeout: 3000,
-    requestInterval: 500,
-    cacheSize: 500,
-  },
   performance: performanceConfig,
   selectors: selectorsConfig,
   pagePatterns: pagePatternsConfig,
 };
-
-/**
- * 函数工具模块
- * @file functionUtils.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含节流、防抖、延迟等函数相关工具
- */
-
-/**
- * 节流函数，用于限制高频操作的执行频率
- * 支持返回Promise
- * @param {Function} func - 要节流的函数
- * @param {number} limit - 限制时间（毫秒）
- * @param {Object} options - 配置选项
- * @param {boolean} options.leading - 是否在开始时执行（默认true）
- * @param {boolean} options.trailing - 是否在结束后执行（默认true）
- * @returns {Function} 节流后的函数
- */
-function throttle(func, limit, options = {}) {
-  const { leading = true, trailing = true } = options;
-  let inThrottle, lastArgs, lastThis, result, timerId;
-
-  const later = (context, args) => {
-    inThrottle = false;
-    if (trailing && lastArgs) {
-      result = func.apply(context, args);
-      lastArgs = null;
-      lastThis = null;
-    }
-  };
-
-  return function () {
-    const args = arguments;
-    // eslint-disable-next-line no-invalid-this
-    const context = this;
-
-    if (!inThrottle) {
-      if (leading) {
-        result = func.apply(context, args);
-      }
-      inThrottle = true;
-      timerId = setTimeout(() => later(context, args), limit);
-    } else if (trailing) {
-      lastArgs = args;
-      lastThis = context;
-
-      // 确保只有一个定时器
-      clearTimeout(timerId);
-      timerId = setTimeout(() => later(lastThis, lastArgs), limit);
-    }
-
-    return result;
-  };
-}
-
-/**
- * 防抖函数，延迟执行函数直到停止触发一段时间
- * 支持返回Promise
- * @param {Function} func - 要防抖的函数
- * @param {number} delay - 延迟时间（毫秒）
- * @param {Object} options - 配置选项
- * @param {boolean} options.leading - 是否在开始时执行一次（默认false）
- * @returns {Function} 防抖后的函数
- */
-function debounce(func, delay, options = {}) {
-  const { leading = false } = options;
-  let timeout, result;
-
-  const later = (context, args) => {
-    result = func.apply(context, args);
-  };
-
-  return function () {
-    const args = arguments;
-    // eslint-disable-next-line no-invalid-this
-    const context = this;
-    const isLeadingCall = !timeout && leading;
-
-    clearTimeout(timeout);
-    timeout = setTimeout(() => later(context, args), delay);
-
-    if (isLeadingCall) {
-      result = func.apply(context, args);
-    }
-
-    return result;
-  };
-}
-
-/**
- * 延迟函数，返回Promise的setTimeout
- * @param {number} ms - 延迟时间（毫秒）
- * @returns {Promise<void>}
- */
-function delay(ms) {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
-
-/**
- * 安全地执行函数，捕获可能的异常
- * @param {Function} fn - 要执行的函数
- * @param {*} defaultValue - 执行失败时的默认返回值
- * @param {Object} context - 函数执行上下文
- * @param {...*} args - 函数参数
- * @returns {*} 函数返回值或默认值
- */
-function safeExecute(fn, defaultValue = null, context = null, ...args) {
-  try {
-    if (typeof fn === 'function') {
-      return fn.apply(context, args);
-    }
-    return defaultValue;
-  } catch (error) {
-    console.error('[GitHub 中文翻译] 安全执行函数失败:', error);
-    return defaultValue;
-  }
-}
-
-/**
- * JSON处理工具
- * @file src/utils/string/json.js
- */
-
-function safeJSONParse(jsonString, defaultValue = null) {
-  try {
-    return JSON.parse(jsonString);
-  } catch (error) {
-    console.warn('[GitHub 中文翻译] JSON解析失败:', error);
-    return defaultValue;
-  }
-}
-
-function safeJSONStringify(obj, defaultValue = '{}') {
-  try {
-    return JSON.stringify(obj);
-  } catch (error) {
-    console.warn('[GitHub 中文翻译] JSON序列化失败:', error);
-    return defaultValue;
-  }
-}
-
-/**
- * 正则表达式工具
- * @file src/utils/string/regex.js
- */
-
-const MAX_REGEX_LENGTH = 100;
-const MAX_REPETITION_COUNT = 5;
-
-function escapeRegExp(string) {
-  return string.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-}
-
-function isSafeRegex(pattern) {
-  let patternObj = pattern;
-  if (typeof patternObj === 'string') {
-    patternObj = new RegExp(patternObj);
-  }
-
-  const source = patternObj.source;
-  let depth = 0;
-  let hasNestedRepetition = false;
-
-  for (let i = 0; i < source.length; i++) {
-    const char = source[i];
-
-    if (char === '(' && source[i - 1] !== '\\') {
-      depth++;
-    } else if (char === ')' && source[i - 1] !== '\\') {
-      depth--;
-    } else if (depth > 0 && /[*+?]/.test(char) && source[i - 1] !== '\\') {
-      hasNestedRepetition = true;
-      break;
-    }
-  }
-
-  const longPatternWarning = source.length > MAX_REGEX_LENGTH;
-  const hasMultipleRepetitions = (source.match(/[*+?]/g) || []).length > MAX_REPETITION_COUNT;
-
-  return !hasNestedRepetition && !longPatternWarning && !hasMultipleRepetitions;
-}
-
-function safeRegExp(pattern, flags = '') {
-  try {
-    const regex = new RegExp(pattern, flags);
-    if (isSafeRegex(regex)) {
-      return regex;
-    }
-    console.warn('[GitHub 中文翻译] 检测到可能存在ReDoS风险的正则表达式:', pattern);
-    return null;
-  } catch (error) {
-    console.warn('[GitHub 中文翻译] 创建正则表达式失败:', error);
-    return null;
-  }
-}
-
-/**
- * 对象处理工具
- * @file src/utils/string/object.js
- */
-
-function getNestedProperty(obj, path, defaultValue = null) {
-  try {
-    const pathArray = Array.isArray(path) ? path : path.split('.');
-    let result = obj;
-
-    for (const key of pathArray) {
-      if (result === null || result === undefined) {
-        return defaultValue;
-      }
-      result = result[key];
-    }
-
-    return result === undefined ? defaultValue : result;
-  } catch (_error) {
-    return defaultValue;
-  }
-}
-
-function deepClone(obj) {
-  try {
-    if (obj === null || typeof obj !== 'object') return obj;
-    if (obj instanceof Date) return new Date(obj.getTime());
-    if (obj instanceof Array) return obj.map((item) => deepClone(item));
-    if (obj instanceof Object) {
-      const clonedObj = {};
-      for (const key in obj) {
-        if (Object.prototype.hasOwnProperty.call(obj, key)) {
-          clonedObj[key] = deepClone(obj[key]);
-        }
-      }
-      return clonedObj;
-    }
-  } catch (error) {
-    console.warn('[GitHub 中文翻译] 深拷贝失败:', error);
-    return obj;
-  }
-  return null;
-}
 
 /**
  * 安全脱敏工具
@@ -589,296 +197,6 @@ function sanitizeErrorMessage(error) {
 }
 
 /**
- * 字符串工具模块
- * @file stringUtils.js
- */
-
-/**
- * DOM工具模块
- * @file domUtils.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含DOM操作相关的工具函数
- */
-
-/**
- * 收集DOM树中的所有文本节点内容
- * @param {HTMLElement} element - 要收集文本的起始元素
- * @param {Set<string>} resultSet - 用于存储结果的Set集合
- * @param {Object} options - 配置选项
- * @param {number} options.maxLength - 最大文本长度（默认200）
- * @param {string[]} options.skipTags - 跳过的标签名数组
- */
-function collectTextNodes(element, resultSet, options = {}) {
-  if (!element || !resultSet || typeof resultSet.add !== 'function') return;
-
-  const {
-    maxLength = 200,
-    skipTags = [
-      'script',
-      'style',
-      'code',
-      'pre',
-      'textarea',
-      'input',
-      'select',
-      'noscript',
-      'template',
-    ],
-  } = options;
-
-  try {
-    if (element.tagName && skipTags.includes(element.tagName.toLowerCase())) {
-      return;
-    }
-
-    if (element.classList && element.classList.contains('sr-only')) {
-      return;
-    }
-
-    const childNodes = Array.from(element.childNodes || []);
-    for (const node of childNodes) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const text = node.nodeValue ? node.nodeValue.trim() : '';
-        if (
-          text &&
-          text.length > 0 &&
-          text.length < maxLength &&
-          !/^\d+$/.test(text) &&
-          !/^[\s\u0021-\u002F\u003A-\u0040\u005B-\u0060\u007B-\u007E\u00A1-\u00BF\u2000-\u206F\u3000-\u303F]+$/.test(
-            text,
-          )
-        ) {
-          resultSet.add(text);
-        }
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        collectTextNodes(node, resultSet, options);
-      }
-    }
-  } catch (error) {
-    console.error('[GitHub 中文翻译] 收集文本节点时出错:', error);
-  }
-}
-
-/**
- * URL工具模块
- * @file urlUtils.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含URL和页面路径相关的工具函数
- */
-
-/**
- * 获取当前页面路径
- * @returns {string} 当前页面的路径
- */
-function getCurrentPath() {
-  return window.location.pathname;
-}
-
-/**
- * 获取完整的当前页面URL（包含查询参数）
- * @returns {string} 完整的URL
- */
-function getCurrentUrl() {
-  return window.location.href;
-}
-
-/**
- * 判断当前页面是否匹配某个路径模式
- * @param {RegExp} pattern - 路径模式
- * @returns {boolean} 是否匹配
- */
-function isCurrentPathMatch(pattern) {
-  return pattern.test(getCurrentPath());
-}
-
-/**
- * 从URL获取查询参数
- * @param {string} name - 参数名
- * @param {string} url - URL字符串，默认使用当前页面URL
- * @returns {string|null} 参数值或null
- */
-function getQueryParam(name, url = window.location.href) {
-  const match = RegExp(`[?&]${name}=([^&]*)`).exec(url);
-  return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
-}
-
-/**
- * 获取URL中的所有查询参数
- * @param {string} url - URL字符串，默认使用当前页面URL
- * @returns {Object} 查询参数对象
- */
-function getAllQueryParams(url = window.location.href) {
-  const params = {};
-  try {
-    const searchParams = new URL(url || window.location.href).searchParams;
-    for (const [key, value] of searchParams) {
-      params[key] = value;
-    }
-  } catch (error) {
-    console.warn('[GitHub 中文翻译] 解析URL参数失败:', error);
-  }
-  return params;
-}
-
-/**
- * 编码安全工具模块
- * @file securityUtils.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含编码、加密、数据混淆等安全相关工具
- */
-
-const RADIX_16 = 16;
-const PAD_LENGTH_2 = 2;
-const PAD_CHAR = '0';
-const BYTE_RANGE = 256;
-
-/**
- * 将字符串转为 UTF-8 字节串（替代已废弃的 unescape + encodeURIComponent 组合）
- * @param {string} data - 原始字符串
- * @returns {string} 每字符对应一个字节的字符串
- */
-function toBinaryString(data) {
-  return Array.from(new TextEncoder().encode(data), (byte) => String.fromCharCode(byte)).join('');
-}
-
-/**
- * 将 UTF-8 字节串还原为字符串（替代已废弃的 escape + decodeURIComponent 组合）
- * @param {string} binary - 每字符对应一个字节的字符串
- * @returns {string} 原始字符串
- */
-function fromBinaryString(binary) {
-  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0) % BYTE_RANGE);
-  return new TextDecoder().decode(bytes);
-}
-
-/**
- * 对数据进行Base64编码（用于轻量级数据混淆，非加密）
- * @param {string} data - 要编码的数据
- * @returns {string} Base64编码后的字符串
- */
-function base64Encode(data) {
-  try {
-    return btoa(toBinaryString(data));
-  } catch (_error) {
-    return data;
-  }
-}
-
-/**
- * 对Base64编码的数据进行解码
- * @param {string} encodedData - Base64编码的字符串
- * @returns {string|null} 解码后的字符串或null
- */
-function base64Decode(encodedData) {
-  try {
-    return fromBinaryString(atob(encodedData));
-  } catch (_error) {
-    return null;
-  }
-}
-
-/**
- * 混淆敏感配置数据（轻量级保护）
- * 使用XOR加密配合Base64编码
- * @param {string} data - 要混淆的数据
- * @param {string} key - 混淆密钥
- * @returns {string} 混淆后的数据
- */
-function obfuscateData(data, key = 'github-i18n-secure') {
-  try {
-    const encoded = base64Encode(data);
-    let result = '';
-    for (let i = 0; i < encoded.length; i++) {
-      // eslint-disable-next-line no-bitwise
-      const charCode = encoded.charCodeAt(i) ^ key.charCodeAt(i % key.length);
-      result += String.fromCharCode(charCode);
-    }
-    return base64Encode(result);
-  } catch (_error) {
-    return data;
-  }
-}
-
-/**
- * 还原被混淆的配置数据
- * @param {string} obfuscatedData - 被混淆的数据
- * @param {string} key - 混淆密钥
- * @returns {string|null} 还原后的数据或null
- */
-function deobfuscateData(obfuscatedData, key = 'github-i18n-secure') {
-  try {
-    const decoded = base64Decode(obfuscatedData);
-    if (!decoded) return null;
-    let result = '';
-    for (let i = 0; i < decoded.length; i++) {
-      // eslint-disable-next-line no-bitwise
-      const charCode = decoded.charCodeAt(i) ^ key.charCodeAt(i % key.length);
-      result += String.fromCharCode(charCode);
-    }
-    return base64Decode(result);
-  } catch (_error) {
-    return null;
-  }
-}
-
-/**
- * 计算字符串的SHA-256哈希值
- * @param {string} data - 要计算哈希的数据
- * @returns {Promise<string>} SHA-256哈希值（十六进制格式）
- */
-async function sha256Hash(data) {
-  try {
-    const msgUint8 = new TextEncoder().encode(data);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map((b) => b.toString(RADIX_16).padStart(PAD_LENGTH_2, PAD_CHAR)).join('');
-  } catch (_error) {
-    return '';
-  }
-}
-
-/**
- * 工具函数模块
- * @file utils.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含各种通用的辅助函数，从子模块整合导出
- */
-
-const utils = {
-  throttle,
-  debounce,
-  delay,
-  safeExecute,
-  escapeRegExp,
-  safeJSONParse,
-  safeJSONStringify,
-  isSafeRegex,
-  safeRegExp,
-  getNestedProperty,
-  deepClone,
-  sanitizeErrorMessage,
-  collectTextNodes,
-  getCurrentPath,
-  getCurrentUrl,
-  isCurrentPathMatch,
-  getQueryParam,
-  getAllQueryParams,
-  base64Encode,
-  base64Decode,
-  obfuscateData,
-  deobfuscateData,
-  sha256Hash,
-};
-
-/**
  * 错误处理常量与类型定义
  * @file src/userscript/core/errorHandler/constants.js
  */
@@ -890,6 +208,8 @@ const BATCH_DELAY_MIN_MS = 50;
 const NETWORK_INTERVAL_MIN_MS = 1000;
 const NETWORK_INTERVAL_MAX_MS = 5000;
 const BATCH_DELAY_FALLBACK_MS = 100;
+/** 翻译类错误持续出现时的最小批处理延迟（降速，避免错误雪崩） */
+const BATCH_DELAY_TRANSLATION_MS = 200;
 
 const ERROR_TYPES = {
   TRANSLATION: 'translation',
@@ -952,198 +272,6 @@ const recoveryManager = {
       return false;
     }
   },
-};
-
-/**
- * Codespaces 页面翻译词典
- * @file codespaces.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含 GitHub Codespaces 页面的翻译词典
- */
-
-const codespacesDictionary = {
-  'Skip to content': '跳转到内容',
-  'You signed in with another tab or window. Reload to refresh your session.':
-    '您已在另一个标签页或窗口中登录。请重新加载以刷新您的会话。',
-  Reload: '重新加载',
-  'You signed out in another tab or window. Reload to refresh your session.':
-    '您已在另一个标签页或窗口中登出。请重新加载以刷新您的会话。',
-  'Dismiss alert': '关闭警告',
-  'Uh oh!\n\n              There was an error while loading. Please reload this page.':
-    '哎呀！\n\n              加载时发生错误。请重新加载此页面。',
-  'Uh oh!': '哎呀！',
-  'There was an error while loading. Please reload this page.':
-    '加载时发生错误。请重新加载此页面。',
-  'Please reload this page': '请重新加载此页面',
-  'Sign in with a passkey': '使用通行密钥登录',
-  Terms: '条款',
-  Privacy: '隐私',
-  Docs: '文档',
-  'Manage cookies': '管理 Cookie',
-  'Do not share my personal information': '不要分享我的个人信息',
-  "You can't perform that action at this time.": '您现在无法执行此操作。',
-};
-
-/**
- * Explore 页面翻译词典
- * @file explore.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含 GitHub Explore 页面的翻译词典
- */
-
-const exploreDictionary = {
-  'Navigation Menu': '导航菜单',
-  'Toggle navigation': '切换导航',
-  'Sign in\n          \n              \n    \n        \n    \n\nAppearance settings':
-    '登录\n          \n              \n    \n        \n    \n\n外观设置',
-  'Sign in': '登录',
-  'Appearance settings': '外观设置',
-  New: '新建',
-  'Actions\n\n        \n\n        Automate any workflow':
-    'Actions\n\n        \n\n        自动化任何工作流',
-  Actions: 'Actions',
-  'Codespaces\n\n        \n\n        Instant dev environments':
-    'Codespaces\n\n        \n\n        即时开发环境',
-  'Issues\n\n        \n\n        Plan and track work':
-    'Issues\n\n        \n\n        计划和跟踪工作',
-  Issues: '问题',
-  'Code Review\n\n        \n\n        Manage code changes':
-    '代码审查\n\n        \n\n        管理代码变更',
-  'Code Review': '代码审查',
-  'Discussions\n\n        \n\n        Collaborate outside of code':
-    '讨论\n\n        \n\n        代码外的协作',
-  'Code Search\n\n        \n\n        Find more, search less':
-    '代码搜索\n\n        \n\n        查找更多，搜索更少',
-  'Code Search': '代码搜索',
-  Explore: '探索',
-  Blog: '博客',
-  'MCP Registry': 'MCP 注册表',
-  'View all features': '查看全部功能',
-  'By company size': '按公司规模',
-  'Small and medium teams': '中小型团队',
-  'By use case': '按使用场景',
-  'App Modernization': '应用现代化',
-  DevOps: '开发运维',
-  'CI/CD': '持续集成/持续部署',
-  'View all use cases': '查看全部使用场景',
-  'By industry': '按行业',
-  'Financial services': '金融服务',
-  'View all industries': '查看全部行业',
-  'View all solutions': '查看全部解决方案',
-  Topics: '主题',
-  AI: '人工智能',
-  'Software Development': '软件开发',
-  'View all': '查看全部',
-  'Learning Pathways': '学习路径',
-  'Events & Webinars': '活动与网络研讨会',
-  'Ebooks & Whitepapers': '电子书与白皮书',
-  'Customer Stories': '客户案例',
-  'Executive Insights': '高管见解',
-  'Open Source': '开源',
-  'The ReadME Project': 'ReadME 项目',
-  'Enterprise platform\n\n        \n\n        AI-powered developer platform':
-    '企业平台\n\n        \n\n        人工智能驱动的开发者平台',
-  'Enterprise platform': '企业平台',
-  'Available add-ons': '可用附加组件',
-  'Copilot for business\n\n        \n\n        Enterprise-grade AI features':
-    '商业版 Copilot\n\n        \n\n        企业级人工智能功能',
-  'Copilot for business': '商业版 Copilot',
-  'Premium Support\n\n        \n\n        Enterprise-grade 24/7 support':
-    '高级支持\n\n        \n\n        企业级 24/7 支持',
-  'Premium Support': '高级支持',
-  Pricing: '价格',
-  'Search or jump to...': '搜索或跳转到...',
-  Search: '搜索',
-  Clear: '清除',
-  'Search syntax tips': '搜索语法提示',
-  'Provide feedback': '提供反馈',
-  'We read every piece of feedback, and take your input very seriously.':
-    '我们会阅读每一条反馈，并非常重视您的意见。',
-  'Cancel\n\n              Submit feedback': '取消\n\n              提交反馈',
-  Cancel: '取消',
-  'Submit feedback': '提交反馈',
-  'Saved searches\n      \n        Use saved searches to filter your results more quickly':
-    '已保存的搜索\n      \n        使用已保存的搜索更快地筛选结果',
-  'Saved searches': '已保存的搜索',
-  'Use saved searches to filter your results more quickly': '使用已保存的搜索更快地筛选结果',
-  Name: '名称',
-  Query: '查询',
-  'To see all available qualifiers, see our documentation.': '查看我们的文档了解所有可用的限定符。',
-  'Cancel\n\n              Create saved search': '取消\n\n              创建已保存的搜索',
-  'Create saved search': '创建已保存的搜索',
-  'Sign up': '注册',
-  'Resetting focus': '重置焦点',
-  Events: '活动',
-  'Collections\n    Curated lists and insight into burgeoning industries, topics, and communities.':
-    '收藏集\n    精选列表和对新兴行业、主题和社区的洞察。',
-  'Curated lists and insight into burgeoning industries, topics, and communities.':
-    '精选列表和对新兴行业、主题和社区的洞察。',
-  'Pixel Art Tools': '像素艺术工具',
-  'Learn to Code\n    Resources to help people learn to code':
-    '学习编程\n    帮助人们学习编程的资源',
-  'Learn to Code': '学习编程',
-  'Resources to help people learn to code': '帮助人们学习编程的资源',
-  '#\n    Game Engines\n    Frameworks for building games across multiple platforms.':
-    '#\n    游戏引擎\n    用于跨平台构建游戏的框架。',
-  'Game Engines': '游戏引擎',
-  'Frameworks for building games across multiple platforms.': '用于跨平台构建游戏的框架。',
-  'How to choose (and contribute to) your first open source project':
-    '如何选择（并贡献于）您的第一个开源项目',
-  'Clean code linters': '代码整洁检查工具',
-  'Open journalism': '开放新闻业',
-  'Design essentials': '设计基础',
-  '#\n    \n\n    \n      Music\n      Drop the code bass with these musically themed repositories.':
-    '#\n    \n\n    \n      音乐\n      用这些音乐主题的仓库释放代码节奏。',
-  'Music\n      Drop the code bass with these musically themed repositories.':
-    '音乐\n      用这些音乐主题的仓库释放代码节奏。',
-  Music: '音乐',
-  'Government apps': '政府应用',
-  'DevOps tools': 'DevOps 工具',
-  'Front-end JavaScript frameworks': '前端 JavaScript 框架',
-  'Hacking Minecraft': 'Minecraft 黑客技术',
-  'JavaScript Game Engines': 'JavaScript 游戏引擎',
-  'Learn to Code\n      Resources to help people learn to code':
-    '学习编程\n      帮助人们学习编程的资源',
-  'Getting started with machine learning': '机器学习入门',
-  'Made in Africa': '非洲制造',
-  'Net neutrality\n      Software, research, and organizations protecting the free and open internet.':
-    '网络中立性\n      保护自由开放互联网的软件、研究和组织。',
-  'Net neutrality': '网络中立性',
-  'Open data': '开放数据',
-  'Open source organizations\n      A showcase of organizations showcasing their open source projects.':
-    '开源组织\n      展示开源项目的组织展示。',
-  'Open source organizations': '开源组织',
-  'Software productivity tools': '软件生产力工具',
-  'Load more…': '加载更多…',
-  Footer: '页脚',
-  'Footer navigation': '页脚导航',
-  Status: '状态',
-  Contact: '联系',
-  'The Download': 'The Download',
-  'Get the latest developer and open source news': '获取最新的开发者和开源新闻',
-  'Trending repository': '热门仓库',
-  'juspay          /\n          hyperswitch': 'juspay          /\n          hyperswitch',
-  juspay: 'juspay',
-  'Star\n          35.6k': '星标\n          35.6k',
-  Star: '星标',
-  '35.6k': '35.6k',
-  Code: '代码',
-  'Pull requests': '拉取请求',
-  'An open source payments switch written in Rust to make payments fast, reliable and affordable':
-    '一个用 Rust 编写的开源支付交换机，使支付变得快速、可靠且经济实惠',
-  rust: 'rust',
-  redis: 'redis',
-  'open-source': '开源',
-  finance: '金融',
-  sdk: 'SDK',
-  'high-performance': '高性能',
-  'beginner-friendly': '对初学者友好',
-  'works-with-react': '兼容 React',
-  'Updated\n            Oct 4, 2025': '更新于\n            2025年10月4日',
 };
 
 /**
@@ -1440,16 +568,11 @@ const miscOrganizationDictionary = {
   'Invite outside collaborator': '邀请外部协作者',
 
   // ===== 探索页面 =====
-  Topics: '主题',
   Trending: '趋势',
   Collections: '收藏集',
-  Events: '活动',
   'Trending repositories': '趋势仓库',
   'Trending developers': '趋势开发者',
   'Explore repositories': '探索仓库',
-  'Curated lists and insight into burgeoning industries, topics, and communities.':
-    '精选列表和对新兴行业、主题和社区的洞察。',
-  'Load more…': '加载更多…',
 
   // ===== 通知 =====
   Notifications: '通知',
@@ -1468,9 +591,6 @@ const miscOrganizationDictionary = {
   Terms: '条款',
   Privacy: '隐私',
   Docs: '文档',
-  Contact: '联系',
-  Blog: '博客',
-  Status: '状态',
   'Manage cookies': '管理 Cookie',
   'Do not share my personal information': '不要分享我的个人信息',
   About: '关于',
@@ -1565,47 +685,18 @@ const miscMarketingDictionary = {
   'Instant dev environments': '即时开发环境',
   Copilot: 'Copilot',
   'Write better code with AI': '用 AI 写出更好的代码',
-  'Code review': '代码审查',
   'Manage code changes': '管理代码变更',
   'Plan and track work': '计划和跟踪工作',
   'Collaborate outside of code': '代码外的协作',
 
   // ===== 企业版 =====
-  'Enterprise platform': '企业平台',
   'AI-powered developer platform': '人工智能驱动的开发者平台',
-  'Available add-ons': '可用附加组件',
-  'Copilot for business': '商业版 Copilot',
   'Enterprise-grade AI features': '企业级人工智能功能',
-  'Premium Support': '高级支持',
   'Enterprise-grade 24/7 support': '企业级 24/7 支持',
-  Pricing: '价格',
 
   // ===== 解决方案 =====
-  'View all features': '查看全部功能',
-  'By company size': '按公司规模',
-  'Small and medium teams': '中小型团队',
-  'By use case': '按使用场景',
-  'App Modernization': '应用现代化',
-  DevOps: '开发运维',
-  'CI/CD': '持续集成/持续部署',
-  'View all use cases': '查看全部使用场景',
-  'By industry': '按行业',
-  'Financial services': '金融服务',
-  'View all industries': '查看全部行业',
-  'View all solutions': '查看全部解决方案',
-  AI: '人工智能',
-  'Software Development': '软件开发',
-  'View all': '查看全部',
-  'Learning Pathways': '学习路径',
-  'Events & Webinars': '活动与网络研讨会',
-  'Ebooks & Whitepapers': '电子书与白皮书',
-  'Customer Stories': '客户案例',
-  'Executive Insights': '高管见解',
-  'Open Source': '开源',
-  'The ReadME Project': 'ReadME 项目',
 
   // ===== MCP =====
-  'MCP Registry': 'MCP 注册表',
 };
 
 /**
@@ -1616,7 +707,6 @@ const miscMarketingDictionary = {
 const miscActionsDictionary = {
   // ===== 保存按钮 =====
   Save: '保存',
-  Cancel: '取消',
   Edit: '编辑',
   Delete: '删除',
   Create: '创建',
@@ -1642,6 +732,12 @@ const miscActionsDictionary = {
   Waiting: '等待中',
   'On hold': '暂停',
 
+  // ===== 错误提示 =====
+  // 页面把 "Uh oh!" 与后续说明作为一整串文本渲染（中间带缩进换行），
+  // 需按整串匹配，单行版本另有词条覆盖
+  'Uh oh!\n\n              There was an error while loading. Please reload this page.':
+    '哎呀！\n\n              加载时发生错误。请重新加载此页面。',
+
   // ===== 其他常见文本 =====
   'About this repository': '关于此仓库',
   Readme: 'README',
@@ -1665,67 +761,216 @@ const miscActionsDictionary = {
 };
 
 /**
- * 其他杂项翻译
- * @file src/dictionaries/common/misc.js
- * @version 1.9.24
- * @description 按主题合并组织/探索/提示、首页/产品/方案、操作/状态三组杂项词典
- */
-
-const miscDictionary = {
-  ...miscOrganizationDictionary,
-  ...miscMarketingDictionary,
-  ...miscActionsDictionary,
-};
-
-/**
- * 通用翻译词典
- * @file common.js
- */
-
-const commonDictionary = {
-  ...navDictionary,
-  ...repoDictionary,
-  ...prDictionary,
-  ...issueDictionary,
-  ...miscDictionary,
-};
-
-/**
- * 翻译词典合并模块
- * @file index.js
+ * Explore 页面翻译词典
+ * @file explore.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut
- * @description 整合所有页面的翻译词典
+ * @description 包含 GitHub Explore 页面的翻译词典
  */
 
-/**
- * 翻译词典对象，包含所有需要翻译的字符串
- */
-const translationModule = {
-  common: commonDictionary,
-  codespaces: codespacesDictionary,
-  explore: exploreDictionary,
-  // 可以根据需要添加更多页面的词典
+const exploreDictionary = {
+  'Sign in\n          \n              \n    \n        \n    \n\nAppearance settings':
+    '登录\n          \n              \n    \n        \n    \n\n外观设置',
+  'Appearance settings': '外观设置',
+  'Actions\n\n        \n\n        Automate any workflow':
+    'Actions\n\n        \n\n        自动化任何工作流',
+  'Codespaces\n\n        \n\n        Instant dev environments':
+    'Codespaces\n\n        \n\n        即时开发环境',
+  'Issues\n\n        \n\n        Plan and track work':
+    'Issues\n\n        \n\n        计划和跟踪工作',
+  'Code Review\n\n        \n\n        Manage code changes':
+    '代码审查\n\n        \n\n        管理代码变更',
+  'Code Review': '代码审查',
+  'Discussions\n\n        \n\n        Collaborate outside of code':
+    '讨论\n\n        \n\n        代码外的协作',
+  'Code Search\n\n        \n\n        Find more, search less':
+    '代码搜索\n\n        \n\n        查找更多，搜索更少',
+  'Code Search': '代码搜索',
+  Blog: '博客',
+  'MCP Registry': 'MCP 注册表',
+  'View all features': '查看全部功能',
+  'By company size': '按公司规模',
+  'Small and medium teams': '中小型团队',
+  'By use case': '按使用场景',
+  'App Modernization': '应用现代化',
+  DevOps: '开发运维',
+  'CI/CD': '持续集成/持续部署',
+  'View all use cases': '查看全部使用场景',
+  'By industry': '按行业',
+  'Financial services': '金融服务',
+  'View all industries': '查看全部行业',
+  'View all solutions': '查看全部解决方案',
+  Topics: '主题',
+  AI: '人工智能',
+  'Software Development': '软件开发',
+  'View all': '查看全部',
+  'Learning Pathways': '学习路径',
+  'Events & Webinars': '活动与网络研讨会',
+  'Ebooks & Whitepapers': '电子书与白皮书',
+  'Customer Stories': '客户案例',
+  'Executive Insights': '高管见解',
+  'Open Source': '开源',
+  'The ReadME Project': 'ReadME 项目',
+  'Enterprise platform\n\n        \n\n        AI-powered developer platform':
+    '企业平台\n\n        \n\n        人工智能驱动的开发者平台',
+  'Enterprise platform': '企业平台',
+  'Available add-ons': '可用附加组件',
+  'Copilot for business\n\n        \n\n        Enterprise-grade AI features':
+    '商业版 Copilot\n\n        \n\n        企业级人工智能功能',
+  'Copilot for business': '商业版 Copilot',
+  'Premium Support\n\n        \n\n        Enterprise-grade 24/7 support':
+    '高级支持\n\n        \n\n        企业级 24/7 支持',
+  'Premium Support': '高级支持',
+  Pricing: '价格',
+  'Cancel\n\n              Submit feedback': '取消\n\n              提交反馈',
+  Cancel: '取消',
+  'Saved searches\n      \n        Use saved searches to filter your results more quickly':
+    '已保存的搜索\n      \n        使用已保存的搜索更快地筛选结果',
+  'Cancel\n\n              Create saved search': '取消\n\n              创建已保存的搜索',
+  Events: '活动',
+  'Collections\n    Curated lists and insight into burgeoning industries, topics, and communities.':
+    '收藏集\n    精选列表和对新兴行业、主题和社区的洞察。',
+  'Curated lists and insight into burgeoning industries, topics, and communities.':
+    '精选列表和对新兴行业、主题和社区的洞察。',
+  'Pixel Art Tools': '像素艺术工具',
+  'Learn to Code\n    Resources to help people learn to code':
+    '学习编程\n    帮助人们学习编程的资源',
+  'Learn to Code': '学习编程',
+  'Resources to help people learn to code': '帮助人们学习编程的资源',
+  '#\n    Game Engines\n    Frameworks for building games across multiple platforms.':
+    '#\n    游戏引擎\n    用于跨平台构建游戏的框架。',
+  'Game Engines': '游戏引擎',
+  'Frameworks for building games across multiple platforms.': '用于跨平台构建游戏的框架。',
+  'How to choose (and contribute to) your first open source project':
+    '如何选择（并贡献于）您的第一个开源项目',
+  'Clean code linters': '代码整洁检查工具',
+  'Open journalism': '开放新闻业',
+  'Design essentials': '设计基础',
+  '#\n    \n\n    \n      Music\n      Drop the code bass with these musically themed repositories.':
+    '#\n    \n\n    \n      音乐\n      用这些音乐主题的仓库释放代码节奏。',
+  'Music\n      Drop the code bass with these musically themed repositories.':
+    '音乐\n      用这些音乐主题的仓库释放代码节奏。',
+  Music: '音乐',
+  'Government apps': '政府应用',
+  'DevOps tools': 'DevOps 工具',
+  'Front-end JavaScript frameworks': '前端 JavaScript 框架',
+  'Hacking Minecraft': 'Minecraft 黑客技术',
+  'JavaScript Game Engines': 'JavaScript 游戏引擎',
+  'Learn to Code\n      Resources to help people learn to code':
+    '学习编程\n      帮助人们学习编程的资源',
+  'Getting started with machine learning': '机器学习入门',
+  'Made in Africa': '非洲制造',
+  'Net neutrality\n      Software, research, and organizations protecting the free and open internet.':
+    '网络中立性\n      保护自由开放互联网的软件、研究和组织。',
+  'Net neutrality': '网络中立性',
+  'Open data': '开放数据',
+  'Open source organizations\n      A showcase of organizations showcasing their open source projects.':
+    '开源组织\n      展示开源项目的组织展示。',
+  'Open source organizations': '开源组织',
+  'Software productivity tools': '软件生产力工具',
+  'Load more…': '加载更多…',
+  Footer: '页脚',
+  'Footer navigation': '页脚导航',
+  Status: '状态',
+  Contact: '联系',
+  'The Download': 'The Download',
+  'Get the latest developer and open source news': '获取最新的开发者和开源新闻',
+  'Trending repository': '热门仓库',
+  'juspay          /\n          hyperswitch': 'juspay          /\n          hyperswitch',
+  juspay: 'juspay',
+  'Star\n          35.6k': '星标\n          35.6k',
+  '35.6k': '35.6k',
+  'An open source payments switch written in Rust to make payments fast, reliable and affordable':
+    '一个用 Rust 编写的开源支付交换机，使支付变得快速、可靠且经济实惠',
+  rust: 'rust',
+  redis: 'redis',
+  'open-source': '开源',
+  finance: '金融',
+  sdk: 'SDK',
+  'high-performance': '高性能',
+  'beginner-friendly': '对初学者友好',
+  'works-with-react': '兼容 React',
+  'Updated\n            Oct 4, 2025': '更新于\n            2025年10月4日',
 };
 
 /**
- * 合并所有词典为一个完整的词典对象
- * @returns {Object} 合并后的词典
+ * 词典分册清单（唯一来源）
+ * @file src/dictionaries/registry.js
+ * @description 所有词典分册在此登记：构建合并、覆盖率看板、门禁脚本共用同一份清单，
+ *   避免「新增分册忘记接入」与「门禁按另一份名单校验」两类漂移。
+ *   数组顺序即合并顺序，新增分册必须登记在此，并遵守 docs/coding-style.md §词典归属规则。
+ */
+
+/**
+ * @typedef {{ group: 'common'|'page', name: string, dict: Record<string, string> }} DictionaryPart
+ */
+
+/** @type {DictionaryPart[]} 顺序即合并顺序 */
+const DICTIONARY_PARTS = [
+  { group: 'common', name: 'nav', dict: navDictionary },
+  { group: 'common', name: 'repo', dict: repoDictionary },
+  { group: 'common', name: 'pr', dict: prDictionary },
+  { group: 'common', name: 'issue', dict: issueDictionary },
+  { group: 'common', name: 'miscOrganization', dict: miscOrganizationDictionary },
+  { group: 'common', name: 'miscMarketing', dict: miscMarketingDictionary },
+  { group: 'common', name: 'miscActions', dict: miscActionsDictionary },
+  { group: 'page', name: 'explore', dict: exploreDictionary },
+];
+
+/** 全站通用分册（跨页面复用，不含页面专有文案） */
+const COMMON_PARTS = DICTIONARY_PARTS.filter((part) => part.group === 'common');
+
+/** 页面专有分册 */
+const PAGE_PARTS = DICTIONARY_PARTS.filter((part) => part.group === 'page');
+
+/**
+ * 按清单顺序合并若干分册
+ * @param {DictionaryPart[]} parts - 分册清单
+ * @returns {Record<string, string>} 合并后的词典
+ */
+function mergeParts(parts) {
+  return Object.assign({}, ...parts.map((part) => part.dict));
+}
+
+/**
+ * 通用翻译词典（门面）
+ * @file src/dictionaries/common.js
+ * @description 通用分册由 registry.js 统一登记后在此合并，本文件不再维护 import 清单，
+ *   新增通用分册只需在 registry.js 追加一行。
+ */
+
+/**
+ * 全站通用词典（导航 / 仓库 / PR / Issue / 杂项）
+ */
+const commonDictionary = mergeParts(COMMON_PARTS);
+
+/**
+ * 翻译词典合并模块
+ * @file src/dictionaries/index.js
+ * @description 对外暴露两套结构：`translationModule` 供按组取词（工作台按模块统计），
+ *   `mergeAllDictionaries()` 供运行时构建扁平查询表。分册清单见 registry.js。
+ */
+
+/**
+ * 翻译词典对象，按「通用 / 页面专有」分组暴露
+ */
+const translationModule = {
+  common: commonDictionary,
+  ...Object.fromEntries(PAGE_PARTS.map((part) => [part.name, part.dict])),
+};
+
+/**
+ * 合并所有词典为一个完整的词典对象（分册顺序取自 registry.js）
+ * @returns {Record<string, string>} 合并后的词典
  */
 function mergeAllDictionaries() {
-  const merged = {};
-  for (const module in translationModule) {
-    if (Object.prototype.hasOwnProperty.call(translationModule, module)) {
-      Object.assign(merged, translationModule[module]);
-    }
-  }
-  return merged;
+  return mergeParts(DICTIONARY_PARTS);
 }
 
 /**
  * LRU缓存管理模块
- * @file cacheManager.js
+ * @file src\userscript\core\cacheManager.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut
@@ -1838,7 +1083,7 @@ class CacheManager {
 
 /**
  * Trie树数据结构模块
- * @file trie.js
+ * @file src\userscript\core\trie.js
  * @version 1.13.34
  * @date 2026-06-09
  * @author Sut
@@ -1892,7 +1137,6 @@ class Trie {
 
     for (let i = 0; i < textLen; i++) {
       let node = this.root;
-      let currentWord = '';
 
       for (let j = i; j < textLen; j++) {
         const char = text[j];
@@ -1901,11 +1145,12 @@ class Trie {
         }
 
         node = node.children.get(char);
-        currentWord += char;
 
-        if (node.isEndOfWord && currentWord.length >= minKeyLength) {
+        // 只在命中完整词时切片：逐字符拼接会让每次循环都新建字符串，
+        // 长文本上退化为 O(长度²) 的分配开销
+        if (node.isEndOfWord && j - i + 1 >= minKeyLength) {
           matches.push({
-            key: currentWord,
+            key: text.slice(i, j + 1),
             value: node.value,
             start: i,
             end: j,
@@ -1925,6 +1170,61 @@ class Trie {
 
   getSize() {
     return this.size;
+  }
+}
+
+/**
+ * 正则表达式工具
+ * @file src/utils/string/regex.js
+ */
+
+const MAX_REGEX_LENGTH = 100;
+const MAX_REPETITION_COUNT = 5;
+
+function escapeRegExp(string) {
+  return string.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+}
+
+function isSafeRegex(pattern) {
+  let patternObj = pattern;
+  if (typeof patternObj === 'string') {
+    patternObj = new RegExp(patternObj);
+  }
+
+  const source = patternObj.source;
+  let depth = 0;
+  let hasNestedRepetition = false;
+
+  for (let i = 0; i < source.length; i++) {
+    const char = source[i];
+
+    if (char === '(' && source[i - 1] !== '\\') {
+      depth++;
+    } else if (char === ')' && source[i - 1] !== '\\') {
+      depth--;
+    } else if (depth > 0 && /[*+?]/.test(char) && source[i - 1] !== '\\') {
+      hasNestedRepetition = true;
+      break;
+    }
+  }
+
+  const longPatternWarning = source.length > MAX_REGEX_LENGTH;
+  const hasMultipleRepetitions = (source.match(/[*+?]/g) || []).length > MAX_REPETITION_COUNT;
+
+  return !hasNestedRepetition && !longPatternWarning && !hasMultipleRepetitions;
+}
+
+function safeRegExp(pattern, flags = '') {
+  try {
+    const regex = new RegExp(pattern, flags);
+    if (isSafeRegex(regex)) {
+      return regex;
+    }
+    console.warn('[GitHub 中文翻译] 检测到可能存在ReDoS风险的正则表达式:', pattern);
+    return null;
+  } catch (error) {
+    console.warn('[GitHub 中文翻译] 创建正则表达式失败:', error);
+    return null;
   }
 }
 
@@ -1980,7 +1280,7 @@ const partialTranslator = {
       if (store.regexCache.has(wordRegexKey)) {
         wordRegex = store.regexCache.get(wordRegexKey);
       } else {
-        wordRegex = utils.safeRegExp('\\b' + utils.escapeRegExp(key) + '\\b', 'gi');
+        wordRegex = safeRegExp('\\b' + escapeRegExp(key) + '\\b', 'gi');
         if (wordRegex) {
           store.regexCache.set(wordRegexKey, wordRegex);
         } else {
@@ -2005,7 +1305,7 @@ const partialTranslator = {
         if (store.regexCache.has(nonWordRegexKey)) {
           nonWordRegex = store.regexCache.get(nonWordRegexKey);
         } else {
-          nonWordRegex = utils.safeRegExp(utils.escapeRegExp(key), 'g');
+          nonWordRegex = safeRegExp(escapeRegExp(key), 'g');
           if (nonWordRegex) {
             store.regexCache.set(nonWordRegexKey, nonWordRegex);
           } else {
@@ -2064,6 +1364,11 @@ const partialTranslator = {
 // 词典管理常量
 const DEFAULT_MAX_DICT_SIZE = 2000; // 默认最大词典大小
 const MAX_KEY_LENGTH_FOR_CASE_VARIANTS = 100; // 生成大小写变体的最大键长度
+/**
+ * 部分匹配的最长文本长度。Trie 扫描是 O(文本长度 × 最长键长度)，
+ * 对 README 段落、提交说明这类长文本属于纯浪费；超过上限只做精确匹配。
+ */
+const MAX_PARTIAL_MATCH_TEXT_LENGTH = 120;
 
 const dictionaryManager = {
   dictionary: {},
@@ -2147,7 +1452,11 @@ const dictionaryManager = {
     }
 
     // 精确匹配仍无结果时，按配置启用 Trie 部分匹配（上下文由本模块注入，避免循环依赖）
-    if (result == null && CONFIG.performance?.enablePartialMatch) {
+    if (
+      result == null &&
+      CONFIG.performance?.enablePartialMatch &&
+      normalizedText.length <= MAX_PARTIAL_MATCH_TEXT_LENGTH
+    ) {
       result = partialTranslator.performPartialTranslation(normalizedText, true, {
         dictionary: this.dictionary,
         dictionaryTrie: this.dictionaryTrie,
@@ -2222,7 +1531,7 @@ const dictionaryManager = {
 
 /**
  * 错误处理模块
- * @file errorHandler.js
+ * @file src\userscript\core\errorHandler\index.js
  * @version 1.13.34
  */
 
@@ -2280,7 +1589,7 @@ const ErrorHandler = {
    * @param {string} type - 错误类型
    */
   logError(context, error, type) {
-    const sanitizedMessage = utils.sanitizeErrorMessage(error);
+    const sanitizedMessage = sanitizeErrorMessage(error);
     const errorMessage = `[GitHub 中文翻译] ${context}时出错 (${type}): ${sanitizedMessage}`;
 
     if (CONFIG.debugMode) {
@@ -2326,7 +1635,12 @@ const ErrorHandler = {
     // 根据错误类型采取不同的紧急措施
     switch (type) {
       case this.ERROR_TYPES.TRANSLATION:
-        CONFIG.performance.enableFullTranslation = false;
+        // 翻译类错误持续出现时降速，避免错误雪崩；
+        // 此前这里只写入未被任何代码读取的 enableFullTranslation 开关，等于没有措施
+        CONFIG.performance.batchDelay = Math.max(
+          CONFIG.performance.batchDelay || 0,
+          BATCH_DELAY_TRANSLATION_MS,
+        );
         break;
       case this.ERROR_TYPES.DOM_OPERATION:
         CONFIG.performance.batchDelay = Math.max(
@@ -2394,7 +1708,7 @@ ErrorHandler.init();
 
 /**
  * 页面模式检测模块
- * @file translationCore/pageModeDetector.js
+ * @file src\userscript\translation-core\pageModeDetector.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut
@@ -2538,7 +1852,7 @@ function removeNodes(manager, ids) {
 
 /**
  * 虚拟DOM节点模块
- * @file virtualNode.js
+ * @file src/userscript/core/virtualDom/node.js
  * @version 1.13.34
  * @date 2026-06-10
  * @author Sut
@@ -2548,6 +1862,12 @@ function removeNodes(manager, ids) {
 const RANDOM_BASE = 36;
 const RANDOM_START_INDEX = 2;
 const RANDOM_LENGTH = 9;
+/**
+ * 子元素数达到该阈值的元素视为「容器」，不再计算内容指纹。
+ * 容器 textContent 会把整棵子树拼成一个字符串，在 GitHub 这类大页面上是
+ * O(子树节点数) 的同步开销；容器内容变化由子元素各自的指纹负责。
+ */
+const MAX_HASH_CHILD_ELEMENTS = 8;
 
 function hashString(str) {
   let hash = 0;
@@ -2601,6 +1921,11 @@ class VirtualNode {
 
   updateContentHash() {
     try {
+      if (this.element.childElementCount >= MAX_HASH_CHILD_ELEMENTS) {
+        this.contentHash = null;
+        return null;
+      }
+
       const content = this.element.textContent || '';
       this.contentHash = hashString(content);
       return this.contentHash;
@@ -2732,6 +2057,32 @@ function getOrCreateNode(manager, element) {
 }
 
 /**
+ * 页面卸载事件统一注册
+ * @file src/userscript/core/pageLifecycle.js
+ * @description 收敛 virtualDom / page-monitor / translation-core 三处重复的
+ *   「beforeunload + unload + pagehide」注册逻辑，保证三个域监听同一事件清单。
+ */
+
+/** 页面卸载事件清单（三个事件覆盖刷新、关闭、往返缓存） */
+const PAGE_UNLOAD_EVENTS = ['beforeunload', 'unload', 'pagehide'];
+
+/**
+ * 注册页面卸载处理
+ * @param {Function} handler - 卸载回调
+ * @param {(type: string, handler: Function) => void} [register] - 自定义注册器；
+ *   默认直接绑定到 window（需要记录监听器以便清理的域可传入自己的注册器）
+ * @returns {void}
+ */
+function registerPageUnloadHandler(handler, register) {
+  const add =
+    register ||
+    ((type, fn) => {
+      window.addEventListener(type, fn);
+    });
+  for (const type of PAGE_UNLOAD_EVENTS) add(type, handler);
+}
+
+/**
  * 虚拟 DOM 生命周期钩子
  * @file src/userscript/core/virtualDom/lifecycle.js
  * @description 页面卸载时的标记与清理、自动清理定时器的启停
@@ -2747,9 +2098,7 @@ function bindPageUnloadHandler(manager) {
     manager.cleanup();
   };
 
-  window.addEventListener('beforeunload', unloadHandler);
-  window.addEventListener('unload', unloadHandler);
-  window.addEventListener('pagehide', unloadHandler);
+  registerPageUnloadHandler(unloadHandler);
 }
 
 /**
@@ -2968,7 +2317,7 @@ class VirtualDomManager {
 
 /**
  * 虚拟DOM模块
- * @file virtualDom.js
+ * @file src\userscript\core\virtualDom\index.js
  */
 
 const virtualDomManager = new VirtualDomManager();
@@ -3246,13 +2595,37 @@ function hasSkipId(id) {
 }
 
 function isHiddenElement(element) {
+  if (!element) return true;
+  if (element.hidden) return true;
+
+  // checkVisibility 是浏览器内建判定，走渲染树的可见性缓存；
+  // 旧实现对每个候选元素调用 getComputedStyle，数千元素会强制反复样式计算，
+  // 主线程被占满后 GitHub 的懒加载与骨架屏替换无法完成（页面看起来没加载完）
+  if (typeof element.checkVisibility === 'function') {
+    try {
+      return !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+    } catch (_error) {
+      // 参数不被支持时回退到样式判定
+    }
+  }
+
   const computedStyle = window.getComputedStyle(element);
   return (
     computedStyle.display === 'none' ||
     computedStyle.visibility === 'hidden' ||
-    computedStyle.opacity === '0' ||
-    (computedStyle.position === 'absolute' && computedStyle.left === '-9999px')
+    computedStyle.opacity === '0'
   );
+}
+
+/** 只统计元素自身的直接文本子节点，避免为判定内容而遍历整棵子树 */
+function getDirectText(element) {
+  let text = '';
+  for (const node of element.childNodes) {
+    if (node.nodeType === Node.TEXT_NODE && node.nodeValue) {
+      text += node.nodeValue;
+    }
+  }
+  return text.trim();
 }
 
 function isNumericOrSpecialOnly(text) {
@@ -3266,20 +2639,25 @@ function isNumericOrSpecialOnly(text) {
 
 /**
  * 翻译元素选择模块
- * @file translationCore/elementSelector.js
+ * @file src\userscript\translation-core\elementSelector.js
  */
 
 const elementSelector = {
   elementCache: new WeakMap(),
 
-  getElementsToTranslate() {
+  /**
+   * 收集指定范围内的待翻译元素
+   * @param {Document|HTMLElement} [root=document] - 查询范围；可传入关键区域容器做增量翻译
+   */
+  getElementsToTranslate(root = document) {
+    const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
     const uniqueElements = new Set();
     const allSelectors = [...CONFIG.selectors.primary, ...CONFIG.selectors.popupMenus];
 
     if (allSelectors.length <= 10) {
       const combinedSelector = allSelectors.join(', ');
       try {
-        const allElements = document.querySelectorAll(combinedSelector);
+        const allElements = scope.querySelectorAll(combinedSelector);
         Array.from(allElements).forEach((element) => {
           if (this.shouldTranslateElement(element)) {
             uniqueElements.add(element);
@@ -3300,7 +2678,7 @@ const elementSelector = {
 
     allSelectors.forEach((selector) => {
       try {
-        const matchedElements = document.querySelectorAll(selector);
+        const matchedElements = scope.querySelectorAll(selector);
         Array.from(matchedElements).forEach((element) => {
           if (this.shouldTranslateElement(element)) {
             uniqueElements.add(element);
@@ -3325,10 +2703,6 @@ const elementSelector = {
       return false;
     }
 
-    if (!element.textContent.trim()) {
-      return false;
-    }
-
     if (isSkipTag(element.tagName)) {
       return false;
     }
@@ -3350,12 +2724,14 @@ const elementSelector = {
       return false;
     }
 
-    if (isHiddenElement(element)) {
+    // 只看直接文本子节点：翻译器不再递归子元素，没有直接文本的元素无需进入候选，
+    // 这一步同时替代了原先的 element.textContent 全子树遍历
+    const directText = getDirectText(element);
+    if (!directText || isNumericOrSpecialOnly(directText)) {
       return false;
     }
 
-    const textContent = element.textContent.trim();
-    if (!textContent || isNumericOrSpecialOnly(textContent)) {
+    if (isHiddenElement(element)) {
       return false;
     }
 
@@ -3403,6 +2779,8 @@ const initialPerformanceData = {
  */
 function translateCriticalElements(translateElementFn) {
   const criticalSelectors = ['.Header', '.repository-content', '.js-repo-pjax-container', 'main'];
+  // 翻译器只处理元素自身的直接文本节点，兜底时需要显式展开到关键区域内的文本承载元素
+  const criticalTextSelector = 'h1,h2,h3,h4,h5,h6,p,span,a,button,label,strong,em,li,td,th';
 
   const criticalElements = [];
   let processedElements = 0;
@@ -3438,6 +2816,16 @@ function translateCriticalElements(translateElementFn) {
     try {
       translateElementFn(element);
       processedElements++;
+
+      element.querySelectorAll(criticalTextSelector).forEach((child) => {
+        try {
+          translateElementFn(child);
+          processedElements++;
+        } catch (err) {
+          failedElements++;
+          ErrorHandler.handleError('关键元素翻译', err, ErrorHandler.ERROR_TYPES.DOM_OPERATION);
+        }
+      });
     } catch (err) {
       failedElements++;
       ErrorHandler.handleError('关键元素翻译', err, ErrorHandler.ERROR_TYPES.DOM_OPERATION);
@@ -3453,8 +2841,18 @@ function translateCriticalElements(translateElementFn) {
 
 /**
  * 元素翻译模块
- * @file translationCore/elementTranslator.js
+ * @file src\userscript\translation-core\elementTranslator\index.js
+ * @version 1.13.36
+ * @description 只对元素自身的直接文本节点做原地替换：不搬移、不摘除、不递归子元素。
+ *   旧实现把每个子元素 removeChild 到 fragment 再递归回插，等于对整棵子树做搬迁，
+ *   在 GitHub 这类 React 页面上会打断组件的渲染流程（页面停在骨架屏），
+ *   同时产生海量 MutationRecord 反过来触发翻译，形成卡死循环。
  */
+
+/** 过滤掉控制字符，避免写入非法文本节点导致渲染异常 */
+function toSafeText(text) {
+  return [...text].filter((c) => c.charCodeAt(0) > 31 && c.charCodeAt(0) !== 127).join('');
+}
 
 const elementTranslator = {
   performanceData: { ...initialPerformanceData },
@@ -3464,134 +2862,40 @@ const elementTranslator = {
       return false;
     }
 
-    if (!elementSelector.shouldTranslate(element)) {
-      return false;
-    }
-
     if (elementSelector.elementCache.has(element)) {
       return false;
     }
-
-    if (element.hasAttribute('data-github-zh-translated')) {
-      elementSelector.elementCache.set(element, true);
-      return false;
-    }
-
-    this.performanceData.elementsProcessed++;
 
     if (!elementSelector.shouldTranslateElement(element)) {
       return false;
     }
 
-    const fragment = document.createDocumentFragment();
+    this.performanceData.elementsProcessed++;
+
     let hasTranslation = false;
-    let hasTranslatableContent = false;
+    const minLength = CONFIG.performance?.minTextLengthToTranslate || 3;
 
-    const childNodes = Array.from(element.childNodes);
-    const textNodesToProcess = [];
-    const detachedChildren = [];
+    // 仅处理直接文本子节点：子元素本身也在候选集中，由选择器单独命中
+    for (const node of Array.from(element.childNodes)) {
+      if (node.nodeType !== Node.TEXT_NODE) continue;
 
-    // 子元素被移入 fragment 后，任何提前返回或异常都必须把它们放回原位置，
-    // 否则整棵子树会永久从 DOM 中消失
-    const restoreDetachedChildren = () => {
-      for (const { node, nextSibling } of detachedChildren) {
-        if (node.parentNode !== fragment) continue;
-        fragment.removeChild(node);
-        const anchor = nextSibling && nextSibling.parentNode === element ? nextSibling : null;
-        element.insertBefore(node, anchor);
-      }
-    };
+      const raw = node.nodeValue || '';
+      const trimmed = raw.trim();
+      if (!trimmed || trimmed.length < minLength) continue;
 
-    for (const node of childNodes) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const trimmedText = node.nodeValue.trim();
-        if (trimmedText && trimmedText.length >= CONFIG.performance?.minTextLengthToTranslate) {
-          const translatedText = dictionaryManager.getTranslatedText(trimmedText);
-          if (translatedText && translatedText !== trimmedText) {
-            textNodesToProcess.push({ node, originalText: node.nodeValue });
-            hasTranslatableContent = true;
-          }
-        }
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        const nextSibling = node.nextSibling;
-        try {
-          element.removeChild(node);
-          fragment.appendChild(node);
-          detachedChildren.push({ node, nextSibling });
-          const childTranslated = this.translateElement(node);
-          hasTranslatableContent ||= childTranslated;
-        } catch (e) {
-          if (CONFIG.debugMode) {
-            console.error('[GitHub 中文翻译] 处理子元素失败:', e, '元素:', node);
-          }
-          try {
-            if (node.parentNode === fragment) {
-              fragment.removeChild(node);
-            }
-            const anchor = nextSibling && nextSibling.parentNode === element ? nextSibling : null;
-            element.insertBefore(node, anchor);
-          } catch (addBackError) {
-            if (CONFIG.debugMode) {
-              console.error('[GitHub 中文翻译] 将子元素添加回原始位置失败:', addBackError);
-            }
-          }
-        }
-      }
-    }
+      const translated = dictionaryManager.getTranslatedText(trimmed);
+      if (!translated || typeof translated !== 'string' || translated === trimmed) continue;
 
-    if (!hasTranslatableContent) {
-      restoreDetachedChildren();
-      return false;
-    }
+      const safeText = toSafeText(translated);
+      if (!safeText || safeText === trimmed) continue;
 
-    textNodesToProcess.forEach(({ node, originalText }) => {
-      const parentNode = node.parentNode;
-      if (parentNode) {
-        parentNode.removeChild(node);
-      }
+      const offset = raw.indexOf(trimmed);
+      if (offset < 0) continue;
 
-      const translatedText = dictionaryManager.getTranslatedText(originalText.trim());
-
-      if (
-        translatedText &&
-        typeof translatedText === 'string' &&
-        translatedText !== originalText.trim()
-      ) {
-        try {
-          const safeTranslatedText =
-            typeof translatedText === 'string'
-              ? [...translatedText]
-                  .filter((c) => c.charCodeAt(0) > 31 && c.charCodeAt(0) !== 127)
-                  .join('')
-              : String(translatedText || '');
-          const translatedNode = document.createTextNode(safeTranslatedText);
-          fragment.appendChild(translatedNode);
-
-          hasTranslation = true;
-          this.performanceData.textsTranslated++;
-        } catch (e) {
-          if (CONFIG.debugMode) {
-            console.error('[GitHub 中文翻译] 创建翻译节点失败:', e, '翻译文本:', translatedText);
-          }
-          fragment.appendChild(node);
-        }
-      } else {
-        fragment.appendChild(node);
-      }
-    });
-
-    try {
-      if (fragment && fragment.hasChildNodes()) {
-        if (element.firstChild) {
-          element.insertBefore(fragment, element.firstChild);
-        } else {
-          element.appendChild(fragment);
-        }
-      }
-    } catch (appendError) {
-      if (CONFIG.debugMode) {
-        console.error('[GitHub 中文翻译] 添加文档片段失败:', appendError, '元素:', element);
-      }
+      // 原地写入 nodeValue，保留原有的前后空白，避免影响行内排版
+      node.nodeValue = raw.slice(0, offset) + safeText + raw.slice(offset + trimmed.length);
+      hasTranslation = true;
+      this.performanceData.textsTranslated++;
     }
 
     if (hasTranslation) {
@@ -3610,7 +2914,7 @@ const elementTranslator = {
 
 /**
  * 性能监控模块
- * @file translationCore/performanceMonitor.js
+ * @file src\userscript\translation-core\performanceMonitor.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut
@@ -3846,7 +3150,12 @@ const cacheController = {
  */
 
 async function processElementsInBatches(inputElements, getCurrentPageModeConfig) {
-  const elements = virtualDomManager.processElements(inputElements);
+  // 开关此前只存在于配置面板、没有任何代码读取，属于「假开关」；
+  // 关闭时跳过虚拟 DOM 的状态判定，直接用候选集合翻译
+  const elements =
+    CONFIG.performance?.enableVirtualDom === false
+      ? Array.from(inputElements || [])
+      : virtualDomManager.processElements(inputElements);
   const modeConfig = getCurrentPageModeConfig();
   const batchSize = modeConfig.batchSize || CONFIG.performance?.batchSize || 50;
   const delay = CONFIG.performance?.batchDelay || 0;
@@ -3974,7 +3283,17 @@ async function translate(targetElements = null, translationCore) {
       let elements;
 
       if (Array.isArray(targetElements)) {
-        elements = targetElements.filter((el) => el && el instanceof HTMLElement);
+        // 增量触发传入的是关键区域容器；翻译器只处理元素自身的直接文本节点，
+        // 因此这里必须把容器展开成范围内的可翻译元素集合，否则增量翻译会失效
+        const collected = new Set();
+        targetElements.forEach((root) => {
+          if (!root || !(root instanceof HTMLElement)) return;
+          if (elementSelector.shouldTranslateElement(root)) {
+            collected.add(root);
+          }
+          elementSelector.getElementsToTranslate(root).forEach((el) => collected.add(el));
+        });
+        elements = Array.from(collected);
         if (CONFIG.debugMode) {
           console.log(`[GitHub 中文翻译] 翻译特定区域，目标元素数量: ${elements.length}`);
         }
@@ -4021,9 +3340,7 @@ function setupPageUnloadHandler(translationCore) {
     translationCore.cleanup();
   };
 
-  window.addEventListener('beforeunload', unloadHandler);
-  window.addEventListener('unload', unloadHandler);
-  window.addEventListener('pagehide', unloadHandler);
+  registerPageUnloadHandler(unloadHandler);
 
   return unloadHandler;
 }
@@ -4044,7 +3361,7 @@ function startCacheCleanupTimer(translationCore) {
 
 /**
  * 翻译核心主模块
- * @file translationCore/index.js
+ * @file src\userscript\translation-core\index.js
  */
 
 const translationCore = {
@@ -4473,7 +3790,7 @@ const buttonStyles = `
 
 /**
  * GitHub 中文翻译配置界面样式模块
- * @file configUI.styles.js
+ * @file src\userscript\ui\styles\configUI\index.js
  */
 
 /**
@@ -4494,8 +3811,100 @@ function addConfigUIStyles() {
 }
 
 /**
+ * 配置界面通用 DOM 构建原语
+ * @file src/userscript/ui/components/dom.js
+ * @description configUI/renderer 与 perfPanel 此前各自重复拼装 section / item 结构，
+ *   这里收敛为三个原语，保证两个面板的层级与类名一致。
+ */
+
+const SECTION_CLASS = 'github-i18n-config-section';
+const ITEM_CLASS = 'github-i18n-config-item';
+const LABEL_CLASS = 'github-i18n-config-label';
+const DEFAULT_EMOJI_COLOR = '#d29922';
+
+/**
+ * 创建配置分区（可选前置 emoji）
+ * @param {string} title - 分区标题
+ * @param {{emoji?: string, emojiColor?: string}} [options] - 标题前的 emoji
+ * @returns {HTMLElement} 分区元素
+ */
+function createSection(title, options = {}) {
+  const section = document.createElement('div');
+  section.className = SECTION_CLASS;
+
+  const heading = document.createElement('h4');
+  if (options.emoji) {
+    const badge = document.createElement('span');
+    badge.style.color = options.emojiColor || DEFAULT_EMOJI_COLOR;
+    badge.textContent = options.emoji;
+    heading.appendChild(badge);
+    heading.appendChild(document.createTextNode(` ${title}`));
+  } else {
+    heading.textContent = title;
+  }
+
+  section.appendChild(heading);
+  return section;
+}
+
+/**
+ * 创建一行配置项容器
+ * @returns {HTMLElement} 行容器
+ */
+function createItemRow() {
+  const row = document.createElement('div');
+  row.className = ITEM_CLASS;
+  return row;
+}
+
+/**
+ * 创建勾选项（label 包裹 checkbox 与文案）
+ * @param {{id: string, label: string, checked?: boolean}} item - 勾选项配置
+ * @returns {HTMLElement} 行容器
+ */
+function createCheckboxItem(item) {
+  const row = createItemRow();
+
+  const label = document.createElement('label');
+  label.className = LABEL_CLASS;
+
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.id = item.id;
+  input.checked = Boolean(item.checked);
+
+  label.appendChild(input);
+  label.appendChild(document.createTextNode(item.label));
+  row.appendChild(label);
+
+  return row;
+}
+
+/**
+ * 创建「标签 + 数值」行（数值元素由调用方后续填充）
+ * @param {string} labelText - 标签文案
+ * @param {string} valueId - 数值元素 id
+ * @returns {{row: HTMLElement, value: HTMLElement}} 行容器与数值元素
+ */
+function createTextItem(labelText, valueId) {
+  const row = createItemRow();
+
+  const label = document.createElement('span');
+  label.className = LABEL_CLASS;
+  label.textContent = labelText;
+
+  const value = document.createElement('span');
+  value.id = valueId;
+
+  row.appendChild(label);
+  row.appendChild(value);
+
+  return { row, value };
+}
+
+/**
  * GitHub 中文翻译性能监控组件
- * @file performanceMonitor.js
+ * @file src/userscript/ui/components/perfPanel.js
  * @version 1.13.34
  * @date 2026-09-23
  * @author Sut
@@ -4510,16 +3919,7 @@ const NO_DATA_FEEDBACK_MS = 1500;
  * @returns {HTMLElement} 性能监控区域元素
  */
 function createPerformanceMonitoringSection() {
-  const section = document.createElement('div');
-  section.className = 'github-i18n-config-section';
-
-  const sectionTitle = document.createElement('h4');
-  const emojiSpan = document.createElement('span');
-  emojiSpan.style.color = '#d29922';
-  emojiSpan.textContent = '📊';
-  sectionTitle.appendChild(emojiSpan);
-  sectionTitle.appendChild(document.createTextNode(' 性能监控'));
-  section.appendChild(sectionTitle);
+  const section = createSection('性能监控', { emoji: '📊' });
 
   const perfGrid = document.createElement('div');
   perfGrid.className = 'github-i18n-perf-grid';
@@ -4563,23 +3963,12 @@ function createPerformanceMonitoringSection() {
   ];
 
   advancedStats.forEach((stat) => {
-    const itemDiv = document.createElement('div');
-    itemDiv.className = 'github-i18n-config-item';
-
-    const label = document.createElement('span');
-    label.className = 'github-i18n-config-label';
-    label.textContent = stat.label;
-
-    const value = document.createElement('span');
-    value.id = stat.id;
+    const { row, value } = createTextItem(stat.label, stat.id);
     value.style.fontFamily =
       '"JetBrains Mono", "SF Mono", SFMono-Regular, Menlo, Consolas, "Courier New", monospace';
     value.style.color = '#8b949e';
     value.textContent = '-';
-
-    itemDiv.appendChild(label);
-    itemDiv.appendChild(value);
-    advancedStatsDiv.appendChild(itemDiv);
+    advancedStatsDiv.appendChild(row);
   });
 
   section.appendChild(advancedStatsDiv);
@@ -4683,6 +4072,125 @@ function exportPerformanceStats() {
 }
 
 /**
+ * 编码安全工具模块
+ * @file securityUtils.js
+ * @version 1.9.21
+ * @date 2026-06-10
+ * @author Sut
+ * @description 包含编码、加密、数据混淆等安全相关工具
+ */
+
+const RADIX_16 = 16;
+const PAD_LENGTH_2 = 2;
+const PAD_CHAR = '0';
+const BYTE_RANGE = 256;
+
+/**
+ * 将字符串转为 UTF-8 字节串（替代已废弃的 unescape + encodeURIComponent 组合）
+ * @param {string} data - 原始字符串
+ * @returns {string} 每字符对应一个字节的字符串
+ */
+function toBinaryString(data) {
+  return Array.from(new TextEncoder().encode(data), (byte) => String.fromCharCode(byte)).join('');
+}
+
+/**
+ * 将 UTF-8 字节串还原为字符串（替代已废弃的 escape + decodeURIComponent 组合）
+ * @param {string} binary - 每字符对应一个字节的字符串
+ * @returns {string} 原始字符串
+ */
+function fromBinaryString(binary) {
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0) % BYTE_RANGE);
+  return new TextDecoder().decode(bytes);
+}
+
+/**
+ * 对数据进行Base64编码（用于轻量级数据混淆，非加密）
+ * @param {string} data - 要编码的数据
+ * @returns {string} Base64编码后的字符串
+ */
+function base64Encode(data) {
+  try {
+    return btoa(toBinaryString(data));
+  } catch (_error) {
+    return data;
+  }
+}
+
+/**
+ * 对Base64编码的数据进行解码
+ * @param {string} encodedData - Base64编码的字符串
+ * @returns {string|null} 解码后的字符串或null
+ */
+function base64Decode(encodedData) {
+  try {
+    return fromBinaryString(atob(encodedData));
+  } catch (_error) {
+    return null;
+  }
+}
+
+/**
+ * 混淆敏感配置数据（轻量级保护）
+ * 使用XOR加密配合Base64编码
+ * @param {string} data - 要混淆的数据
+ * @param {string} key - 混淆密钥
+ * @returns {string} 混淆后的数据
+ */
+function obfuscateData(data, key = 'github-i18n-secure') {
+  try {
+    const encoded = base64Encode(data);
+    let result = '';
+    for (let i = 0; i < encoded.length; i++) {
+      // eslint-disable-next-line no-bitwise
+      const charCode = encoded.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+      result += String.fromCharCode(charCode);
+    }
+    return base64Encode(result);
+  } catch (_error) {
+    return data;
+  }
+}
+
+/**
+ * 还原被混淆的配置数据
+ * @param {string} obfuscatedData - 被混淆的数据
+ * @param {string} key - 混淆密钥
+ * @returns {string|null} 还原后的数据或null
+ */
+function deobfuscateData(obfuscatedData, key = 'github-i18n-secure') {
+  try {
+    const decoded = base64Decode(obfuscatedData);
+    if (!decoded) return null;
+    let result = '';
+    for (let i = 0; i < decoded.length; i++) {
+      // eslint-disable-next-line no-bitwise
+      const charCode = decoded.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+      result += String.fromCharCode(charCode);
+    }
+    return base64Decode(result);
+  } catch (_error) {
+    return null;
+  }
+}
+
+/**
+ * 计算字符串的SHA-256哈希值
+ * @param {string} data - 要计算哈希的数据
+ * @returns {Promise<string>} SHA-256哈希值（十六进制格式）
+ */
+async function sha256Hash(data) {
+  try {
+    const msgUint8 = new TextEncoder().encode(data);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map((b) => b.toString(RADIX_16).padStart(PAD_LENGTH_2, PAD_CHAR)).join('');
+  } catch (_error) {
+    return '';
+  }
+}
+
+/**
  * 配置界面数据持久化模块
  * @file src/userscript/ui/configUI/store.js
  */
@@ -4696,7 +4204,7 @@ const configStore = {
       if (!saved) return {};
 
       // 尝试解码混淆的数据
-      const decoded = utils.deobfuscateData(saved);
+      const decoded = deobfuscateData(saved);
       if (decoded) {
         return JSON.parse(decoded);
       }
@@ -4709,7 +4217,7 @@ const configStore = {
       }
     } catch (error) {
       if (CONFIG.debugMode) {
-        console.error('[GitHub 中文翻译] 加载用户配置失败:', utils.sanitizeErrorMessage(error));
+        console.error('[GitHub 中文翻译] 加载用户配置失败:', sanitizeErrorMessage(error));
       }
       return {};
     }
@@ -4719,11 +4227,11 @@ const configStore = {
     try {
       const jsonData = JSON.stringify(settings);
       // 混淆存储配置数据
-      const obfuscatedData = utils.obfuscateData(jsonData);
+      const obfuscatedData = obfuscateData(jsonData);
       localStorage.setItem(CONFIG_STORAGE_KEY, obfuscatedData);
     } catch (error) {
       if (CONFIG.debugMode) {
-        console.error('[GitHub 中文翻译] 保存用户配置失败:', utils.sanitizeErrorMessage(error));
+        console.error('[GitHub 中文翻译] 保存用户配置失败:', sanitizeErrorMessage(error));
       }
     }
   },
@@ -4821,33 +4329,10 @@ const configRenderer = {
   },
 
   createConfigSection(title, items) {
-    const section = document.createElement('div');
-    section.className = 'github-i18n-config-section';
-
-    const sectionTitle = document.createElement('h4');
-    sectionTitle.textContent = title;
-    section.appendChild(sectionTitle);
+    const section = createSection(title);
 
     items.forEach((item) => {
-      const itemDiv = document.createElement('div');
-      itemDiv.className = 'github-i18n-config-item';
-
-      const label = document.createElement('label');
-      label.className = 'github-i18n-config-label';
-
-      const input = document.createElement('input');
-      input.type = item.type;
-      input.id = item.id;
-      if (item.checked !== undefined) {
-        input.checked = item.checked;
-      }
-
-      const textNode = document.createTextNode(item.label);
-
-      label.appendChild(input);
-      label.appendChild(textNode);
-      itemDiv.appendChild(label);
-      section.appendChild(itemDiv);
+      section.appendChild(createCheckboxItem(item));
     });
 
     return section;
@@ -5020,7 +4505,7 @@ const configBootstrap = {
 
 /**
  * GitHub 中文翻译配置界面模块
- * @file configUI.js
+ * @file src\userscript\ui\configUI\index.js
  */
 
 class ConfigUI {
@@ -5201,8 +4686,31 @@ class ConfigUI {
 const configUI = new ConfigUI();
 
 /**
+ * JSON处理工具
+ * @file src/utils/string/json.js
+ */
+
+function safeJSONParse(jsonString, defaultValue = null) {
+  try {
+    return JSON.parse(jsonString);
+  } catch (error) {
+    console.warn('[GitHub 中文翻译] JSON解析失败:', error);
+    return defaultValue;
+  }
+}
+
+function safeJSONStringify(obj, defaultValue = '{}') {
+  try {
+    return JSON.stringify(obj);
+  } catch (error) {
+    console.warn('[GitHub 中文翻译] JSON序列化失败:', error);
+    return defaultValue;
+  }
+}
+
+/**
  * 版本工具模块
- * @file versionUtils.js
+ * @file src\userscript\versionUtils.js
  * @version 1.9.24
  * @date 2026-09-19
  * @author Sut
@@ -5300,7 +4808,7 @@ const updateStore = {
 
   recordVersionHistory(version) {
     try {
-      let history = utils.safeJSONParse(localStorage.getItem(VERSION_HISTORY_KEY), []);
+      let history = safeJSONParse(localStorage.getItem(VERSION_HISTORY_KEY), []);
       if (!Array.isArray(history)) history = [];
 
       history.push({
@@ -5409,7 +4917,7 @@ const updateRenderer = {
 
 /**
  * 更新通知模块
- * @file updateNotification.js
+ * @file src\userscript\updateNotification\index.js
  */
 
 const NOTIFICATION_AUTO_HIDE_MS = 20000;
@@ -5495,6 +5003,60 @@ function clearNotificationDismissal() {
 }
 
 /**
+ * 函数工具模块
+ * @file functionUtils.js
+ * @version 1.9.21
+ * @date 2026-06-10
+ * @author Sut
+ * @description 包含节流、防抖、延迟等函数相关工具
+ */
+
+/**
+ * 防抖函数，延迟执行函数直到停止触发一段时间
+ * 支持返回Promise
+ * @param {Function} func - 要防抖的函数
+ * @param {number} delay - 延迟时间（毫秒）
+ * @param {Object} options - 配置选项
+ * @param {boolean} options.leading - 是否在开始时执行一次（默认false）
+ * @returns {Function} 防抖后的函数
+ */
+function debounce(func, delay, options = {}) {
+  const { leading = false } = options;
+  let timeout, result;
+
+  const later = (context, args) => {
+    result = func.apply(context, args);
+  };
+
+  return function () {
+    const args = arguments;
+    // eslint-disable-next-line no-invalid-this
+    const context = this;
+    const isLeadingCall = !timeout && leading;
+
+    clearTimeout(timeout);
+    timeout = setTimeout(() => later(context, args), delay);
+
+    if (isLeadingCall) {
+      result = func.apply(context, args);
+    }
+
+    return result;
+  };
+}
+
+/**
+ * 延迟函数，返回Promise的setTimeout
+ * @param {number} ms - 延迟时间（毫秒）
+ * @returns {Promise<void>}
+ */
+function delay(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+/**
  * 版本检查请求模块
  * @file src/userscript/versionChecker/fetcher.js
  * @version 1.13.28
@@ -5560,7 +5122,7 @@ const versionFetcher = {
           throw error;
         }
 
-        await utils.delay(retryDelay * Math.pow(EXPONENTIAL_BASE, attempt));
+        await delay(retryDelay * Math.pow(EXPONENTIAL_BASE, attempt));
       } finally {
         // 超时定时器在成功、失败、重试各分支都要清理，避免遗留
         if (timeoutId !== undefined) clearTimeout(timeoutId);
@@ -5576,7 +5138,7 @@ const versionFetcher = {
       // 未登记可信哈希时不做校验，也不宣称已校验
       if (!expectedHash) return true;
 
-      const actualHash = await utils.sha256Hash(scriptContent);
+      const actualHash = await sha256Hash(scriptContent);
       const isValid = actualHash === expectedHash;
 
       if (CONFIG.debugMode) {
@@ -5586,7 +5148,7 @@ const versionFetcher = {
       return isValid;
     } catch (error) {
       if (CONFIG.debugMode) {
-        console.error('[GitHub 中文翻译] 脚本完整性验证出错:', utils.sanitizeErrorMessage(error));
+        console.error('[GitHub 中文翻译] 脚本完整性验证出错:', sanitizeErrorMessage(error));
       }
       return false;
     }
@@ -5595,7 +5157,7 @@ const versionFetcher = {
 
 /**
  * 版本更新检查模块
- * @file versionChecker.js
+ * @file src\userscript\versionChecker\index.js
  */
 
 const DEFAULT_INTERVAL_HOURS = 24;
@@ -5653,7 +5215,7 @@ const versionChecker = {
 
       return false;
     } catch (error) {
-      const sanitizedError = utils.sanitizeErrorMessage(error);
+      const sanitizedError = sanitizeErrorMessage(error);
       const errorMsg = `[GitHub 中文翻译] 检查更新时发生错误: ${sanitizedError}`;
       if (CONFIG.debugMode) {
         console.error(errorMsg);
@@ -5683,7 +5245,7 @@ const versionChecker = {
         currentVersion: CONFIG.version,
       };
 
-      localStorage.setItem('githubZhCachedVersion', utils.safeJSONStringify(cacheData));
+      localStorage.setItem('githubZhCachedVersion', safeJSONStringify(cacheData));
 
       if (CONFIG.debugMode) {
         console.log(
@@ -5702,7 +5264,7 @@ const versionChecker = {
 
   getCachedVersion() {
     try {
-      const cachedData = utils.safeJSONParse(localStorage.getItem('githubZhCachedVersion'));
+      const cachedData = safeJSONParse(localStorage.getItem('githubZhCachedVersion'));
       return cachedData;
     } catch (_error) {
       return null;
@@ -5713,19 +5275,18 @@ const versionChecker = {
 };
 
 /**
- * 页面监控缓存管理模块
- * @file pageMonitor/cacheManager.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 管理页面监控中的缓存
+ * 页面监控状态模块
+ * @file src/userscript/page-monitor/state.js
+ * @description 承载节点检查缓存与事件监听登记（供 stop() 统一注销）；
+ *   与 core/cacheManager.js（翻译结果 LRU 缓存）职责不同，故独立命名。
  */
 
-const pageMonitorCache = {
+const pageMonitorState = {
   nodeCheckCache: new Map(),
   lastCacheCleanupTime: Date.now(),
   cacheCleanupTimerId: null,
   eventListeners: [],
+  isPageUnloading: false,
 
   startCacheCleanupTimer() {
     this.stopCacheCleanupTimer();
@@ -5790,7 +5351,7 @@ const pageMonitorCache = {
 
 /**
  * 路径变化监听模块
- * @file pageMonitor/pathListener.js
+ * @file src\userscript\page-monitor\pathListener.js
  * @version 1.13.34
  * @date 2026-06-10
  * @author Sut
@@ -5820,7 +5381,7 @@ const pathListener = {
   },
 
   setupPathListener() {
-    const popstateHandler = utils.debounce(() => {
+    const popstateHandler = debounce(() => {
       const currentPath = window.location.pathname + window.location.search;
       if (currentPath !== this.lastPath) {
         this.handlePathChange();
@@ -5828,7 +5389,7 @@ const pathListener = {
     }, CONFIG.routeChangeDelay || 500);
 
     window.addEventListener('popstate', popstateHandler);
-    pageMonitorCache.addEventListener({
+    pageMonitorState.addEventListener({
       target: window,
       type: 'popstate',
       handler: popstateHandler,
@@ -5875,447 +5436,6 @@ const pathListener = {
     }
   },
 };
-
-/**
- * DOM观察器阈值常量
- * @file src/userscript/page-monitor/domObserver/constants.js
- */
-
-const PAGE_MODE_THRESHOLDS = {
-  issues: { contentWeight: 1, importantWeight: 2, minContent: 3 },
-  pullRequests: { contentWeight: 1, importantWeight: 2, minContent: 3 },
-  wiki: { contentWeight: 1, importantWeight: 2, minContent: 4 },
-  search: { contentWeight: 1, importantWeight: 2, minContent: 3 },
-  codespaces: { contentWeight: 1, importantWeight: 2, minContent: 2 },
-};
-
-/**
- * 页面分析模块
- * @file pageMonitor/pageAnalyzer.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 分析页面类型和关键区域
- */
-
-const pageAnalyzer = {
-  isComplexPage() {
-    const complexPaths = [/\/pull\/\d+/, /\/issues\/\d+/, /\/blob\//, /\/commit\//, /\/compare\//];
-
-    return complexPaths.some((pattern) => pattern.test(window.location.pathname));
-  },
-
-  getQuickPathThresholdByPageMode(pageMode) {
-    const thresholds = {
-      search: 5,
-      issues: 4,
-      pullRequests: 4,
-      wiki: 6,
-      actions: 5,
-      codespaces: 3,
-    };
-    return thresholds[pageMode] || 3;
-  },
-
-  getModeSpecificThreshold(pageMode) {
-    const thresholds = {
-      issues: 0.35,
-      pullRequests: 0.35,
-      wiki: 0.4,
-      search: 0.3,
-      codespaces: 0.25,
-    };
-    return thresholds[pageMode];
-  },
-
-  getMinTextLengthByPageMode(pageMode) {
-    const lengths = {
-      issues: 4,
-      pullRequests: 4,
-      wiki: 5,
-      search: 3,
-    };
-    return lengths[pageMode] || CONFIG.performance?.minTextLengthToTranslate || 3;
-  },
-
-  shouldSkipElementByPageMode(element, pageMode) {
-    if (!element || !pageMode) return false;
-
-    if (
-      element.tagName === 'CODE' ||
-      element.tagName === 'SCRIPT' ||
-      element.tagName === 'STYLE' ||
-      element.classList.contains('blob-code')
-    ) {
-      return true;
-    }
-
-    switch (pageMode) {
-      case 'codespaces':
-        return (
-          element.classList.contains('terminal') ||
-          element.classList.contains('command-input') ||
-          element.dataset.terminal
-        );
-      case 'wiki':
-        return (
-          element.classList.contains('codehilite') ||
-          element.classList.contains('highlight') ||
-          element.closest('.highlight')
-        );
-      case 'issues':
-      case 'pullRequests':
-        return element.classList.contains('blob-code') || element.classList.contains('diff-line');
-      case 'search':
-        if (element.classList.contains('search-match')) {
-          return false;
-        }
-        return element.classList.contains('text-small') || element.classList.contains('link-gray');
-      default:
-        return false;
-    }
-  },
-
-  identifyKeyTranslationAreas() {
-    const keySelectors = [];
-    const path = window.location.pathname;
-
-    if (/\/pull\/\d+/.test(path) || /\/issues\/\d+/.test(path)) {
-      keySelectors.push('.js-discussion', '.issue-details', '.js-issue-title', '.js-issue-labels');
-    } else if (/\/blob\//.test(path)) {
-      keySelectors.push('.blob-wrapper', '.file-header', '.file-info');
-    } else if (/\/commit\//.test(path)) {
-      keySelectors.push('.commit-meta', '.commit-files', '.commit-body', '.commit-desc');
-    } else if (/\/notifications/.test(path)) {
-      keySelectors.push('.notifications-list', '.notification-shelf');
-    } else if (/\/actions/.test(path)) {
-      keySelectors.push('.workflow-run-list', '.workflow-jobs', '.workflow-run-header');
-    } else if (/\/settings/.test(path)) {
-      keySelectors.push('.settings-content', '.js-settings-content');
-    } else if (/\/projects/.test(path)) {
-      keySelectors.push('.project-layout', '.project-columns');
-    } else if (/\/wiki/.test(path)) {
-      keySelectors.push('.wiki-wrapper', '.markdown-body');
-    } else if (/\/search/.test(path)) {
-      keySelectors.push('.codesearch-results', '.search-title');
-    } else if (/\/orgs\//.test(path) || /\/users\//.test(path)) {
-      keySelectors.push(
-        '.org-profile',
-        '.profile-timeline',
-        '.user-profile-sticky-header',
-        '.user-profile-main',
-      );
-    } else if (/\/repos\/\w+\/\w+/.test(path)) {
-      keySelectors.push('.repository-content', '.repository-meta-content', '.readme');
-    } else {
-      keySelectors.push('.repository-content', '.profile-timeline', '.application-main', 'main');
-    }
-
-    const elements = [];
-    for (const selector of keySelectors) {
-      const element = document.querySelector(selector);
-      if (element) {
-        elements.push(element);
-      }
-    }
-
-    if (elements.length === 0) {
-      const genericSelectors = ['#js-pjax-container', '.application-main', 'main', 'body'];
-      for (const selector of genericSelectors) {
-        const element = document.querySelector(selector);
-        if (element) {
-          elements.push(element);
-          break;
-        }
-      }
-    }
-
-    return elements;
-  },
-};
-
-/**
- * DOM观察器元素检查模块
- * @file src/userscript/page-monitor/domObserver/elementChecker.js
- */
-
-function isElementIgnored(target, ignoreElements, elementCheckCache, pageMode) {
-  if (target.nodeType !== Node.ELEMENT_NODE) {
-    return false;
-  }
-
-  const element = target;
-
-  if (elementCheckCache && elementCheckCache.has(element)) {
-    return elementCheckCache.get(element);
-  }
-
-  let shouldIgnore = ignoreElements.some((selector) => {
-    try {
-      return element.matches(selector);
-    } catch (_e) {
-      return false;
-    }
-  });
-
-  if (!shouldIgnore && pageMode) {
-    switch (pageMode) {
-      case 'codespaces':
-        shouldIgnore =
-          element.classList.contains('terminal') ||
-          element.tagName === 'PRE' ||
-          element.classList.contains('command-input');
-        break;
-      case 'wiki':
-        if (element.tagName === 'PRE' && element.classList.contains('codehilite')) {
-          shouldIgnore = true;
-        }
-        break;
-      case 'search':
-        if (element.tagName === 'CODE' && !element.classList.contains('search-match')) {
-          shouldIgnore = true;
-        }
-        break;
-      default:
-        break;
-    }
-  }
-
-  if (elementCheckCache) {
-    elementCheckCache.set(element, shouldIgnore);
-  }
-
-  return shouldIgnore;
-}
-
-function isElementImportant(target, importantElements, elementCheckCache, pageMode) {
-  if (pageMode && pageAnalyzer.shouldSkipElementByPageMode(target, pageMode)) {
-    return false;
-  }
-
-  if (elementCheckCache && elementCheckCache.has(target)) {
-    return elementCheckCache.get(target);
-  }
-
-  let isImportant = importantElements.some((selector) => {
-    try {
-      return target.matches(selector);
-    } catch (_e) {
-      return false;
-    }
-  });
-
-  if (!isImportant && pageMode) {
-    switch (pageMode) {
-      case 'issues':
-      case 'pullRequests':
-        isImportant =
-          target.classList.contains('comment-body') ||
-          target.classList.contains('timeline-comment-header');
-        break;
-      case 'wiki':
-        isImportant =
-          target.classList.contains('markdown-body') ||
-          target.tagName === 'H1' ||
-          target.tagName === 'H2';
-        break;
-      case 'search':
-        isImportant = target.classList.contains('search-match') || target.classList.contains('f4');
-        break;
-      case 'codespaces':
-        isImportant = target.classList.contains('codespace-status');
-        break;
-      default:
-        break;
-    }
-  }
-
-  if (elementCheckCache) {
-    elementCheckCache.set(target, isImportant);
-  }
-
-  return isImportant;
-}
-
-/**
- * DOM观察器变化分析模块
- * @file src/userscript/page-monitor/domObserver/mutationAnalyzer.js
- */
-
-function isMutationContentRelated(mutation, pageMode) {
-  try {
-    if (mutation.type === 'characterData' && mutation.target.nodeType === Node.TEXT_NODE) {
-      const oldValue = mutation.oldValue || '';
-      const newValue = mutation.target.textContent || '';
-
-      if (oldValue.trim() === newValue.trim()) {
-        return false;
-      }
-
-      const minLength = pageAnalyzer.getMinTextLengthByPageMode(pageMode);
-      return (
-        oldValue !== newValue &&
-        (newValue.length >= minLength ||
-          oldValue.length >= minLength ||
-          Math.abs(newValue.length - oldValue.length) >= 3)
-      );
-    }
-
-    if (
-      mutation.type === 'childList' &&
-      (mutation.addedNodes.length > 0 || mutation.removedNodes.length > 0)
-    ) {
-      return Array.from(mutation.addedNodes).some((node) => {
-        if (node.nodeType === Node.ELEMENT_NODE) {
-          const element = node;
-          if (
-            element.tagName === 'SCRIPT' ||
-            element.tagName === 'STYLE' ||
-            element.tagName === 'META'
-          ) {
-            return false;
-          }
-          if (pageMode) {
-            switch (pageMode) {
-              case 'issues':
-              case 'pullRequests':
-                return (
-                  element.classList.contains('comment-body') ||
-                  element.classList.contains('timeline-comment') ||
-                  element.classList.contains('js-issue-title')
-                );
-              case 'wiki':
-                return (
-                  element.classList.contains('markdown-body') || /^H[1-6]$/.test(element.tagName)
-                );
-              case 'codespaces':
-                if (
-                  element.classList.contains('terminal') ||
-                  element.classList.contains('command-input')
-                ) {
-                  return false;
-                }
-                break;
-              case 'search':
-                return (
-                  element.classList.contains('search-result') ||
-                  element.classList.contains('search-match')
-                );
-              default:
-                return false;
-            }
-          }
-          return true;
-        }
-        return node.nodeType === Node.TEXT_NODE;
-      });
-    }
-
-    return false;
-  } catch (_error) {
-    return false;
-  }
-}
-
-function calculateMutationWeights(mutation, pageMode, elementCheckCaches) {
-  const config = PAGE_MODE_THRESHOLDS[pageMode] || PAGE_MODE_THRESHOLDS.search;
-  const caches = elementCheckCaches || {};
-  let contentChanges = 0;
-  let importantChanges = 0;
-  let shouldTrigger = false;
-
-  if (mutation.target) {
-    const isIgnored = isElementIgnored(mutation.target, [], caches.ignoredCache, pageMode);
-
-    if (!isIgnored) {
-      const isImportant = isElementImportant(mutation.target, [], caches.importantCache, pageMode);
-
-      if (isImportant) {
-        shouldTrigger = true;
-      }
-    }
-
-    if (mutation.type === 'attributes') {
-      const importantAttributes = ['id', 'class', 'href', 'title'];
-      if (importantAttributes.includes(mutation.attributeName)) {
-        importantChanges++;
-        if (importantChanges >= 3) {
-          shouldTrigger = true;
-        }
-      }
-    }
-
-    if (isMutationContentRelated(mutation, pageMode)) {
-      contentChanges++;
-      if (contentChanges >= Math.max(5, config.minContent)) {
-        shouldTrigger = true;
-      }
-    }
-  }
-
-  return { shouldTrigger, contentChanges, importantChanges };
-}
-
-function processMutationBatch(mutations, maxCheckCount, pageMode) {
-  // ignored / important 是两个独立的布尔判定，不能共用同一个 WeakMap：
-  // 否则先写入的 ignored=false 会让 isElementImportant 直接命中，重要元素永远无法触发翻译
-  const ignoredCache = new WeakMap();
-  const importantCache = new WeakMap();
-  let totalContentChanges = 0;
-  let totalImportantChanges = 0;
-
-  for (let i = 0; i < maxCheckCount; i++) {
-    const mutation = mutations[i];
-
-    if (mutation.type === 'characterData' && CONFIG.performance?.ignoreCharacterDataMutations) {
-      continue;
-    }
-    if (mutation.type === 'attributes' && CONFIG.performance?.ignoreAttributeMutations) {
-      continue;
-    }
-
-    const result = calculateMutationWeights(mutation, pageMode, {
-      ignoredCache,
-      importantCache,
-    });
-    totalContentChanges += result.contentChanges;
-    totalImportantChanges += result.importantChanges;
-
-    if (result.shouldTrigger) {
-      return {
-        shouldTrigger: true,
-        contentChanges: totalContentChanges,
-        importantChanges: totalImportantChanges,
-      };
-    }
-  }
-
-  return {
-    shouldTrigger: false,
-    contentChanges: totalContentChanges,
-    importantChanges: totalImportantChanges,
-  };
-}
-
-function checkWeightedThreshold(contentChanges, importantChanges, maxCheckCount, pageMode) {
-  const config = PAGE_MODE_THRESHOLDS[pageMode] || PAGE_MODE_THRESHOLDS.search;
-  const minContentChanges = config.minContent;
-
-  if (contentChanges < minContentChanges) {
-    return false;
-  }
-
-  const weightedChanges =
-    contentChanges * config.contentWeight + importantChanges * config.importantWeight;
-  const threshold = pageAnalyzer.getModeSpecificThreshold(pageMode) || 0.3;
-
-  return weightedChanges / maxCheckCount > threshold;
-}
-
-/**
- * DOM观察器工具函数模块
- * @file domObserver.utils.js
- */
 
 /**
  * DOM观察器配置与节点选择模块
@@ -6474,7 +5594,7 @@ function setupDomObserver(domObserver, translationTriggerCallback) {
     };
 
     domObserver.observer = new MutationObserver(
-      utils.debounce(handleMutations, CONFIG.debounceDelay || 300),
+      debounce(handleMutations, CONFIG.debounceDelay || 300),
     );
 
     if (rootNode) {
@@ -6504,7 +5624,7 @@ function setupDomObserver(domObserver, translationTriggerCallback) {
         }
       };
       document.addEventListener('DOMContentLoaded', domLoadedHandler);
-      pageMonitorCache.addEventListener({
+      pageMonitorState.addEventListener({
         target: document,
         type: 'DOMContentLoaded',
         handler: domLoadedHandler,
@@ -6520,6 +5640,447 @@ function setupFallbackMonitoring() {
   if (CONFIG.debugMode) {
     console.log('[GitHub 中文翻译] 使用降级监控方案');
   }
+}
+
+/**
+ * 页面分析模块
+ * @file src\userscript\page-monitor\pageAnalyzer.js
+ * @version 1.9.21
+ * @date 2026-06-10
+ * @author Sut
+ * @description 分析页面类型和关键区域
+ */
+
+const pageAnalyzer = {
+  isComplexPage() {
+    const complexPaths = [/\/pull\/\d+/, /\/issues\/\d+/, /\/blob\//, /\/commit\//, /\/compare\//];
+
+    return complexPaths.some((pattern) => pattern.test(window.location.pathname));
+  },
+
+  getQuickPathThresholdByPageMode(pageMode) {
+    const thresholds = {
+      search: 5,
+      issues: 4,
+      pullRequests: 4,
+      wiki: 6,
+      actions: 5,
+      codespaces: 3,
+    };
+    return thresholds[pageMode] || 3;
+  },
+
+  getModeSpecificThreshold(pageMode) {
+    const thresholds = {
+      issues: 0.35,
+      pullRequests: 0.35,
+      wiki: 0.4,
+      search: 0.3,
+      codespaces: 0.25,
+    };
+    return thresholds[pageMode];
+  },
+
+  getMinTextLengthByPageMode(pageMode) {
+    const lengths = {
+      issues: 4,
+      pullRequests: 4,
+      wiki: 5,
+      search: 3,
+    };
+    return lengths[pageMode] || CONFIG.performance?.minTextLengthToTranslate || 3;
+  },
+
+  shouldSkipElementByPageMode(element, pageMode) {
+    if (!element || !pageMode) return false;
+
+    if (
+      element.tagName === 'CODE' ||
+      element.tagName === 'SCRIPT' ||
+      element.tagName === 'STYLE' ||
+      element.classList.contains('blob-code')
+    ) {
+      return true;
+    }
+
+    switch (pageMode) {
+      case 'codespaces':
+        return (
+          element.classList.contains('terminal') ||
+          element.classList.contains('command-input') ||
+          element.dataset.terminal
+        );
+      case 'wiki':
+        return (
+          element.classList.contains('codehilite') ||
+          element.classList.contains('highlight') ||
+          element.closest('.highlight')
+        );
+      case 'issues':
+      case 'pullRequests':
+        return element.classList.contains('blob-code') || element.classList.contains('diff-line');
+      case 'search':
+        if (element.classList.contains('search-match')) {
+          return false;
+        }
+        return element.classList.contains('text-small') || element.classList.contains('link-gray');
+      default:
+        return false;
+    }
+  },
+
+  identifyKeyTranslationAreas() {
+    const keySelectors = [];
+    const path = window.location.pathname;
+
+    if (/\/pull\/\d+/.test(path) || /\/issues\/\d+/.test(path)) {
+      keySelectors.push('.js-discussion', '.issue-details', '.js-issue-title', '.js-issue-labels');
+    } else if (/\/blob\//.test(path)) {
+      keySelectors.push('.blob-wrapper', '.file-header', '.file-info');
+    } else if (/\/commit\//.test(path)) {
+      keySelectors.push('.commit-meta', '.commit-files', '.commit-body', '.commit-desc');
+    } else if (/\/notifications/.test(path)) {
+      keySelectors.push('.notifications-list', '.notification-shelf');
+    } else if (/\/actions/.test(path)) {
+      keySelectors.push('.workflow-run-list', '.workflow-jobs', '.workflow-run-header');
+    } else if (/\/settings/.test(path)) {
+      keySelectors.push('.settings-content', '.js-settings-content');
+    } else if (/\/projects/.test(path)) {
+      keySelectors.push('.project-layout', '.project-columns');
+    } else if (/\/wiki/.test(path)) {
+      keySelectors.push('.wiki-wrapper', '.markdown-body');
+    } else if (/\/search/.test(path)) {
+      keySelectors.push('.codesearch-results', '.search-title');
+    } else if (/\/orgs\//.test(path) || /\/users\//.test(path)) {
+      keySelectors.push(
+        '.org-profile',
+        '.profile-timeline',
+        '.user-profile-sticky-header',
+        '.user-profile-main',
+      );
+    } else if (/\/repos\/\w+\/\w+/.test(path)) {
+      keySelectors.push('.repository-content', '.repository-meta-content', '.readme');
+    } else {
+      keySelectors.push('.repository-content', '.profile-timeline', '.application-main', 'main');
+    }
+
+    const elements = [];
+    for (const selector of keySelectors) {
+      const element = document.querySelector(selector);
+      if (element) {
+        elements.push(element);
+      }
+    }
+
+    if (elements.length === 0) {
+      const genericSelectors = ['#js-pjax-container', '.application-main', 'main', 'body'];
+      for (const selector of genericSelectors) {
+        const element = document.querySelector(selector);
+        if (element) {
+          elements.push(element);
+          break;
+        }
+      }
+    }
+
+    return elements;
+  },
+};
+
+/**
+ * DOM观察器元素检查模块
+ * @file src/userscript/page-monitor/domObserver/elementChecker.js
+ * @description 忽略 / 重要元素判定：按页面模式走内置规则，结果写入 WeakMap 缓存。
+ *   此前的 ignoreElements / importantElements 参数恒由调用方传空数组，
+ *   相关配置表已删除，函数签名同步收敛。
+ */
+
+/**
+ * 判断元素是否应忽略（脚本 / 代码 / 终端等）
+ * @param {Node} target - 目标节点
+ * @param {WeakMap<Element, boolean>} [elementCheckCache] - 判定缓存
+ * @param {string} [pageMode] - 页面模式
+ * @returns {boolean} 是否忽略
+ */
+function isElementIgnored(target, elementCheckCache, pageMode) {
+  if (target.nodeType !== Node.ELEMENT_NODE) {
+    return false;
+  }
+
+  const element = target;
+
+  if (elementCheckCache && elementCheckCache.has(element)) {
+    return elementCheckCache.get(element);
+  }
+
+  let shouldIgnore = false;
+
+  if (!shouldIgnore && pageMode) {
+    switch (pageMode) {
+      case 'codespaces':
+        shouldIgnore =
+          element.classList.contains('terminal') ||
+          element.tagName === 'PRE' ||
+          element.classList.contains('command-input');
+        break;
+      case 'wiki':
+        if (element.tagName === 'PRE' && element.classList.contains('codehilite')) {
+          shouldIgnore = true;
+        }
+        break;
+      case 'search':
+        if (element.tagName === 'CODE' && !element.classList.contains('search-match')) {
+          shouldIgnore = true;
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  if (elementCheckCache) {
+    elementCheckCache.set(element, shouldIgnore);
+  }
+
+  return shouldIgnore;
+}
+
+/**
+ * 判断元素是否属于「重要内容」（评论正文、wiki 正文、搜索结果等）
+ * @param {Element} target - 目标元素
+ * @param {WeakMap<Element, boolean>} [elementCheckCache] - 判定缓存
+ * @param {string} [pageMode] - 页面模式
+ * @returns {boolean} 是否重要
+ */
+function isElementImportant(target, elementCheckCache, pageMode) {
+  if (pageMode && pageAnalyzer.shouldSkipElementByPageMode(target, pageMode)) {
+    return false;
+  }
+
+  if (elementCheckCache && elementCheckCache.has(target)) {
+    return elementCheckCache.get(target);
+  }
+
+  let isImportant = false;
+
+  if (!isImportant && pageMode) {
+    switch (pageMode) {
+      case 'issues':
+      case 'pullRequests':
+        isImportant =
+          target.classList.contains('comment-body') ||
+          target.classList.contains('timeline-comment-header');
+        break;
+      case 'wiki':
+        isImportant =
+          target.classList.contains('markdown-body') ||
+          target.tagName === 'H1' ||
+          target.tagName === 'H2';
+        break;
+      case 'search':
+        isImportant = target.classList.contains('search-match') || target.classList.contains('f4');
+        break;
+      case 'codespaces':
+        isImportant = target.classList.contains('codespace-status');
+        break;
+      default:
+        break;
+    }
+  }
+
+  if (elementCheckCache) {
+    elementCheckCache.set(target, isImportant);
+  }
+
+  return isImportant;
+}
+
+/**
+ * DOM观察器阈值常量
+ * @file src/userscript/page-monitor/domObserver/constants.js
+ */
+
+const PAGE_MODE_THRESHOLDS = {
+  issues: { contentWeight: 1, importantWeight: 2, minContent: 3 },
+  pullRequests: { contentWeight: 1, importantWeight: 2, minContent: 3 },
+  wiki: { contentWeight: 1, importantWeight: 2, minContent: 4 },
+  search: { contentWeight: 1, importantWeight: 2, minContent: 3 },
+  codespaces: { contentWeight: 1, importantWeight: 2, minContent: 2 },
+};
+
+/**
+ * DOM观察器变化分析模块
+ * @file src/userscript/page-monitor/domObserver/mutationAnalyzer.js
+ */
+
+function isMutationContentRelated(mutation, pageMode) {
+  try {
+    if (mutation.type === 'characterData' && mutation.target.nodeType === Node.TEXT_NODE) {
+      const oldValue = mutation.oldValue || '';
+      const newValue = mutation.target.textContent || '';
+
+      if (oldValue.trim() === newValue.trim()) {
+        return false;
+      }
+
+      const minLength = pageAnalyzer.getMinTextLengthByPageMode(pageMode);
+      return (
+        oldValue !== newValue &&
+        (newValue.length >= minLength ||
+          oldValue.length >= minLength ||
+          Math.abs(newValue.length - oldValue.length) >= 3)
+      );
+    }
+
+    if (
+      mutation.type === 'childList' &&
+      (mutation.addedNodes.length > 0 || mutation.removedNodes.length > 0)
+    ) {
+      return Array.from(mutation.addedNodes).some((node) => {
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          const element = node;
+          if (
+            element.tagName === 'SCRIPT' ||
+            element.tagName === 'STYLE' ||
+            element.tagName === 'META'
+          ) {
+            return false;
+          }
+          if (pageMode) {
+            switch (pageMode) {
+              case 'issues':
+              case 'pullRequests':
+                return (
+                  element.classList.contains('comment-body') ||
+                  element.classList.contains('timeline-comment') ||
+                  element.classList.contains('js-issue-title')
+                );
+              case 'wiki':
+                return (
+                  element.classList.contains('markdown-body') || /^H[1-6]$/.test(element.tagName)
+                );
+              case 'codespaces':
+                if (
+                  element.classList.contains('terminal') ||
+                  element.classList.contains('command-input')
+                ) {
+                  return false;
+                }
+                break;
+              case 'search':
+                return (
+                  element.classList.contains('search-result') ||
+                  element.classList.contains('search-match')
+                );
+              default:
+                return false;
+            }
+          }
+          return true;
+        }
+        return node.nodeType === Node.TEXT_NODE;
+      });
+    }
+
+    return false;
+  } catch (_error) {
+    return false;
+  }
+}
+
+function calculateMutationWeights(mutation, pageMode, elementCheckCaches) {
+  const config = PAGE_MODE_THRESHOLDS[pageMode] || PAGE_MODE_THRESHOLDS.search;
+  const caches = elementCheckCaches || {};
+  let contentChanges = 0;
+  let importantChanges = 0;
+  let shouldTrigger = false;
+
+  if (mutation.target) {
+    const isIgnored = isElementIgnored(mutation.target, caches.ignoredCache, pageMode);
+
+    if (!isIgnored) {
+      const isImportant = isElementImportant(mutation.target, caches.importantCache, pageMode);
+
+      if (isImportant) {
+        shouldTrigger = true;
+      }
+    }
+
+    if (mutation.type === 'attributes') {
+      const importantAttributes = ['id', 'class', 'href', 'title'];
+      if (importantAttributes.includes(mutation.attributeName)) {
+        importantChanges++;
+        if (importantChanges >= 3) {
+          shouldTrigger = true;
+        }
+      }
+    }
+
+    if (isMutationContentRelated(mutation, pageMode)) {
+      contentChanges++;
+      if (contentChanges >= Math.max(5, config.minContent)) {
+        shouldTrigger = true;
+      }
+    }
+  }
+
+  return { shouldTrigger, contentChanges, importantChanges };
+}
+
+function processMutationBatch(mutations, maxCheckCount, pageMode) {
+  // ignored / important 是两个独立的布尔判定，不能共用同一个 WeakMap：
+  // 否则先写入的 ignored=false 会让 isElementImportant 直接命中，重要元素永远无法触发翻译
+  const ignoredCache = new WeakMap();
+  const importantCache = new WeakMap();
+  let totalContentChanges = 0;
+  let totalImportantChanges = 0;
+
+  for (let i = 0; i < maxCheckCount; i++) {
+    const mutation = mutations[i];
+
+    if (mutation.type === 'characterData' && CONFIG.performance?.ignoreCharacterDataMutations) {
+      continue;
+    }
+    if (mutation.type === 'attributes' && CONFIG.performance?.ignoreAttributeMutations) {
+      continue;
+    }
+
+    const result = calculateMutationWeights(mutation, pageMode, {
+      ignoredCache,
+      importantCache,
+    });
+    totalContentChanges += result.contentChanges;
+    totalImportantChanges += result.importantChanges;
+
+    if (result.shouldTrigger) {
+      return {
+        shouldTrigger: true,
+        contentChanges: totalContentChanges,
+        importantChanges: totalImportantChanges,
+      };
+    }
+  }
+
+  return {
+    shouldTrigger: false,
+    contentChanges: totalContentChanges,
+    importantChanges: totalImportantChanges,
+  };
+}
+
+function checkWeightedThreshold(contentChanges, importantChanges, maxCheckCount, pageMode) {
+  const config = PAGE_MODE_THRESHOLDS[pageMode] || PAGE_MODE_THRESHOLDS.search;
+  const minContentChanges = config.minContent;
+
+  if (contentChanges < minContentChanges) {
+    return false;
+  }
+
+  const weightedChanges =
+    contentChanges * config.contentWeight + importantChanges * config.importantWeight;
+  const threshold = pageAnalyzer.getModeSpecificThreshold(pageMode) || 0.3;
+
+  return weightedChanges / maxCheckCount > threshold;
 }
 
 /**
@@ -6584,7 +6145,7 @@ function detectImportantChanges(mutations, pageMode) {
 
 /**
  * DOM变化观察器模块
- * @file pageMonitor/domObserver.js
+ * @file src/userscript/page-monitor/domObserver/index.js
  */
 
 const domObserver = {
@@ -6600,22 +6161,6 @@ const domObserver = {
 
   shouldTriggerTranslation(mutations, inputPageMode) {
     return shouldTriggerTranslation(mutations, inputPageMode);
-  },
-
-  detectImportantChanges(mutations, pageMode) {
-    return detectImportantChanges(mutations, pageMode);
-  },
-
-  isImportantElement(element, importantElements, cache, pageMode) {
-    return isElementImportant(element, importantElements, cache, pageMode);
-  },
-
-  shouldIgnoreElement(node, ignoreElements, cache, pageMode) {
-    return isElementIgnored(node, ignoreElements, cache, pageMode);
-  },
-
-  isContentRelatedMutation(mutation, pageMode) {
-    return isMutationContentRelated(mutation, pageMode);
   },
 
   handleError(operation, error) {
@@ -6649,7 +6194,7 @@ const domObserver = {
 
 /**
  * 翻译触发模块
- * @file pageMonitor/translationTrigger.js
+ * @file src\userscript\page-monitor\translationTrigger.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut
@@ -6757,7 +6302,7 @@ const translationTrigger = {
 
 /**
  * 页面监控主模块
- * @file pageMonitor/index.js
+ * @file src\userscript\page-monitor\index.js
  * @version 1.13.34
  * @date 2026-06-10
  * @author Sut
@@ -6779,7 +6324,7 @@ const pageMonitor = {
         translationTrigger.translateWithThrottle();
       });
 
-      pageMonitorCache.startCacheCleanupTimer();
+      pageMonitorState.startCacheCleanupTimer();
 
       if (CONFIG.debugMode) {
         console.log('[GitHub 中文翻译] 页面监控初始化完成');
@@ -6793,24 +6338,13 @@ const pageMonitor = {
     const unloadHandler = () => {
       this.isPageUnloading = true;
       domObserver.isPageUnloading = true;
-      pageMonitorCache.isPageUnloading = true;
+      pageMonitorState.isPageUnloading = true;
       this.cleanup();
     };
 
-    pageMonitorCache.addEventListener({
-      target: window,
-      type: 'beforeunload',
-      handler: unloadHandler,
-    });
-    pageMonitorCache.addEventListener({
-      target: window,
-      type: 'unload',
-      handler: unloadHandler,
-    });
-    pageMonitorCache.addEventListener({
-      target: window,
-      type: 'pagehide',
-      handler: unloadHandler,
+    // 保留 pageMonitorState 的监听器登记，便于 stop() 时统一移除
+    registerPageUnloadHandler(unloadHandler, (type, handler) => {
+      pageMonitorState.addEventListener({ target: window, type, handler });
     });
   },
 
@@ -6822,7 +6356,7 @@ const pageMonitor = {
     try {
       domObserver.stop();
       pathListener.stop();
-      pageMonitorCache.stopCacheCleanupTimer();
+      pageMonitorState.stopCacheCleanupTimer();
 
       if (CONFIG.debugMode) {
         console.log('[GitHub 中文翻译] 页面监控已停止');
@@ -6837,8 +6371,8 @@ const pageMonitor = {
   cleanup() {
     try {
       this.stop();
-      pageMonitorCache.cleanupNodeCheckCache();
-      pageMonitorCache.cleanupEventListeners();
+      pageMonitorState.cleanupNodeCheckCache();
+      pageMonitorState.cleanupEventListeners();
 
       if (CONFIG.debugMode) {
         console.log('[GitHub 中文翻译] 页面监控资源已完全清理');
@@ -7011,130 +6545,4 @@ if (typeof window !== 'undefined') {
 }
 
 // 启动脚本
-startScript();
-
-/**
- * 字符串提取工具
- * @file src/utils/tools/stringExtractor.js
- */
-
-const stringExtractor = {
-  collectStrings(showInConsole = true) {
-    if (typeof document === 'undefined') return new Set();
-    const strings = new Set();
-    utils.collectTextNodes(document.body, strings);
-
-    if (showInConsole) {
-      console.log(`[GitHub 中文翻译] 收集到 ${strings.size} 个字符串`);
-      console.log('收集到的字符串:', strings);
-    }
-
-    return strings;
-  },
-
-  findUntranslatedStrings(showInConsole = true) {
-    const allStrings = this.collectStrings(false);
-    const untranslated = new Set();
-
-    const mergedDictionary = {};
-    for (const module in translationModule) {
-      if (Object.prototype.hasOwnProperty.call(translationModule, module)) {
-        Object.assign(mergedDictionary, translationModule[module]);
-      }
-    }
-
-    allStrings.forEach((string) => {
-      if (!mergedDictionary[string] || mergedDictionary[string].startsWith('待翻译: ')) {
-        untranslated.add(string);
-      }
-    });
-
-    if (showInConsole) {
-      console.log(`[GitHub 中文翻译] 找到 ${untranslated.size} 个未翻译的字符串`);
-      console.log('未翻译的字符串:', untranslated);
-    }
-
-    return untranslated;
-  },
-};
-
-/**
- * 自动字符串更新工具
- * @file src/utils/tools/autoUpdater.js
- * @version 1.9.24
- */
-
-class AutoStringUpdater {
-  static findStringsToAdd() {
-    const untranslated = stringExtractor.findUntranslatedStrings(false);
-    return new Set(Array.from(untranslated).filter((str) => !str.startsWith('待翻译: ')));
-  }
-
-  static generateUpdateReport() {
-    const stringsToAdd = AutoStringUpdater.findStringsToAdd();
-    return {
-      timestamp: new Date().toISOString(),
-      pageUrl: typeof window === 'undefined' ? '' : window.location.href,
-      pageTitle: typeof document === 'undefined' ? '' : document.title,
-      stringsToAdd: Array.from(stringsToAdd),
-      totalNew: stringsToAdd.size,
-    };
-  }
-
-  static showReportInConsole() {
-    const report = AutoStringUpdater.generateUpdateReport();
-    console.log('[GitHub 中文翻译] 字符串更新报告');
-    console.log(`📄 页面: ${report.pageTitle}`);
-    console.log(`✅ 找到 ${report.totalNew} 个新字符串`);
-  }
-}
-
-/**
- * 词典统计工具
- * @file src/utils/tools/dictionaryStats.js
- * @version 1.12.8
- * @description 与 src/lib/dictionary-processor.js（采集清洗子进程桥接）同名易混，
- *   此处仅做词典合并与统计，不涉及任何子进程调用。
- */
-
-class DictionaryStats {
-  static mergeDictionaries() {
-    return mergeAllDictionaries();
-  }
-
-  static validateDictionary() {
-    const dictionary = DictionaryStats.mergeDictionaries();
-    const total = Object.keys(dictionary).length;
-    const untranslated = Array.from(stringExtractor.findUntranslatedStrings(false)).length;
-    return {
-      totalEntries: total,
-      translatedEntries: total - untranslated,
-      completionRate: total > 0 ? (((total - untranslated) / total) * 100).toFixed(2) : '0.00',
-    };
-  }
-
-  static showStatisticsInConsole() {
-    const stats = DictionaryStats.validateDictionary();
-    console.log('[GitHub 中文翻译] 词典统计');
-    console.log(`📊 总条目数: ${stats.totalEntries}`);
-    console.log(`✅ 已翻译条目: ${stats.translatedEntries}`);
-    console.log(`📈 完成率: ${stats.completionRate}%`);
-  }
-}
-
-/**
- * 开发工具模块
- * @file tools.js
- */
-
-/**
- * 加载工具类
- * @returns {Object} 包含工具类的对象
- */
-function loadTools() {
-  return {
-    stringExtractor,
-    AutoStringUpdater,
-    DictionaryStats,
-  };
-}})();
+startScript();})();

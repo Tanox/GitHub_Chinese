@@ -1,6 +1,6 @@
 /**
  * 页面分析模块
- * @file pageMonitor/pageAnalyzer.js
+ * @file src\userscript\page-monitor\pageAnalyzer.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut

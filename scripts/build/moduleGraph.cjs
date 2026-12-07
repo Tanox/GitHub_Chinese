@@ -9,11 +9,17 @@
 const fs = require('fs');
 const path = require('path');
 
-/** 仅属于 Next.js 采集工作台 / Node 服务端的目录，不参与用户脚本打包 */
-const NEXT_ONLY_SEGMENTS = ['app', 'components', 'lib', 'hooks', 'server'];
+/**
+ * 允许进入用户脚本依赖图的 src 根级域（白名单）。
+ * 新增用户脚本域必须在此登记；未登记目录一律不打包，并在构建时告警，避免误入产物。
+ */
+const USERSCRIPT_ROOT_SEGMENTS = ['userscript', 'dictionaries', 'utils'];
+
+/** 已知的非用户脚本域（Next.js 工作台 / Node 服务端 / 类型声明），用于区分「有意排除」与「未知新增」 */
+const NON_USERSCRIPT_SEGMENTS = ['app', 'components', 'lib', 'hooks', 'server', 'types'];
 
 /**
- * 判断文件是否应排除（Next.js 工作台或非 .js 源码）
+ * 判断文件是否应排除（非 .js 源码，或不在用户脚本白名单域内）
  * @param {string} absPath - 文件绝对路径
  * @param {string} srcDir - src 目录绝对路径
  * @returns {boolean} 是否排除
@@ -23,7 +29,24 @@ function isExcluded(absPath, srcDir) {
     return true;
   }
   const rel = path.relative(srcDir, absPath).split(path.sep);
-  return rel.length > 1 && NEXT_ONLY_SEGMENTS.includes(rel[0]);
+  return rel.length > 1 && !USERSCRIPT_ROOT_SEGMENTS.includes(rel[0]);
+}
+
+/**
+ * 找出既不在白名单、也不在已知非用户脚本域中的根级目录（新增目录提醒）
+ * @param {string} srcDir - src 目录绝对路径
+ * @returns {string[]} 未登记目录名
+ */
+function findUnknownRootSegments(srcDir) {
+  return fs
+    .readdirSync(srcDir, { withFileTypes: true })
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        !USERSCRIPT_ROOT_SEGMENTS.includes(entry.name) &&
+        !NON_USERSCRIPT_SEGMENTS.includes(entry.name),
+    )
+    .map((entry) => entry.name);
 }
 
 /** 模块语句起始行：import / export {..} / export * */
@@ -135,7 +158,7 @@ function listAllSources(dir, srcDir, acc = [], isRoot = true) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (isRoot && NEXT_ONLY_SEGMENTS.includes(entry.name)) {
+      if (isRoot && !USERSCRIPT_ROOT_SEGMENTS.includes(entry.name)) {
         continue;
       }
       listAllSources(full, srcDir, acc, false);
@@ -169,7 +192,8 @@ function collectTopLevelNames(content) {
 }
 
 module.exports = {
-  NEXT_ONLY_SEGMENTS,
+  USERSCRIPT_ROOT_SEGMENTS,
+  findUnknownRootSegments,
   isExcluded,
   readImportSpecs,
   resolveSpec,

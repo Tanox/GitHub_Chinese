@@ -7,6 +7,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { describeError } from '@/lib/collect-errors';
 import { IDLE_PROGRESS, PERCENT_MAX } from './collector-constants';
 import { readSseStream } from './collector-sse';
 import type {
@@ -27,11 +28,6 @@ export type {
   TermEntry,
   StreamEvent,
 } from './collector-types';
-
-/** 将未知异常转换为可读消息 */
-function describeError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 export function useCollector() {
   const [logs, setLogs] = useState<LogEntry[]>([]);

@@ -4,6 +4,8 @@
  * @description 页面卸载时的标记与清理、自动清理定时器的启停
  */
 
+import { registerPageUnloadHandler } from '../pageLifecycle.js';
+
 /**
  * 绑定页面卸载处理器（卸载时标记并整体清理）
  * @param {object} manager - 虚拟 DOM 管理器
@@ -14,9 +16,7 @@ export function bindPageUnloadHandler(manager) {
     manager.cleanup();
   };
 
-  window.addEventListener('beforeunload', unloadHandler);
-  window.addEventListener('unload', unloadHandler);
-  window.addEventListener('pagehide', unloadHandler);
+  registerPageUnloadHandler(unloadHandler);
 }
 
 /**

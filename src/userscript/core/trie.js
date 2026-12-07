@@ -1,6 +1,6 @@
 /**
  * Trie树数据结构模块
- * @file trie.js
+ * @file src\userscript\core\trie.js
  * @version 1.13.34
  * @date 2026-06-09
  * @author Sut
@@ -54,7 +54,6 @@ export class Trie {
 
     for (let i = 0; i < textLen; i++) {
       let node = this.root;
-      let currentWord = '';
 
       for (let j = i; j < textLen; j++) {
         const char = text[j];
@@ -63,11 +62,12 @@ export class Trie {
         }
 
         node = node.children.get(char);
-        currentWord += char;
 
-        if (node.isEndOfWord && currentWord.length >= minKeyLength) {
+        // 只在命中完整词时切片：逐字符拼接会让每次循环都新建字符串，
+        // 长文本上退化为 O(长度²) 的分配开销
+        if (node.isEndOfWord && j - i + 1 >= minKeyLength) {
           matches.push({
-            key: currentWord,
+            key: text.slice(i, j + 1),
             value: node.value,
             start: i,
             end: j,

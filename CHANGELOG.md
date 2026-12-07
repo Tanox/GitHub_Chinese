@@ -1,4 +1,48 @@
 # Changelog
+## [未发布]
+
+### Changed（结构性重构 REF-1~REF-8）
+- 用户脚本产物体积 200.86 KB → 190.74 KB（−5.0%），纳入模块 92 → 83；来源：删除零引用的 `utils/tools/autoUpdater.js` 与 `utils/tools/index.js`、移除 `build.cjs` 的 `EXTRA_ENTRIES`、拆解 `utils/utils.js` 桶导出（8 处调用改为直接 import，剔除 12 个零使用导出，删除 `stringUtils.js` / `domUtils.js` / `urlUtils.js` / `string/object.js`）。
+- 重复实现收敛：`describeError` 统一到 `lib/collect-errors.js`；`delay` 统一到 `utils/functionUtils.js`；页面卸载事件注册抽为 `core/pageLifecycle.js`；Node 侧文本提取规则抽为 `lib/extract-shared.js`（浏览器侧 `extract-page-text.js` 仍内联，受 `page.evaluate` 序列化约束）。
+- userscript 门面统一为「目录 + `index.js`」：`elementTranslator/index.js`、`domObserver/index.js` + `config.js`、`ui/styles/configUI/index.js`；删除纯转发的 `domObserver.utils.js`。
+- `lib/request-body.js` + `request-body-limit.ts` 合并为 `lib/request-body/{index.js,limit.ts}`，导出契约不变。
+- 构建边界由黑名单改为白名单：`moduleGraph.cjs` 仅放行 `userscript`/`dictionaries`/`utils`，未登记根级目录构建告警且不打包。
+- 规范同步：`coding-style` §1.2 新增门面约定、§8 新增同域后缀约定、§13 更新拆分实践；`architecture` 与 `project` 目录树、构建边界描述与量化指标回写。
+
+### Fixed（T40 页面加载不完整）
+- 用户脚本在 GitHub 上会导致页面加载不完整：翻译器原先对每个候选元素把**全部子元素** `removeChild` 到 `DocumentFragment`、递归翻译后再逐个回插，等于对整棵子树做搬迁。GitHub 是 React + 大量 MutationObserver 的页面，结构被反复摘除重插会打断组件渲染（页面停在骨架屏），并产生海量 `childList` 记录反过来触发翻译，形成卡顿循环。现改为**只改写元素自身的直接文本节点 `nodeValue`**，不搬移、不摘除、不重排任何元素节点，子元素由选择器独立命中。
+- 候选元素判定不再为每个元素遍历整棵子树：`shouldTranslateElement` 改用「直接文本子节点」判定，替代原 `element.textContent.trim()`；隐藏判定由逐元素 `getComputedStyle` 改为 `Element.checkVisibility()`（不支持时回退样式判定），消除数千次强制样式计算。
+- 虚拟 DOM 内容指纹不再对容器计算 `textContent`：`childElementCount ≥ 8` 的元素跳过哈希（容器内容变化由其子元素承担），避免在 `main`/`div`/`li` 上做 O(子树) 的字符串拼接与哈希。
+- Trie 部分匹配加 120 字符上限，长段落不再做 O(长度 × 最长键) 的扫描；`Trie.findAllMatches` 去掉逐字符字符串拼接，改为命中时切片。
+- 增量翻译恢复：`translationTrigger` 传入的关键区域容器现在会在范围内展开为可翻译元素集合（`elementSelector.getElementsToTranslate(root)`），兜底路径同步展开关键区域内的文本元素。
+- 新增 `tests/element-translator.test.mjs`（8 用例）锁定上述约束：翻译只改文本节点、子元素实例与数量不变、空白保留、父元素不递归改写子元素、hidden 跳过、容器不计算指纹、长文本不做部分匹配。
+
+### Changed（用户脚本专项重构）
+- 用户脚本源码 5866 → 4983 行（−15.1%，66 文件不变：删 `config/elements.js`、增 `ui/components/dom.js`），产物体积 191.36 → 190.41 KB。
+- **死配置清理**：`config/performance.js` 删除 9 个零读取键（`enableDeepObserver` / `cacheExpiration` / `contentChangeWeight` / `importantChangeWeight` / `translationTriggerRatio` / `virtualDomCleanupInterval` / `virtualDomNodeTimeout` / `minContentChangesToTrigger` / `enableFullTranslation`），补上两个被读取却未定义的键（`cacheCleanupInterval` / `maxNodeCacheSize`）；`config/index.js` 删除整块零引用的 `externalTranslation` 与 `getVersionFromComment`；删除无消费者的 `config/elements.js`（126 行）。
+- **假开关落地**：`enableFullTranslation` 此前只被写入、无人读取，现改为真实生效的批处理延迟下限（`BATCH_DELAY_TRANSLATION_MS = 200`）；`enableVirtualDom` 此前只在面板存取，现由 `batchProcessor` 真正读取，关闭时跳过虚拟 DOM 路径。
+- **死参数收敛**：`elementChecker` 的 `ignoreElements` / `importantElements` 恒由调用方传空数组，参数与空 `some()` 遍历一并删除；`domObserver` 删除 4 个零外部调用的纯转发方法。
+- **命名归一**：`core/virtualNode.js` → `core/virtualDom/node.js`；`page-monitor/cacheManager.js` → `page-monitor/state.js`（导出 `pageMonitorState`，补齐 `isPageUnloading` 字段，修掉读取未定义字段）；19 处与实际路径不符的 `@file` 头注释统一为 `src/userscript/<路径>`。
+- **UI 去重**：新增 `ui/components/dom.js`（`createSection` / `createItemRow` / `createCheckboxItem` / `createTextItem`），`configUI/renderer.js` 的分区构建与 `perfPanel.js` 的高级统计行改为复用原语。
+
+### Changed（词典治理与门禁补齐 T41）
+- 词典分册清单收敛为单一来源 `src/dictionaries/registry.js`：`common.js`、`index.js`、覆盖率看板、门禁脚本全部按同一份清单工作，新增分册只登记一处，不再出现「文件存在但没接线」或「看板只统计部分分册」。
+- 消除 77 处跨分册重复键：76 处同名重复 + 1 处大小写变体（`Code Review` / `Code review`），全部译文相同（0 处值冲突）。按语义归属重排（导航词归 `nav`、仓库词归 `repo`、Explore 页文案归 `explore`、Codespaces 页的通用词下沉 `miscActions`），去重前后 `mergeAllDictionaries()` 逐键比对一致（仅大小写归一一条）。
+- 删除 `src/dictionaries/codespaces.js`：16 键中 15 键与其它分册重复，剩余 1 条整串错误提示迁入 `miscActions`；删除已无消费者的 `common/misc.js` 门面（registry 直接登记三个子册）。
+- 新增门禁 `npm run lint:dict`：拦未登记分册、跨分册重复键（大小写不敏感）、空值/非字符串词条、词条总数低于基线（`tests/dictionary-baseline.json`）。
+- 新增门禁 `npm run lint:i18n`：用真实 `dictionaryManager` 跑 18 条抽样，锁定精确命中、大小写不敏感、未命中返回 `null`、长文本（>120 字符）不做部分匹配。
+- 版本一致性校验由 3 槽位扩到 7 槽位：新增 `package-lock.json`（含 `packages[""]`）、`README.md` 当前版本行、产物头部 `// @version`。
+- 修复词典管理台完成率恒为 100%：`DictionaryStats` 原先依赖浏览器端字符串扫描（服务端恒 0）且 import 已指向不存在的 `utils.js`，现改为按「待翻译: 」占位口径统计，与覆盖率看板一致。
+- 产物体积 190.41 → 188.47 KB，纳入模块 83 → 82。
+
+### Removed
+- 用户脚本：`src/userscript/config/elements.js`（死配置）。
+- 词典：`src/dictionaries/codespaces.js`、`src/dictionaries/common/misc.js`（门面，registry 取代）。
+- 工作台：`src/utils/tools/stringExtractor.js`（import 断裂且调用的方法从未实现）、`src/utils/tools/autoUpdater.js`、`src/utils/tools/index.js`、`src/utils/utils.js`、`src/utils/stringUtils.js`、`src/utils/domUtils.js`、`src/utils/urlUtils.js`、`src/utils/string/object.js`。
+
+> 本次重构与修复未变更版本号、未发布；待 Next 构建与集成测试在 CI 全绿后按 SemVer 评估发版。
+
+---
 ## [1.13.35] - 2026-11-22
 
 ### Docs

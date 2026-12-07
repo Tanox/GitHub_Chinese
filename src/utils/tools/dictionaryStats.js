@@ -4,9 +4,13 @@
  * @version 1.12.8
  * @description 与 src/lib/dictionary-processor.js（采集清洗子进程桥接）同名易混，
  *   此处仅做词典合并与统计，不涉及任何子进程调用。
+ *   完成率口径：值为「待翻译: x」占位或空值的条目视为未翻译，与 coverage-report 一致；
+ *   旧实现的未翻译数依赖浏览器端字符串扫描，服务端恒为 0，完成率永远是 100%。
  */
 import { mergeAllDictionaries } from '../../dictionaries/index.js';
-import { stringExtractor } from './stringExtractor.js';
+
+/** 待翻译占位前缀（与 collect-dict.cjs / coverage-report.ts 同一口径） */
+const UNTRANSLATED_PREFIX = '待翻译: ';
 
 export class DictionaryStats {
   static mergeDictionaries() {
@@ -15,12 +19,17 @@ export class DictionaryStats {
 
   static validateDictionary() {
     const dictionary = DictionaryStats.mergeDictionaries();
-    const total = Object.keys(dictionary).length;
-    const untranslated = Array.from(stringExtractor.findUntranslatedStrings(false)).length;
+    const entries = Object.entries(dictionary);
+    const total = entries.length;
+    const untranslated = entries.filter(
+      ([, value]) =>
+        typeof value !== 'string' || !value.trim() || value.startsWith(UNTRANSLATED_PREFIX),
+    ).length;
+    const translated = total - untranslated;
     return {
       totalEntries: total,
-      translatedEntries: total - untranslated,
-      completionRate: total > 0 ? (((total - untranslated) / total) * 100).toFixed(2) : '0.00',
+      translatedEntries: translated,
+      completionRate: total > 0 ? ((translated / total) * 100).toFixed(2) : '0.00',
     };
   }
 

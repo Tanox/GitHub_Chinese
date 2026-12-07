@@ -16,16 +16,11 @@ export const miscOrganizationDictionary = {
   'Invite outside collaborator': '邀请外部协作者',
 
   // ===== 探索页面 =====
-  Topics: '主题',
   Trending: '趋势',
   Collections: '收藏集',
-  Events: '活动',
   'Trending repositories': '趋势仓库',
   'Trending developers': '趋势开发者',
   'Explore repositories': '探索仓库',
-  'Curated lists and insight into burgeoning industries, topics, and communities.':
-    '精选列表和对新兴行业、主题和社区的洞察。',
-  'Load more…': '加载更多…',
 
   // ===== 通知 =====
   Notifications: '通知',
@@ -44,9 +39,6 @@ export const miscOrganizationDictionary = {
   Terms: '条款',
   Privacy: '隐私',
   Docs: '文档',
-  Contact: '联系',
-  Blog: '博客',
-  Status: '状态',
   'Manage cookies': '管理 Cookie',
   'Do not share my personal information': '不要分享我的个人信息',
   About: '关于',

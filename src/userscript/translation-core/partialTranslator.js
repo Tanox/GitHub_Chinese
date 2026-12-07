@@ -6,7 +6,7 @@
  * @author Sut
  * @description 使用 Trie 树进行部分匹配翻译；查询上下文由调用方注入，避免与 dictionaryManager 形成循环依赖
  */
-import { utils } from '../../utils/utils.js';
+import { escapeRegExp, safeRegExp } from '../../utils/string/regex.js';
 
 export const partialTranslator = {
   /**
@@ -51,7 +51,7 @@ export const partialTranslator = {
       if (store.regexCache.has(wordRegexKey)) {
         wordRegex = store.regexCache.get(wordRegexKey);
       } else {
-        wordRegex = utils.safeRegExp('\\b' + utils.escapeRegExp(key) + '\\b', 'gi');
+        wordRegex = safeRegExp('\\b' + escapeRegExp(key) + '\\b', 'gi');
         if (wordRegex) {
           store.regexCache.set(wordRegexKey, wordRegex);
         } else {
@@ -76,7 +76,7 @@ export const partialTranslator = {
         if (store.regexCache.has(nonWordRegexKey)) {
           nonWordRegex = store.regexCache.get(nonWordRegexKey);
         } else {
-          nonWordRegex = utils.safeRegExp(utils.escapeRegExp(key), 'g');
+          nonWordRegex = safeRegExp(escapeRegExp(key), 'g');
           if (nonWordRegex) {
             store.regexCache.set(nonWordRegexKey, nonWordRegex);
           } else {

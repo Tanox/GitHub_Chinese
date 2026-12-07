@@ -7,6 +7,7 @@
  *   并跳过 markdown 正文 / 代码高亮 / 评论等「内容型容器」，进一步降噪、提升信噪比。
  *   T26 修复：SKIP_TAGS / resolveScopeRoot / isContentNoise 全部内联进 extractPageText，
  *   避免经 page.evaluate 序列化时丢失模块闭包（杜绝整批提取 0 文本回归）。
+ *   注意：上述规则与 src/lib/extract-shared.js 保持同步，但禁止改为 import——序列化约束优先于去重。
  *   T18-c：扩展作用域根覆盖更多 UI 区域（header / .AppHeader），并导出 UI_REGION_SELECTORS
  *   声明覆盖的 GitHub UI 区域清单。
  */

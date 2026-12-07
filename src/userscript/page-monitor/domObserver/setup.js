@@ -3,10 +3,10 @@
  * @file src/userscript/page-monitor/domObserver/setup.js
  */
 import { CONFIG } from '../../config/index.js';
-import { utils } from '../../../utils/utils.js';
+import { debounce } from '../../../utils/functionUtils.js';
 import { translationCore } from '../../translation-core/index.js';
-import { domObserverConfig } from '../domObserver.config.js';
-import { pageMonitorCache } from '../cacheManager.js';
+import { domObserverConfig } from './config.js';
+import { pageMonitorState } from '../state.js';
 
 export function setupDomObserver(domObserver, translationTriggerCallback) {
   try {
@@ -43,7 +43,7 @@ export function setupDomObserver(domObserver, translationTriggerCallback) {
     };
 
     domObserver.observer = new MutationObserver(
-      utils.debounce(handleMutations, CONFIG.debounceDelay || 300),
+      debounce(handleMutations, CONFIG.debounceDelay || 300),
     );
 
     if (rootNode) {
@@ -73,7 +73,7 @@ export function setupDomObserver(domObserver, translationTriggerCallback) {
         }
       };
       document.addEventListener('DOMContentLoaded', domLoadedHandler);
-      pageMonitorCache.addEventListener({
+      pageMonitorState.addEventListener({
         target: document,
         type: 'DOMContentLoaded',
         handler: domLoadedHandler,

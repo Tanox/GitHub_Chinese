@@ -12,7 +12,7 @@ import fs from 'fs/promises';
 import { createRawTermsPath, runDictionaryProcessor } from './dictionary-processor.js';
 import { CollectErrorCode } from './collect-codes.js';
 import { guardUrl } from './url-guard.js';
-import { MAX_COLLECT_URLS } from './request-body.js';
+import { MAX_COLLECT_URLS } from './request-body/index.js';
 import { acquireBrowser, releaseBrowser } from './browser-pool.js';
 import { acquireBrowserSlot, releaseBrowserSlot } from './browser-semaphore.js';
 import { collectBatch } from './batch-collector.js';
@@ -29,7 +29,7 @@ const MISSING_PUPPETEER_MESSAGE =
 const MISSING_BROWSER_MESSAGE =
   '未找到可用的 Chrome / Edge 浏览器，无法启动批量抓取。可通过环境变量 PUPPETEER_EXECUTABLE_PATH 指定浏览器路径。';
 
-/** 单次请求允许的最大抓取 URL 数（与 request-body.js 共用 MAX_COLLECT_URLS，T27 统一） */
+/** 单次请求允许的最大抓取 URL 数（与 request-body/index.js 共用 MAX_COLLECT_URLS，T27 统一） */
 
 /**
  * 将浏览器池的获取失败原因映射为用户可读消息与错误码（纯函数，便于无浏览器环境单测）。

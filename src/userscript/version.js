@@ -1,6 +1,6 @@
 /**
  * 版本信息模块
- * @file version.js
+ * @file src\userscript\version.js
  * @version 1.13.35
  * @date 2026-11-07
  * @author Sut

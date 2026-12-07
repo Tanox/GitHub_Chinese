@@ -61,7 +61,7 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 #### 2.1.2 子模块组成
 - **dictionaryManager.js**：管理翻译词典的加载、查询和更新
 - **elementSelector.js**：选择需要翻译的 DOM 元素
-- **elementTranslator.js**：执行元素翻译的核心实现
+- **elementTranslator/**：执行元素翻译的核心实现（`index.js` 门面 + `stats.js` / `critical.js` 分片）
   - 预检查翻译匹配优化
   - 无匹配时返回 false，不修改 DOM
 - **partialTranslator.js**：使用 Trie 树进行部分匹配翻译
@@ -95,7 +95,7 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 - **pathListener.js**：监听 URL 路径变化
 - **translationTrigger.js**：管理翻译触发和节流
 - **pageAnalyzer.js**：分析页面类型和关键区域
-- **cacheManager.js**：管理页面监控中的缓存
+- **state.js**：页面监控运行状态（路径、模式、卸载标记、DOM 缓存）
 - **index.js**：页面监控主入口
 
 #### 2.2.3 核心功能
@@ -113,10 +113,13 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 - 提供翻译词典的组织、管理和合并。
 
 #### 2.3.2 词典组成
-- **index.js**：词典合并主模块
-- **common.js**：通用翻译词典
-- **codespaces.js**：GitHub Codespaces 相关词典
-- **explore.js**：GitHub Explore 页面词典
+- **registry.js**：分册清单唯一来源（分组 / 顺序 / 合并入口），合并、覆盖率看板、门禁脚本共用
+- **index.js**：对外入口（`translationModule` 分组视图 + `mergeAllDictionaries()` 扁平合并）
+- **common.js**：通用分册门面，按 registry 的 `common` 组展开
+- **common/**：通用分册（`nav` / `repo` / `pr` / `issue` / `miscOrganization` / `miscMarketing` / `miscActions`）
+- **explore.js**：GitHub Explore 页面专有词典
+
+> 归属规则与新增分册流程见 [`coding-style.md` §20](coding-style.md#20-词典归属规则)；`npm run lint:dict` 会拦未登记分册、跨分册重复键与非法词条。
 
 #### 2.3.3 核心功能
 ```javascript
@@ -151,9 +154,10 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 
 #### 2.5.2 组件组成
 - **cacheManager.js**：LRU 缓存管理器
-- **errorHandler.js**：统一错误处理
+- **errorHandler/**：统一错误处理（`index.js` + `constants.js`）
 - **trie.js**：Trie 树数据结构
-- **virtualDom.js**：虚拟 DOM 优化
+- **virtualDom/**：虚拟 DOM 优化（`manager.js` / `node.js` / `nodes.js` / `constants.js`）
+- **pageLifecycle.js**：页面卸载事件统一注册
 
 ### 2.6 主入口 (main/index.js)
 
@@ -236,7 +240,9 @@ lifecycleManager.init()
    │           ├─ 有匹配? 继续翻译
    │           ├─ 词典查询
    │           ├─ 缓存查找
-   │           └─ DOM 更新
+   │           └─ 原地改写直接文本节点的 nodeValue
+   │              （只动文本、不摘除/回插元素节点：元素节点搬迁会打断
+   │               React 渲染并产生海量 MutationRecord，导致页面停在骨架屏）
    └─ 记录性能数据
    ↓
 3. 翻译完成
@@ -269,7 +275,7 @@ main/index.js
 │   ├── domObserver
 │   ├── translationTrigger
 │   ├── pageAnalyzer
-│   └── cacheManager
+│   └── state
 ├── configUI (ui/)
 └── dictionaries
 └── core (cache, trie, virtualDom, etc)
@@ -345,8 +351,8 @@ main/index.js
 - **用途**：避免对无匹配内容进行不必要的 DOM 操作
 - **应用**：elementTranslator.translateElement() 中实现
 - **工作原理**：
-  - 遍历子节点时，先查询词典匹配
-  - 记录是否存在可翻译内容
+  - 遍历**直接文本子节点**时，先查询词典匹配（元素节点不参与，交给选择器独立命中）
+  - 命中后原地改写 `node.value`，保留前后空白
   - 如无匹配，直接返回 false，不修改 DOM
 
 ---
@@ -358,10 +364,10 @@ GitHub_Chinese/
 ├── src/                              # 源码根目录
 │   ├── userscript/                   # 用户脚本引擎
 │   │   ├── main/                     # index.js 薄入口 + lifecycle.js 生命周期编排
-│   │   ├── core/                     # cacheManager / errorHandler(+/*) / trie / virtualDom(+/*) / virtualNode
+│   │   ├── core/                     # cacheManager / errorHandler(+/*) / trie / virtualDom(+/*) / pageLifecycle
 │   │   ├── translation-core/         # 翻译核心引擎
 │   │   │   ├── dictionaryManager.js  # 词典加载、哈希索引、Trie 与缓存查询
-│   │   │   ├── elementTranslator.js (+elementTranslator/)  # 单元素翻译（stats / critical）
+│   │   │   ├── elementTranslator/    # 门面 index.js + stats / critical 分片（单元素翻译）
 │   │   │   ├── partialTranslator.js  # Trie 部分匹配
 │   │   │   ├── selectorUtils/        # patterns / matchers
 │   │   │   ├── batchProcessor.js / cacheController.js / translator.js / lifecycle.js
@@ -371,12 +377,12 @@ GitHub_Chinese/
 │   │   ├── config/                   # 全局配置与配置分片
 │   │   ├── version.js                # 单一版本源
 │   │   └── versionUtils.js / versionChecker/ / updateNotification/
-│   ├── dictionaries/                 # codespaces / explore / common(nav,repo,pr,issue,misc 及其分片)
+│   ├── dictionaries/                 # registry(分册清单) / common(+common/ 7 分册) / explore
 │   ├── app/                          # Next.js App Router：/ ·/overview ·/coverage ·/dictionary ·/dictionary/manage + api/* + styles/
 │   ├── components/                   # Shell / TopNav（服务端）、navItems（导航源）、CollectorConsole（客户端岛）、叶组件
 │   ├── hooks/useCollector.ts         # 采集状态管理
 │   ├── lib/                          # collector-core.js / dictionary-processor.js / collector-logic.ts / project-metrics.ts 等
-│   ├── utils/                        # functionUtils / stringUtils(+string/) / domUtils / urlUtils / securityUtils / tools
+│   ├── utils/                        # functionUtils / securityUtils / string 分片（JSON / regex / security）；tools/ 仅工作台侧 dictionaryStats + stringExtractor
 │   ├── types/                        # puppeteer-core.d.ts 等最小类型声明
 │   └── proxy.ts                      # 安全响应头（Next 16 起取代 middleware）
 ├── prototype/                        # 设计系统与高保真原型（单文件自包含 HTML，与应用代码分离）
@@ -472,7 +478,8 @@ GitHub_Chinese/
 
 架构边界：Next 仅处理 `app` / `components` / `lib` / `hooks` / `types` / `proxy.ts`；
 用户脚本核心 `.js` 由 `scripts/build/build.cjs` 独立构建，二者互不打包
-（`scripts/build/build.cjs` 依 `NEXT_ONLY_SEGMENTS` 跳过 `app`/`components`/`lib`/`hooks`/`server` 目录）。
+（`scripts/build/moduleGraph.cjs` 以 `USERSCRIPT_ROOT_SEGMENTS` 白名单只放行 `userscript`/`dictionaries`/`utils`，
+其余根级目录一律不打包；出现未登记根级目录时构建告警）。
 
 ---
 

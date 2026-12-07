@@ -1,11 +1,11 @@
 /**
  * GitHub 中文翻译配置界面样式模块
- * @file configUI.styles.js
+ * @file src\userscript\ui\styles\configUI\index.js
  */
 
-import { baseStyles } from './configUI/base.js';
-import { componentStyles } from './configUI/components.js';
-import { buttonStyles } from './configUI/buttons.js';
+import { baseStyles } from './base.js';
+import { componentStyles } from './components.js';
+import { buttonStyles } from './buttons.js';
 
 /**
  * 获取配置界面的完整样式
