@@ -11,6 +11,18 @@
 
 _暂无未完成任务。_
 
+### SEO-1 上传仓库社交预览图 ｜ P1 ｜ 待网页操作
+
+把 `docs/assets/social-preview.jpg`（1280×640 / 74.9 KB）上传到 GitHub：仓库 Settings → Social preview → Edit → Upload。GitHub 未提供该设置的 API，只能网页操作。验收：分享仓库链接时卡片显示自定义图。
+
+### SEO-2 创建 Wiki 首个页面 ｜ P1 ｜ 待网页操作
+
+Wiki 已启用（`has_wiki: true`），但 `.wiki.git` 只有在网页端「Create the first page」后才初始化。步骤：打开 `https://github.com/Tanox/GitHub_Chinese/wiki` → Create the first page → 页面标题 `Home` → 粘贴 `docs/wiki/Home.md` 内容 → Save。之后即可 clone wiki 仓库，把 `docs/wiki/` 下另外三页批量推送。
+
+### SEO-3 替换 7 条历史 Release 说明 ｜ P2 ｜ 待网页操作
+
+按 `docs/releases/history.md` 逐条替换 v1.9.5 / v1.9.1 / v1.8.37 / v1.8.8 / v1.7.7 / v1.7.5 / First 的说明，消除空说明与指向旧仓库 `sutchan/GitHub_i18n` 的失效链接。验收：`list_releases` 返回的 7 条 body 均非空且不含旧仓库链接。
+
 > **2026-11-07 核对（v1.13.31）**：全量扫描 `docs/` 后确认——① 无已完成任务待迁移（v1.13.28 全量代码审查交付已归档至 `tasks-done.md`）；② Open 清单为空，无剩余任务待推进；③ 顺手修正审查模板（`code-review/CHECKLIST.md` / `STANDARDS.md`）中失真的函数行数阈值（100 → 150 有效行）与失效章节号（§5.6/§5.8 → 实况 §13 与 ESLint 配置）。
 > **2026-12-04 重构交付（v1.13.35）**：REF-1~REF-8 在分支 `refactor/structural-cleanup` 全量执行完成并已归档至 `tasks-done.md`；方案与实施偏差见 [refactor-plan.md](./refactor-plan.md) §9。最终实测 177 文件 / 14902 行 / 83 模块 / 190.74 KB，178 单测全绿。Open 清单清零。
 > **2026-12-04 缺陷修复（T40，未发版）**：修复「脚本导致 GitHub 页面加载不完全」——`translateElement` 改为只改写直接文本节点的 `nodeValue`（不再摘除/回插子元素），隐藏判定换 `Element.checkVisibility()`，容器跳过内容指纹，Trie 部分匹配加 120 字符上限。新增 `tests/element-translator.test.mjs` 8 用例，全量 186 用例全绿，产物 191.36 KB。Open 清单仍为空。

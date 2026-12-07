@@ -87,6 +87,8 @@
 | B5 | （可选）启用 Discussions | Settings → Features | `has_discussions: true` |
 
 > **API 能力说明**：本仓库可用的 GitHub 连接器只覆盖代码/Issue/PR/Release 读取，**不提供**仓库设置、Release 写入、Wiki 写入接口；B 层与 C 层部分动作必须在网页端执行，或用带 `repo` 权限的 token 调 REST（`PATCH /repos/{owner}/{repo}`、`PUT /repos/{owner}/{repo}/topics`）。
+>
+> **执行状态（2026-12-07）**：B1（description）与 B2（Topics）、B4 的开关（`has_wiki`）已通过 REST 完成；B4 的首个 Wiki 页面、B3 的社交预览图上传需要网页操作；B5（Discussions）**未启用**——没有持续维护的讨论区反而是负面社区信号，等有需求再开。
 
 ### 4.3 C 层：内容分发
 
@@ -165,17 +167,21 @@ AI 引擎抽取内容时偏好「标题即问题、段首即答案、事实可�
 - **T+3 天**：清查外部收录（Google / Bing）。
 - **T+7 天**：跑 §7.2 的 AI 复述测试，与基线对比，结论写回本文 §8。
 
-## 8. 优化前后对比（实施后填写）
+## 8. 优化前后对比（2026-12-07 实施后实测）
 
 | 指标 | 优化前 | 优化后 | 说明 |
 |------|--------|--------|------|
-| description | 151 字，中文单语 | 待填 | |
-| Topics | 13 | 待填 | |
-| Wiki | 关闭 | 待填 | |
-| Release 合格率 | 0 / 7 | 待填 | |
-| README 结构 | 6 / 11 | 待填 | |
-| 站内搜索命中 | 待测 | 待填 | |
-| AI 复述准确度 | 待测 | 待填 | |
+| description | 151 字中文单语 | **223 字符**，中英双语 + 开源属性 + 交付形态 | 已通过 REST `PATCH /repos` 生效 |
+| Topics | 13 个 | **20 个**（新增 `github-chinese` / `chinese-translation` / `github-ui` / `offline-translation` / `ui-translation` / `browser-userscript` / `userscripts`） | `PUT /repos/.../topics` 生效 |
+| Wiki | 关闭 | **已启用**（`has_wiki: true`） | 首个页面需网页端「Create the first page」，之后可 clone `.wiki.git` 批量维护 |
+| Release 合格率 | 0 / 7（空说明或失效链接） | 0 / 7，**文案已备**（[releases/history.md](releases/history.md)） | Release 写入无 API，需网页逐条 Edit release |
+| README 结构完整度 | 6 / 11 | **11 / 11** | 事实卡 / TOC / 功能表 / 示例 / FAQ / 配图 / 链接表齐全 |
+| README 相对链接有效率 | 未测 | **63 条，0 失效** | 脚本扫描 md 相对链接 |
+| 站内搜索（best match） | 第 3 / 第 2 | **第 2 / 第 2** | `github chinese translation userscript` 由第 3 升至第 2；`topic:github-translation` 稳居第 2；`github 汉化` 仍在前 10 外（高星竞品占位） |
+| 社交预览图 | 默认灰图 | 图已入库 `docs/assets/social-preview.jpg`（1280×640 / 74.9 KB），**待网页上传** | GitHub 无 social preview API：Settings → Social preview → Edit |
+| AI 复述准确度 | 未测 | T+7 待测 | 用 §7.2 的 5 条固定提示词，按 4 项事实打分 |
+
+**结论**：可自动化的一项已全部落地（description / topics / wiki 开关 / 文档与配图）；剩下的三项是平台不提供写入接口、只能网页点两次的操作（Wiki 首建、社交预览上传、7 条 Release 替换），文案与素材均已就绪。
 
 ## 9. 风险与边界
 
