@@ -113,10 +113,13 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 - 提供翻译词典的组织、管理和合并。
 
 #### 2.3.2 词典组成
-- **index.js**：词典合并主模块
-- **common.js**：通用翻译词典
-- **codespaces.js**：GitHub Codespaces 相关词典
-- **explore.js**：GitHub Explore 页面词典
+- **registry.js**：分册清单唯一来源（分组 / 顺序 / 合并入口），合并、覆盖率看板、门禁脚本共用
+- **index.js**：对外入口（`translationModule` 分组视图 + `mergeAllDictionaries()` 扁平合并）
+- **common.js**：通用分册门面，按 registry 的 `common` 组展开
+- **common/**：通用分册（`nav` / `repo` / `pr` / `issue` / `miscOrganization` / `miscMarketing` / `miscActions`）
+- **explore.js**：GitHub Explore 页面专有词典
+
+> 归属规则与新增分册流程见 [`coding-style.md` §20](coding-style.md#20-词典归属规则)；`npm run lint:dict` 会拦未登记分册、跨分册重复键与非法词条。
 
 #### 2.3.3 核心功能
 ```javascript
@@ -374,7 +377,7 @@ GitHub_Chinese/
 │   │   ├── config/                   # 全局配置与配置分片
 │   │   ├── version.js                # 单一版本源
 │   │   └── versionUtils.js / versionChecker/ / updateNotification/
-│   ├── dictionaries/                 # codespaces / explore / common(nav,repo,pr,issue,misc 及其分片)
+│   ├── dictionaries/                 # registry(分册清单) / common(+common/ 7 分册) / explore
 │   ├── app/                          # Next.js App Router：/ ·/overview ·/coverage ·/dictionary ·/dictionary/manage + api/* + styles/
 │   ├── components/                   # Shell / TopNav（服务端）、navItems（导航源）、CollectorConsole（客户端岛）、叶组件
 │   ├── hooks/useCollector.ts         # 采集状态管理

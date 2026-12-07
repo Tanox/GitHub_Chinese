@@ -275,198 +275,6 @@ const recoveryManager = {
 };
 
 /**
- * Codespaces 页面翻译词典
- * @file codespaces.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含 GitHub Codespaces 页面的翻译词典
- */
-
-const codespacesDictionary = {
-  'Skip to content': '跳转到内容',
-  'You signed in with another tab or window. Reload to refresh your session.':
-    '您已在另一个标签页或窗口中登录。请重新加载以刷新您的会话。',
-  Reload: '重新加载',
-  'You signed out in another tab or window. Reload to refresh your session.':
-    '您已在另一个标签页或窗口中登出。请重新加载以刷新您的会话。',
-  'Dismiss alert': '关闭警告',
-  'Uh oh!\n\n              There was an error while loading. Please reload this page.':
-    '哎呀！\n\n              加载时发生错误。请重新加载此页面。',
-  'Uh oh!': '哎呀！',
-  'There was an error while loading. Please reload this page.':
-    '加载时发生错误。请重新加载此页面。',
-  'Please reload this page': '请重新加载此页面',
-  'Sign in with a passkey': '使用通行密钥登录',
-  Terms: '条款',
-  Privacy: '隐私',
-  Docs: '文档',
-  'Manage cookies': '管理 Cookie',
-  'Do not share my personal information': '不要分享我的个人信息',
-  "You can't perform that action at this time.": '您现在无法执行此操作。',
-};
-
-/**
- * Explore 页面翻译词典
- * @file explore.js
- * @version 1.9.21
- * @date 2026-06-10
- * @author Sut
- * @description 包含 GitHub Explore 页面的翻译词典
- */
-
-const exploreDictionary = {
-  'Navigation Menu': '导航菜单',
-  'Toggle navigation': '切换导航',
-  'Sign in\n          \n              \n    \n        \n    \n\nAppearance settings':
-    '登录\n          \n              \n    \n        \n    \n\n外观设置',
-  'Sign in': '登录',
-  'Appearance settings': '外观设置',
-  New: '新建',
-  'Actions\n\n        \n\n        Automate any workflow':
-    'Actions\n\n        \n\n        自动化任何工作流',
-  Actions: 'Actions',
-  'Codespaces\n\n        \n\n        Instant dev environments':
-    'Codespaces\n\n        \n\n        即时开发环境',
-  'Issues\n\n        \n\n        Plan and track work':
-    'Issues\n\n        \n\n        计划和跟踪工作',
-  Issues: '问题',
-  'Code Review\n\n        \n\n        Manage code changes':
-    '代码审查\n\n        \n\n        管理代码变更',
-  'Code Review': '代码审查',
-  'Discussions\n\n        \n\n        Collaborate outside of code':
-    '讨论\n\n        \n\n        代码外的协作',
-  'Code Search\n\n        \n\n        Find more, search less':
-    '代码搜索\n\n        \n\n        查找更多，搜索更少',
-  'Code Search': '代码搜索',
-  Explore: '探索',
-  Blog: '博客',
-  'MCP Registry': 'MCP 注册表',
-  'View all features': '查看全部功能',
-  'By company size': '按公司规模',
-  'Small and medium teams': '中小型团队',
-  'By use case': '按使用场景',
-  'App Modernization': '应用现代化',
-  DevOps: '开发运维',
-  'CI/CD': '持续集成/持续部署',
-  'View all use cases': '查看全部使用场景',
-  'By industry': '按行业',
-  'Financial services': '金融服务',
-  'View all industries': '查看全部行业',
-  'View all solutions': '查看全部解决方案',
-  Topics: '主题',
-  AI: '人工智能',
-  'Software Development': '软件开发',
-  'View all': '查看全部',
-  'Learning Pathways': '学习路径',
-  'Events & Webinars': '活动与网络研讨会',
-  'Ebooks & Whitepapers': '电子书与白皮书',
-  'Customer Stories': '客户案例',
-  'Executive Insights': '高管见解',
-  'Open Source': '开源',
-  'The ReadME Project': 'ReadME 项目',
-  'Enterprise platform\n\n        \n\n        AI-powered developer platform':
-    '企业平台\n\n        \n\n        人工智能驱动的开发者平台',
-  'Enterprise platform': '企业平台',
-  'Available add-ons': '可用附加组件',
-  'Copilot for business\n\n        \n\n        Enterprise-grade AI features':
-    '商业版 Copilot\n\n        \n\n        企业级人工智能功能',
-  'Copilot for business': '商业版 Copilot',
-  'Premium Support\n\n        \n\n        Enterprise-grade 24/7 support':
-    '高级支持\n\n        \n\n        企业级 24/7 支持',
-  'Premium Support': '高级支持',
-  Pricing: '价格',
-  'Search or jump to...': '搜索或跳转到...',
-  Search: '搜索',
-  Clear: '清除',
-  'Search syntax tips': '搜索语法提示',
-  'Provide feedback': '提供反馈',
-  'We read every piece of feedback, and take your input very seriously.':
-    '我们会阅读每一条反馈，并非常重视您的意见。',
-  'Cancel\n\n              Submit feedback': '取消\n\n              提交反馈',
-  Cancel: '取消',
-  'Submit feedback': '提交反馈',
-  'Saved searches\n      \n        Use saved searches to filter your results more quickly':
-    '已保存的搜索\n      \n        使用已保存的搜索更快地筛选结果',
-  'Saved searches': '已保存的搜索',
-  'Use saved searches to filter your results more quickly': '使用已保存的搜索更快地筛选结果',
-  Name: '名称',
-  Query: '查询',
-  'To see all available qualifiers, see our documentation.': '查看我们的文档了解所有可用的限定符。',
-  'Cancel\n\n              Create saved search': '取消\n\n              创建已保存的搜索',
-  'Create saved search': '创建已保存的搜索',
-  'Sign up': '注册',
-  'Resetting focus': '重置焦点',
-  Events: '活动',
-  'Collections\n    Curated lists and insight into burgeoning industries, topics, and communities.':
-    '收藏集\n    精选列表和对新兴行业、主题和社区的洞察。',
-  'Curated lists and insight into burgeoning industries, topics, and communities.':
-    '精选列表和对新兴行业、主题和社区的洞察。',
-  'Pixel Art Tools': '像素艺术工具',
-  'Learn to Code\n    Resources to help people learn to code':
-    '学习编程\n    帮助人们学习编程的资源',
-  'Learn to Code': '学习编程',
-  'Resources to help people learn to code': '帮助人们学习编程的资源',
-  '#\n    Game Engines\n    Frameworks for building games across multiple platforms.':
-    '#\n    游戏引擎\n    用于跨平台构建游戏的框架。',
-  'Game Engines': '游戏引擎',
-  'Frameworks for building games across multiple platforms.': '用于跨平台构建游戏的框架。',
-  'How to choose (and contribute to) your first open source project':
-    '如何选择（并贡献于）您的第一个开源项目',
-  'Clean code linters': '代码整洁检查工具',
-  'Open journalism': '开放新闻业',
-  'Design essentials': '设计基础',
-  '#\n    \n\n    \n      Music\n      Drop the code bass with these musically themed repositories.':
-    '#\n    \n\n    \n      音乐\n      用这些音乐主题的仓库释放代码节奏。',
-  'Music\n      Drop the code bass with these musically themed repositories.':
-    '音乐\n      用这些音乐主题的仓库释放代码节奏。',
-  Music: '音乐',
-  'Government apps': '政府应用',
-  'DevOps tools': 'DevOps 工具',
-  'Front-end JavaScript frameworks': '前端 JavaScript 框架',
-  'Hacking Minecraft': 'Minecraft 黑客技术',
-  'JavaScript Game Engines': 'JavaScript 游戏引擎',
-  'Learn to Code\n      Resources to help people learn to code':
-    '学习编程\n      帮助人们学习编程的资源',
-  'Getting started with machine learning': '机器学习入门',
-  'Made in Africa': '非洲制造',
-  'Net neutrality\n      Software, research, and organizations protecting the free and open internet.':
-    '网络中立性\n      保护自由开放互联网的软件、研究和组织。',
-  'Net neutrality': '网络中立性',
-  'Open data': '开放数据',
-  'Open source organizations\n      A showcase of organizations showcasing their open source projects.':
-    '开源组织\n      展示开源项目的组织展示。',
-  'Open source organizations': '开源组织',
-  'Software productivity tools': '软件生产力工具',
-  'Load more…': '加载更多…',
-  Footer: '页脚',
-  'Footer navigation': '页脚导航',
-  Status: '状态',
-  Contact: '联系',
-  'The Download': 'The Download',
-  'Get the latest developer and open source news': '获取最新的开发者和开源新闻',
-  'Trending repository': '热门仓库',
-  'juspay          /\n          hyperswitch': 'juspay          /\n          hyperswitch',
-  juspay: 'juspay',
-  'Star\n          35.6k': '星标\n          35.6k',
-  Star: '星标',
-  '35.6k': '35.6k',
-  Code: '代码',
-  'Pull requests': '拉取请求',
-  'An open source payments switch written in Rust to make payments fast, reliable and affordable':
-    '一个用 Rust 编写的开源支付交换机，使支付变得快速、可靠且经济实惠',
-  rust: 'rust',
-  redis: 'redis',
-  'open-source': '开源',
-  finance: '金融',
-  sdk: 'SDK',
-  'high-performance': '高性能',
-  'beginner-friendly': '对初学者友好',
-  'works-with-react': '兼容 React',
-  'Updated\n            Oct 4, 2025': '更新于\n            2025年10月4日',
-};
-
-/**
  * 导航与菜单翻译
  * @file src/dictionaries/common/nav.js
  */
@@ -760,16 +568,11 @@ const miscOrganizationDictionary = {
   'Invite outside collaborator': '邀请外部协作者',
 
   // ===== 探索页面 =====
-  Topics: '主题',
   Trending: '趋势',
   Collections: '收藏集',
-  Events: '活动',
   'Trending repositories': '趋势仓库',
   'Trending developers': '趋势开发者',
   'Explore repositories': '探索仓库',
-  'Curated lists and insight into burgeoning industries, topics, and communities.':
-    '精选列表和对新兴行业、主题和社区的洞察。',
-  'Load more…': '加载更多…',
 
   // ===== 通知 =====
   Notifications: '通知',
@@ -788,9 +591,6 @@ const miscOrganizationDictionary = {
   Terms: '条款',
   Privacy: '隐私',
   Docs: '文档',
-  Contact: '联系',
-  Blog: '博客',
-  Status: '状态',
   'Manage cookies': '管理 Cookie',
   'Do not share my personal information': '不要分享我的个人信息',
   About: '关于',
@@ -885,47 +685,18 @@ const miscMarketingDictionary = {
   'Instant dev environments': '即时开发环境',
   Copilot: 'Copilot',
   'Write better code with AI': '用 AI 写出更好的代码',
-  'Code review': '代码审查',
   'Manage code changes': '管理代码变更',
   'Plan and track work': '计划和跟踪工作',
   'Collaborate outside of code': '代码外的协作',
 
   // ===== 企业版 =====
-  'Enterprise platform': '企业平台',
   'AI-powered developer platform': '人工智能驱动的开发者平台',
-  'Available add-ons': '可用附加组件',
-  'Copilot for business': '商业版 Copilot',
   'Enterprise-grade AI features': '企业级人工智能功能',
-  'Premium Support': '高级支持',
   'Enterprise-grade 24/7 support': '企业级 24/7 支持',
-  Pricing: '价格',
 
   // ===== 解决方案 =====
-  'View all features': '查看全部功能',
-  'By company size': '按公司规模',
-  'Small and medium teams': '中小型团队',
-  'By use case': '按使用场景',
-  'App Modernization': '应用现代化',
-  DevOps: '开发运维',
-  'CI/CD': '持续集成/持续部署',
-  'View all use cases': '查看全部使用场景',
-  'By industry': '按行业',
-  'Financial services': '金融服务',
-  'View all industries': '查看全部行业',
-  'View all solutions': '查看全部解决方案',
-  AI: '人工智能',
-  'Software Development': '软件开发',
-  'View all': '查看全部',
-  'Learning Pathways': '学习路径',
-  'Events & Webinars': '活动与网络研讨会',
-  'Ebooks & Whitepapers': '电子书与白皮书',
-  'Customer Stories': '客户案例',
-  'Executive Insights': '高管见解',
-  'Open Source': '开源',
-  'The ReadME Project': 'ReadME 项目',
 
   // ===== MCP =====
-  'MCP Registry': 'MCP 注册表',
 };
 
 /**
@@ -936,7 +707,6 @@ const miscMarketingDictionary = {
 const miscActionsDictionary = {
   // ===== 保存按钮 =====
   Save: '保存',
-  Cancel: '取消',
   Edit: '编辑',
   Delete: '删除',
   Create: '创建',
@@ -962,6 +732,12 @@ const miscActionsDictionary = {
   Waiting: '等待中',
   'On hold': '暂停',
 
+  // ===== 错误提示 =====
+  // 页面把 "Uh oh!" 与后续说明作为一整串文本渲染（中间带缩进换行），
+  // 需按整串匹配，单行版本另有词条覆盖
+  'Uh oh!\n\n              There was an error while loading. Please reload this page.':
+    '哎呀！\n\n              加载时发生错误。请重新加载此页面。',
+
   // ===== 其他常见文本 =====
   'About this repository': '关于此仓库',
   Readme: 'README',
@@ -985,62 +761,211 @@ const miscActionsDictionary = {
 };
 
 /**
- * 其他杂项翻译
- * @file src/dictionaries/common/misc.js
- * @version 1.9.24
- * @description 按主题合并组织/探索/提示、首页/产品/方案、操作/状态三组杂项词典
- */
-
-const miscDictionary = {
-  ...miscOrganizationDictionary,
-  ...miscMarketingDictionary,
-  ...miscActionsDictionary,
-};
-
-/**
- * 通用翻译词典
- * @file common.js
- */
-
-const commonDictionary = {
-  ...navDictionary,
-  ...repoDictionary,
-  ...prDictionary,
-  ...issueDictionary,
-  ...miscDictionary,
-};
-
-/**
- * 翻译词典合并模块
- * @file index.js
+ * Explore 页面翻译词典
+ * @file explore.js
  * @version 1.9.21
  * @date 2026-06-10
  * @author Sut
- * @description 整合所有页面的翻译词典
+ * @description 包含 GitHub Explore 页面的翻译词典
  */
 
-/**
- * 翻译词典对象，包含所有需要翻译的字符串
- */
-const translationModule = {
-  common: commonDictionary,
-  codespaces: codespacesDictionary,
-  explore: exploreDictionary,
-  // 可以根据需要添加更多页面的词典
+const exploreDictionary = {
+  'Sign in\n          \n              \n    \n        \n    \n\nAppearance settings':
+    '登录\n          \n              \n    \n        \n    \n\n外观设置',
+  'Appearance settings': '外观设置',
+  'Actions\n\n        \n\n        Automate any workflow':
+    'Actions\n\n        \n\n        自动化任何工作流',
+  'Codespaces\n\n        \n\n        Instant dev environments':
+    'Codespaces\n\n        \n\n        即时开发环境',
+  'Issues\n\n        \n\n        Plan and track work':
+    'Issues\n\n        \n\n        计划和跟踪工作',
+  'Code Review\n\n        \n\n        Manage code changes':
+    '代码审查\n\n        \n\n        管理代码变更',
+  'Code Review': '代码审查',
+  'Discussions\n\n        \n\n        Collaborate outside of code':
+    '讨论\n\n        \n\n        代码外的协作',
+  'Code Search\n\n        \n\n        Find more, search less':
+    '代码搜索\n\n        \n\n        查找更多，搜索更少',
+  'Code Search': '代码搜索',
+  Blog: '博客',
+  'MCP Registry': 'MCP 注册表',
+  'View all features': '查看全部功能',
+  'By company size': '按公司规模',
+  'Small and medium teams': '中小型团队',
+  'By use case': '按使用场景',
+  'App Modernization': '应用现代化',
+  DevOps: '开发运维',
+  'CI/CD': '持续集成/持续部署',
+  'View all use cases': '查看全部使用场景',
+  'By industry': '按行业',
+  'Financial services': '金融服务',
+  'View all industries': '查看全部行业',
+  'View all solutions': '查看全部解决方案',
+  Topics: '主题',
+  AI: '人工智能',
+  'Software Development': '软件开发',
+  'View all': '查看全部',
+  'Learning Pathways': '学习路径',
+  'Events & Webinars': '活动与网络研讨会',
+  'Ebooks & Whitepapers': '电子书与白皮书',
+  'Customer Stories': '客户案例',
+  'Executive Insights': '高管见解',
+  'Open Source': '开源',
+  'The ReadME Project': 'ReadME 项目',
+  'Enterprise platform\n\n        \n\n        AI-powered developer platform':
+    '企业平台\n\n        \n\n        人工智能驱动的开发者平台',
+  'Enterprise platform': '企业平台',
+  'Available add-ons': '可用附加组件',
+  'Copilot for business\n\n        \n\n        Enterprise-grade AI features':
+    '商业版 Copilot\n\n        \n\n        企业级人工智能功能',
+  'Copilot for business': '商业版 Copilot',
+  'Premium Support\n\n        \n\n        Enterprise-grade 24/7 support':
+    '高级支持\n\n        \n\n        企业级 24/7 支持',
+  'Premium Support': '高级支持',
+  Pricing: '价格',
+  'Cancel\n\n              Submit feedback': '取消\n\n              提交反馈',
+  Cancel: '取消',
+  'Saved searches\n      \n        Use saved searches to filter your results more quickly':
+    '已保存的搜索\n      \n        使用已保存的搜索更快地筛选结果',
+  'Cancel\n\n              Create saved search': '取消\n\n              创建已保存的搜索',
+  Events: '活动',
+  'Collections\n    Curated lists and insight into burgeoning industries, topics, and communities.':
+    '收藏集\n    精选列表和对新兴行业、主题和社区的洞察。',
+  'Curated lists and insight into burgeoning industries, topics, and communities.':
+    '精选列表和对新兴行业、主题和社区的洞察。',
+  'Pixel Art Tools': '像素艺术工具',
+  'Learn to Code\n    Resources to help people learn to code':
+    '学习编程\n    帮助人们学习编程的资源',
+  'Learn to Code': '学习编程',
+  'Resources to help people learn to code': '帮助人们学习编程的资源',
+  '#\n    Game Engines\n    Frameworks for building games across multiple platforms.':
+    '#\n    游戏引擎\n    用于跨平台构建游戏的框架。',
+  'Game Engines': '游戏引擎',
+  'Frameworks for building games across multiple platforms.': '用于跨平台构建游戏的框架。',
+  'How to choose (and contribute to) your first open source project':
+    '如何选择（并贡献于）您的第一个开源项目',
+  'Clean code linters': '代码整洁检查工具',
+  'Open journalism': '开放新闻业',
+  'Design essentials': '设计基础',
+  '#\n    \n\n    \n      Music\n      Drop the code bass with these musically themed repositories.':
+    '#\n    \n\n    \n      音乐\n      用这些音乐主题的仓库释放代码节奏。',
+  'Music\n      Drop the code bass with these musically themed repositories.':
+    '音乐\n      用这些音乐主题的仓库释放代码节奏。',
+  Music: '音乐',
+  'Government apps': '政府应用',
+  'DevOps tools': 'DevOps 工具',
+  'Front-end JavaScript frameworks': '前端 JavaScript 框架',
+  'Hacking Minecraft': 'Minecraft 黑客技术',
+  'JavaScript Game Engines': 'JavaScript 游戏引擎',
+  'Learn to Code\n      Resources to help people learn to code':
+    '学习编程\n      帮助人们学习编程的资源',
+  'Getting started with machine learning': '机器学习入门',
+  'Made in Africa': '非洲制造',
+  'Net neutrality\n      Software, research, and organizations protecting the free and open internet.':
+    '网络中立性\n      保护自由开放互联网的软件、研究和组织。',
+  'Net neutrality': '网络中立性',
+  'Open data': '开放数据',
+  'Open source organizations\n      A showcase of organizations showcasing their open source projects.':
+    '开源组织\n      展示开源项目的组织展示。',
+  'Open source organizations': '开源组织',
+  'Software productivity tools': '软件生产力工具',
+  'Load more…': '加载更多…',
+  Footer: '页脚',
+  'Footer navigation': '页脚导航',
+  Status: '状态',
+  Contact: '联系',
+  'The Download': 'The Download',
+  'Get the latest developer and open source news': '获取最新的开发者和开源新闻',
+  'Trending repository': '热门仓库',
+  'juspay          /\n          hyperswitch': 'juspay          /\n          hyperswitch',
+  juspay: 'juspay',
+  'Star\n          35.6k': '星标\n          35.6k',
+  '35.6k': '35.6k',
+  'An open source payments switch written in Rust to make payments fast, reliable and affordable':
+    '一个用 Rust 编写的开源支付交换机，使支付变得快速、可靠且经济实惠',
+  rust: 'rust',
+  redis: 'redis',
+  'open-source': '开源',
+  finance: '金融',
+  sdk: 'SDK',
+  'high-performance': '高性能',
+  'beginner-friendly': '对初学者友好',
+  'works-with-react': '兼容 React',
+  'Updated\n            Oct 4, 2025': '更新于\n            2025年10月4日',
 };
 
 /**
- * 合并所有词典为一个完整的词典对象
- * @returns {Object} 合并后的词典
+ * 词典分册清单（唯一来源）
+ * @file src/dictionaries/registry.js
+ * @description 所有词典分册在此登记：构建合并、覆盖率看板、门禁脚本共用同一份清单，
+ *   避免「新增分册忘记接入」与「门禁按另一份名单校验」两类漂移。
+ *   数组顺序即合并顺序，新增分册必须登记在此，并遵守 docs/coding-style.md §词典归属规则。
+ */
+
+/**
+ * @typedef {{ group: 'common'|'page', name: string, dict: Record<string, string> }} DictionaryPart
+ */
+
+/** @type {DictionaryPart[]} 顺序即合并顺序 */
+const DICTIONARY_PARTS = [
+  { group: 'common', name: 'nav', dict: navDictionary },
+  { group: 'common', name: 'repo', dict: repoDictionary },
+  { group: 'common', name: 'pr', dict: prDictionary },
+  { group: 'common', name: 'issue', dict: issueDictionary },
+  { group: 'common', name: 'miscOrganization', dict: miscOrganizationDictionary },
+  { group: 'common', name: 'miscMarketing', dict: miscMarketingDictionary },
+  { group: 'common', name: 'miscActions', dict: miscActionsDictionary },
+  { group: 'page', name: 'explore', dict: exploreDictionary },
+];
+
+/** 全站通用分册（跨页面复用，不含页面专有文案） */
+const COMMON_PARTS = DICTIONARY_PARTS.filter((part) => part.group === 'common');
+
+/** 页面专有分册 */
+const PAGE_PARTS = DICTIONARY_PARTS.filter((part) => part.group === 'page');
+
+/**
+ * 按清单顺序合并若干分册
+ * @param {DictionaryPart[]} parts - 分册清单
+ * @returns {Record<string, string>} 合并后的词典
+ */
+function mergeParts(parts) {
+  return Object.assign({}, ...parts.map((part) => part.dict));
+}
+
+/**
+ * 通用翻译词典（门面）
+ * @file src/dictionaries/common.js
+ * @description 通用分册由 registry.js 统一登记后在此合并，本文件不再维护 import 清单，
+ *   新增通用分册只需在 registry.js 追加一行。
+ */
+
+/**
+ * 全站通用词典（导航 / 仓库 / PR / Issue / 杂项）
+ */
+const commonDictionary = mergeParts(COMMON_PARTS);
+
+/**
+ * 翻译词典合并模块
+ * @file src/dictionaries/index.js
+ * @description 对外暴露两套结构：`translationModule` 供按组取词（工作台按模块统计），
+ *   `mergeAllDictionaries()` 供运行时构建扁平查询表。分册清单见 registry.js。
+ */
+
+/**
+ * 翻译词典对象，按「通用 / 页面专有」分组暴露
+ */
+const translationModule = {
+  common: commonDictionary,
+  ...Object.fromEntries(PAGE_PARTS.map((part) => [part.name, part.dict])),
+};
+
+/**
+ * 合并所有词典为一个完整的词典对象（分册顺序取自 registry.js）
+ * @returns {Record<string, string>} 合并后的词典
  */
 function mergeAllDictionaries() {
-  const merged = {};
-  for (const module in translationModule) {
-    if (Object.prototype.hasOwnProperty.call(translationModule, module)) {
-      Object.assign(merged, translationModule[module]);
-    }
-  }
-  return merged;
+  return mergeParts(DICTIONARY_PARTS);
 }
 
 /**

@@ -206,19 +206,22 @@ npm test                  # lint → lint:length → build → test:unit
 
 ### 量化指标
 
-量化指标随发版由对应命令实算，**禁止手填**（最近实算：2026-12-06 用户脚本专项重构完成后；每次发版重新实算）：
+量化指标随发版由对应命令实算，**禁止手填**（最近实算：2026-12-07 词典治理与门禁补齐（T41）完成后；每次发版重新实算）：
 
 | 指标 | 数值 | 采集方式 |
 |------|------|---------|
-| `src/` 源码文件数 | 177 | 递归统计 `.js/.cjs/.mjs/.ts/.tsx/.css` |
-| `src/` 源码总行数 | 13124 | 同上，按非空行计数 |
+| `src/` 源码文件数 | 175 | 递归统计 `.js/.cjs/.mjs/.ts/.tsx/.css` |
+| `src/` 源码总行数 | 13012 | 同上，按非空行计数 |
 | 用户脚本源码规模 | 66 文件 / 4983 行 | `src/userscript/**/*.js` |
-| 用户脚本纳入模块数 | 83 | `node scripts/build/build.cjs` 输出 |
-| 用户脚本孤立模块数 | 3（`utils/logger.js`、`utils/tools/dictionaryStats.js`、`utils/tools/stringExtractor.js`，均为工作台侧活代码） | 同上 |
+| 用户脚本纳入模块数 | 82 | `node scripts/build/build.cjs` 输出 |
+| 用户脚本孤立模块数 | 2（`utils/logger.js`、`utils/tools/dictionaryStats.js`，均为工作台侧活代码） | 同上 |
 | 构建期循环引用 | 0 | 同上 |
-| 用户脚本产物大小 | 190.41 KB（build.cjs 输出） | `build/GitHub_zh-cn.user.js` |
-| 翻译词典词条数 | 459 | `mergeAllDictionaries()` 合并计数 |
-| 词典模块数 | 12 | `src/dictionaries/**/*.js` |
+| 用户脚本产物大小 | 188.47 KB（build.cjs 输出） | `build/GitHub_zh-cn.user.js` |
+| 翻译词典词条数 | 458 | `mergeAllDictionaries()` 合并计数（`npm run lint:dict`） |
+| 词典分册数 | 8（nav / repo / pr / issue / miscOrganization / miscMarketing / miscActions / explore） | `src/dictionaries/registry.js` |
+| 词典跨分册重复键 | 0 | `npm run lint:dict` |
+| 翻译抽样回归 | 18 条通过 | `npm run lint:i18n` |
+| 版本槽位一致 | 7 槽位（package.json / lock×2 / version.js / CHANGELOG / README / 产物 @version） | `node scripts/check-version-consistency.cjs` |
 | 原型资源数 | 3 个自包含 HTML（prototype / wireframes / app） | `prototype/` |
 | 工作台页面路由 | 5（/ ·/overview ·/coverage ·/dictionary ·/dictionary/manage） | `src/components/navItems.ts` |
 | 代码检查 | 0 error / 0 warning | `npm run lint` |

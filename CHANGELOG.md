@@ -25,9 +25,20 @@
 - **命名归一**：`core/virtualNode.js` → `core/virtualDom/node.js`；`page-monitor/cacheManager.js` → `page-monitor/state.js`（导出 `pageMonitorState`，补齐 `isPageUnloading` 字段，修掉读取未定义字段）；19 处与实际路径不符的 `@file` 头注释统一为 `src/userscript/<路径>`。
 - **UI 去重**：新增 `ui/components/dom.js`（`createSection` / `createItemRow` / `createCheckboxItem` / `createTextItem`），`configUI/renderer.js` 的分区构建与 `perfPanel.js` 的高级统计行改为复用原语。
 
+### Changed（词典治理与门禁补齐 T41）
+- 词典分册清单收敛为单一来源 `src/dictionaries/registry.js`：`common.js`、`index.js`、覆盖率看板、门禁脚本全部按同一份清单工作，新增分册只登记一处，不再出现「文件存在但没接线」或「看板只统计部分分册」。
+- 消除 77 处跨分册重复键：76 处同名重复 + 1 处大小写变体（`Code Review` / `Code review`），全部译文相同（0 处值冲突）。按语义归属重排（导航词归 `nav`、仓库词归 `repo`、Explore 页文案归 `explore`、Codespaces 页的通用词下沉 `miscActions`），去重前后 `mergeAllDictionaries()` 逐键比对一致（仅大小写归一一条）。
+- 删除 `src/dictionaries/codespaces.js`：16 键中 15 键与其它分册重复，剩余 1 条整串错误提示迁入 `miscActions`；删除已无消费者的 `common/misc.js` 门面（registry 直接登记三个子册）。
+- 新增门禁 `npm run lint:dict`：拦未登记分册、跨分册重复键（大小写不敏感）、空值/非字符串词条、词条总数低于基线（`tests/dictionary-baseline.json`）。
+- 新增门禁 `npm run lint:i18n`：用真实 `dictionaryManager` 跑 18 条抽样，锁定精确命中、大小写不敏感、未命中返回 `null`、长文本（>120 字符）不做部分匹配。
+- 版本一致性校验由 3 槽位扩到 7 槽位：新增 `package-lock.json`（含 `packages[""]`）、`README.md` 当前版本行、产物头部 `// @version`。
+- 修复词典管理台完成率恒为 100%：`DictionaryStats` 原先依赖浏览器端字符串扫描（服务端恒 0）且 import 已指向不存在的 `utils.js`，现改为按「待翻译: 」占位口径统计，与覆盖率看板一致。
+- 产物体积 190.41 → 188.47 KB，纳入模块 83 → 82。
+
 ### Removed
 - 用户脚本：`src/userscript/config/elements.js`（死配置）。
-- 工作台：`src/utils/tools/autoUpdater.js`、`src/utils/tools/index.js`、`src/utils/utils.js`、`src/utils/stringUtils.js`、`src/utils/domUtils.js`、`src/utils/urlUtils.js`、`src/utils/string/object.js`。
+- 词典：`src/dictionaries/codespaces.js`、`src/dictionaries/common/misc.js`（门面，registry 取代）。
+- 工作台：`src/utils/tools/stringExtractor.js`（import 断裂且调用的方法从未实现）、`src/utils/tools/autoUpdater.js`、`src/utils/tools/index.js`、`src/utils/utils.js`、`src/utils/stringUtils.js`、`src/utils/domUtils.js`、`src/utils/urlUtils.js`、`src/utils/string/object.js`。
 
 > 本次重构与修复未变更版本号、未发布；待 Next 构建与集成测试在 CI 全绿后按 SemVer 评估发版。
 

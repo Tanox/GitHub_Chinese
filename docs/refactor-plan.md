@@ -330,3 +330,64 @@ build:userscript / test:unit 门禁；单元测试 178 用例全绿。
 **有意不处理**：`translation-core/lifecycle.js` 的 `CLEANUP_INTERVAL_MS = 120000` 与
 `core/virtualDom/constants.js` 同名常量值与语义均不同（前者是定时清理节拍，后者是节点级缓存回收阈值），
 合并会耦合两条独立生命周期。
+
+---
+
+## 11. 参照 Vercel-cn 的脚本重构（2026-12-07）
+
+### 11.1 对照结论：迁移什么、不迁移什么
+
+| Vercel-cn 的做法 | 是否迁移 | 理由 |
+|------------------|----------|------|
+| 全局命名空间 `window.VercelCN` + IIFE 片段 | 否 | 本项目用户脚本与 Next.js 工作台共享 `lib`/`dictionaries`，走 ESM；改 IIFE 会推翻 186 个单测与 T40 的虚拟 DOM 修复 |
+| `scripts/modules.mjs` 手工模块清单 + 顺序拼接 | 否 | 本项目 `moduleGraph.cjs` 已按 import 图拓扑排序并白名单校验，手工清单是退步 |
+| 扁平 28 文件 / 单文件 ≤190 行 | 部分（已达标） | 行数门禁、`@file` 头、目录门面已具备，无需重排目录 |
+| **词典分册清单单一来源** | **是** | 本项目原先 `common.js` 手工维护 import 与展开顺序，新增分册靠人记 |
+| **跨模块重复词条检测** | **是** | 实测 77 处重复键、静默覆盖，无任何门禁拦截 |
+| **词条完整性 / 非法值校验** | **是** | 无校验，空值与「待翻译: 」占位混在成品词典里 |
+| **翻译抽样回归（samples）** | **是** | 186 单测覆盖引擎逻辑，但不覆盖「词典内容本身被改坏」 |
+| **版本槽位集中校验（6 槽位）** | **是** | 原先只查 3 处，产物 `@version`、`README`、`package-lock` 全部漏检 |
+| 语法校验 `new Function` | 否 | `eslint` + `tsc` + `node --test` 已覆盖语法层面 |
+
+### 11.2 词典诊断（实测数字）
+
+| 项 | 结果 |
+|----|------|
+| 词典文件 | 10 个（3 顶层 + 7 个 `common/` 分册）+ `common.js` / `index.js` 两个门面 |
+| 合并键数 | 459（原始键）/ 458（小写去重）→ 存在 1 组大小写变体 |
+| 跨分册重复键 | 77 处：76 同名 + 1 大小写变体（`Code Review` / `Code review`） |
+| 重复键译文差异 | **0 处**（全部逐字相同，可安全去重） |
+| `codespaces.js` | 16 键中 15 键为别册副本，仅 1 条整串错误提示独有 |
+| 词典门禁 | 无（重复 / 未登记 / 非法值 / 总量下降都不拦） |
+
+> 更正：初次扫描把 `miscOrganization` / `miscMarketing` / `miscActions` 判为「孤儿分册（184 键未生效）」，
+> 复核发现 `common/misc.js` 是门面，三个子册由它展开、全部在用。结论改为：门面冗余（可由 registry 取代），
+> 不是孤儿。执行时按修正后结论处理。
+
+### 11.3 实施
+
+| 步骤 | 改动 | 结果 |
+|------|------|------|
+| 1 | 新增 `src/dictionaries/registry.js`：8 个分册登记（group / name / dict），导出 `COMMON_PARTS` / `PAGE_PARTS` / `mergeParts()` | 清单单一来源 |
+| 2 | `common.js` 改为 `mergeParts(COMMON_PARTS)`；`index.js` 的 `translationModule` 由清单生成；`mergeAllDictionaries()` 直接按清单合并 | 两处手工清单清零 |
+| 3 | 按归属优先级（nav > repo > pr > issue > explore > misc* > codespaces）去重 77 键 | explore 125→100，miscOrganization 65→58，miscMarketing 76→47，miscActions 43（+1 迁入） |
+| 4 | 删 `codespaces.js`（16→0，1 条迁入 `miscActions`）与 `common/misc.js` 门面 | 词典文件 10→8 分册 |
+| 5 | 新增 `scripts/check-dictionary.cjs`（`lint:dict`）：未登记分册 / 跨册重复 / 非法词条 / 词条基线 | 458 键、唯一键 458、重复 0 |
+| 6 | 新增 `scripts/check-translation.cjs`（`lint:i18n`）：真实 `dictionaryManager` 跑 18 条抽样 | 精确 / 大小写 / 未命中 / 长文本四类行为锁定 |
+| 7 | `check-version-consistency.cjs` 扩到 7 槽位 | 全部一致 |
+| 8 | `coverage-report.ts` 改用 `DICTIONARY_PARTS`：看板由 3 个粗粒度模块改为 8 个真实分册 | 漏统计消除 |
+| 9 | 修 `DictionaryStats` 完成率恒 100%（服务端无 document，旧逻辑恒 0）并删腐坏的 `stringExtractor.js` | 口径与看板一致 |
+| 10 | `npm run validate` / `npm run test` 纳入 `lint:dict` + `lint:i18n` | CI 自动生效 |
+
+**去重验收方式**：重构前落盘 `.tmp/dict-snapshot-before.json`（459 键），重构后逐键比对，
+仅允许 `Code review → Code Review` 一条白名单归一；其余任何增删改都判失败。
+
+### 11.4 结果与验证
+
+- 词典：8 分册 / 458 键 / 跨册重复 0 / 非法词条 0；产物 190.41 → **188.47 KB**，模块 83 → 82。
+- `src/`：177 文件 / 13124 行 → 175 文件 / 13012 行。
+- 门禁：lint / lint:length / typecheck / lint:dict / lint:i18n / build:userscript / validate（含新检查）/
+  `node --test` 186 用例，全部通过。
+- 版本号未 bump（1.13.35），未发版。
+
+**未采纳**：目录扁平化、IIFE 化、手工模块清单、`new Function` 语法校验（理由见 11.1）。

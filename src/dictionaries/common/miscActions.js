@@ -6,7 +6,6 @@
 export const miscActionsDictionary = {
   // ===== 保存按钮 =====
   Save: '保存',
-  Cancel: '取消',
   Edit: '编辑',
   Delete: '删除',
   Create: '创建',
@@ -31,6 +30,12 @@ export const miscActionsDictionary = {
   'Action required': '需要操作',
   Waiting: '等待中',
   'On hold': '暂停',
+
+  // ===== 错误提示 =====
+  // 页面把 "Uh oh!" 与后续说明作为一整串文本渲染（中间带缩进换行），
+  // 需按整串匹配，单行版本另有词条覆盖
+  'Uh oh!\n\n              There was an error while loading. Please reload this page.':
+    '哎呀！\n\n              加载时发生错误。请重新加载此页面。',
 
   // ===== 其他常见文本 =====
   'About this repository': '关于此仓库',

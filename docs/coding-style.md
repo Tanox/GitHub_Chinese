@@ -39,6 +39,7 @@
 - [17. 安全红线](#17-安全红线)
 - [18. 工具使用](#18-工具使用)
 - [19. 临时文件管理](#19-临时文件管理)
+- [20. 词典归属规则](#20-词典归属规则)
 
 ---
 
@@ -59,7 +60,7 @@ src/                        应用与脚本源码
 ├── components/             工作台组件（服务端外壳 + 'use client' 客户端岛）
 ├── hooks/                  工作台状态 Hook（useCollector 等）
 ├── lib/                    工作台服务端逻辑（采集核心 / 守卫 / SSE / 指标）
-├── dictionaries/           翻译词典数据（common[+common/ 分片]、codespaces、explore）
+├── dictionaries/           翻译词典（registry 分册清单 + common[+common/ 分册] + explore）
 ├── types/                  类型声明（如 puppeteer-core.d.ts）
 ├── userscript/             用户脚本引擎（见 1.2）
 ├── utils/                  双端共用工具（string/、tools/ 分片）
@@ -467,6 +468,35 @@ npm test                # 质量流水线：lint → lint:length → build → t
 CI 发布链路已按本规范对齐：`scripts/extract-release-notes.cjs` 写 `.tmp/release-notes.md`；
 发布包在 `.tmp/release/` 组装，zip 落在 `.tmp/`；`softprops/action-gh-release` 的 `body_path` 与 `files`
 均指向 `.tmp/`。
+
+---
+
+## 20. 词典归属规则
+
+**单一清单**：分册只有 `src/dictionaries/registry.js` 一处登记。合并顺序、覆盖率看板统计、
+门禁校验都读这份清单；新增分册只改这一处 + 新建文件，不再改 `common.js` / `index.js` 的 import 列表。
+
+| 分册 | 收什么 | 不收什么 |
+|------|--------|----------|
+| `common/nav` | 全局导航、搜索、菜单、页脚链接 | 页面专有文案 |
+| `common/repo` | 仓库首页 / 文件页 / 设置页 | 通用动作按钮 |
+| `common/pr` | Pull Request 页专有 | Issue/仓库页共用词 |
+| `common/issue` | Issue 页专有 | 同上 |
+| `common/miscOrganization` | 组织 / 团队 / 计费页面 | 页面营销文案 |
+| `common/miscMarketing` | 首页、产品、解决方案营销区块 | 通用 UI 动作 |
+| `common/miscActions` | 通用动作按钮、状态、错误提示 | 任一页面专有文案 |
+| `explore` | Explore 页专有营销区块 | 其他页面也出现的通用词 |
+
+**硬约束**
+
+1. 同一个键（大小写不敏感）只能出现在一个分册。`npm run lint:dict` 会拦跨册重复；
+   仅大小写不同的变体同样算重复，只保留语义所属分册的那一条。
+2. 键保持页面原文原样（大小写、空格、标点不改），值不得为空或纯空白。
+3. 分册文件 ≤ 200 行（§13）；超出按主题继续拆，拆分后必须在 `registry.js` 登记。
+4. 词条总数有基线（`tests/dictionary-baseline.json`）：只新增不减少；有意合并需
+   `node scripts/check-dictionary.cjs --update` 并说明原因。
+5. `npm run lint:i18n` 用真实 `dictionaryManager` 跑 18 条抽样，锁住精确命中、大小写不敏感、
+   未命中返回 `null`、长文本不做部分匹配四类行为。
 
 ---
 

@@ -1,6 +1,6 @@
 # 项目任务清单（Task Registry）
 
-> 版本：**v1.13.35** ｜ 更新日期：2026-12-04 ｜ 单一来源：`docs/tasks.md`
+> 版本：**v1.13.35** ｜ 更新日期：2026-12-07 ｜ 单一来源：`docs/tasks.md`
 > 本文件**仅登记未完成任务**；已交付任务一律归档至 [`docs/tasks-done.md`](./tasks-done.md)（含里程碑索引与验收留痕）。
 
 ---
@@ -14,6 +14,7 @@ _暂无未完成任务。_
 > **2026-11-07 核对（v1.13.31）**：全量扫描 `docs/` 后确认——① 无已完成任务待迁移（v1.13.28 全量代码审查交付已归档至 `tasks-done.md`）；② Open 清单为空，无剩余任务待推进；③ 顺手修正审查模板（`code-review/CHECKLIST.md` / `STANDARDS.md`）中失真的函数行数阈值（100 → 150 有效行）与失效章节号（§5.6/§5.8 → 实况 §13 与 ESLint 配置）。
 > **2026-12-04 重构交付（v1.13.35）**：REF-1~REF-8 在分支 `refactor/structural-cleanup` 全量执行完成并已归档至 `tasks-done.md`；方案与实施偏差见 [refactor-plan.md](./refactor-plan.md) §9。最终实测 177 文件 / 14902 行 / 83 模块 / 190.74 KB，178 单测全绿。Open 清单清零。
 > **2026-12-04 缺陷修复（T40，未发版）**：修复「脚本导致 GitHub 页面加载不完全」——`translateElement` 改为只改写直接文本节点的 `nodeValue`（不再摘除/回插子元素），隐藏判定换 `Element.checkVisibility()`，容器跳过内容指纹，Trie 部分匹配加 120 字符上限。新增 `tests/element-translator.test.mjs` 8 用例，全量 186 用例全绿，产物 191.36 KB。Open 清单仍为空。
+> **2026-12-07 重构交付（T41，未发版）**：参照 `Vercel-cn` 的清单化与校验体系治理词典——分册清单收敛到 `registry.js`，消除 77 处跨分册重复键（去重前后逐键一致），删 `codespaces.js` 与 `misc.js` 门面，新增 `lint:dict` / `lint:i18n` 门禁，版本校验 3 → 7 槽位，修复词典管理台完成率恒 100%。产物 188.47 KB / 82 模块 / 186 单测全绿。Open 清单清零，详见 `tasks-done.md`。
 
 ---
 
