@@ -19,6 +19,8 @@ export const translationCore = {
 
   init() {
     try {
+      // 向 core 层注入词典恢复能力：core 只持有钩子，不感知词典实现
+      ErrorHandler.registerDictionaryRecovery(() => dictionaryManager.init());
       dictionaryManager.init();
       this.unloadHandler = setupPageUnloadHandler(this);
       this.cacheCleanupTimer = startCacheCleanupTimer(this);

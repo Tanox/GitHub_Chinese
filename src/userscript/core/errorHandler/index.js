@@ -16,7 +16,12 @@ import {
   BATCH_DELAY_FALLBACK_MS,
 } from './constants.js';
 import { recoveryManager } from './recovery.js';
-import { dictionaryManager } from '../../translation-core/dictionaryManager.js';
+
+/**
+ * 词典紧急恢复钩子：由上层（translation-core）在装配时注册，避免 core 反向依赖业务层
+ * @type {null | (() => void)}
+ */
+let dictionaryRecoveryFn = null;
 
 export const ErrorHandler = {
   // 错误计数器
@@ -105,6 +110,14 @@ export const ErrorHandler = {
   },
 
   /**
+   * 注册词典紧急恢复钩子（由 translation-core 装配时注入，core 层不感知词典实现）
+   * @param {() => void} fn - 词典重建函数
+   */
+  registerDictionaryRecovery(fn) {
+    dictionaryRecoveryFn = typeof fn === 'function' ? fn : null;
+  },
+
+  /**
    * 处理错误溢出
    * @param {string} type - 错误类型
    * @param {number} count - 当前错误计数
@@ -132,11 +145,15 @@ export const ErrorHandler = {
         );
         break;
       case this.ERROR_TYPES.DICTIONARY:
-        // 词典恢复是独立入口，不复用 translationCore.init()（后者会重复挂载卸载钩子与定时器）
-        try {
-          dictionaryManager.init();
-        } catch (error) {
-          console.error('[GitHub 中文翻译] 词典紧急恢复失败:', error);
+        // 词典恢复由上层注册的钩子执行：不复用 translationCore.init()（后者会重复挂载卸载钩子与定时器）
+        if (typeof dictionaryRecoveryFn === 'function') {
+          try {
+            dictionaryRecoveryFn();
+          } catch (error) {
+            console.error('[GitHub 中文翻译] 词典紧急恢复失败:', error);
+          }
+        } else if (CONFIG.debugMode) {
+          console.warn('[GitHub 中文翻译] 词典恢复钩子未注册，跳过词典紧急恢复');
         }
         break;
       case this.ERROR_TYPES.NETWORK:
