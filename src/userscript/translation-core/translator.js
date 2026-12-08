@@ -10,6 +10,7 @@ import { pageModeDetector } from '../core/pageModeDetector.js';
 import { dictionaryManager } from './dictionaryManager.js';
 import { elementSelector } from './elementSelector.js';
 import { elementTranslator } from './elementTranslator/index.js';
+import { contentTranslator } from './contentTranslator.js';
 import { performanceMonitor } from './performanceMonitor.js';
 import { processElementsInBatches } from './batchProcessor.js';
 
@@ -95,6 +96,8 @@ export async function translate(targetElements = null) {
         if (CONFIG.debugMode) {
           console.log('[GitHub 中文翻译] 没有找到需要翻译的元素');
         }
+        // 界面元素可能为 0，但 README / 文件正文仍在，内容翻译不能跟着跳过
+        contentTranslator.translate(Array.isArray(targetElements) ? targetElements : null);
         performanceMonitor.logPerformanceData();
         resolve();
         return;
@@ -102,6 +105,8 @@ export async function translate(targetElements = null) {
 
       processElementsInBatches(elements, () => pageModeDetector.getCurrentPageModeConfig())
         .then(() => {
+          // 界面文案翻译完成后再做正文补译：正文文本节点与界面选择器不重叠，串行更易排查
+          contentTranslator.translate(Array.isArray(targetElements) ? targetElements : null);
           finishPerformance();
           resolve();
         })
