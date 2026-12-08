@@ -1,6 +1,9 @@
 /.trae/*
 !/.trae/skills/
 /.vscode
+# IDE 配置目录：本地保留，不入库（.workbuddy 为指向 .codebuddy 的软链接）
+/.codebuddy
+/.workbuddy
 /node_modules
 # /build  <- 允许追踪源码
 # /test   <- 允许追踪调试脚本

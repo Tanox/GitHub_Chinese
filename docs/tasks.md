@@ -39,6 +39,8 @@ Wiki 已启用（`has_wiki: true`），但 `.wiki.git` 只有在网页端「Crea
 
 > **2026-12-08 入口按钮可拖动（T51，v1.17.0）**：右下角脚本入口按钮原本固定 `right/bottom`，挡住页面内容也挪不开。新增 `ui/configUI/dragController.js`（84 行）：pointer 事件的按下/移动/抬起三段式拖拽，位移 >4px 才算拖动；位置存 `localStorage`（`github-i18n-floating-button-position`，视口坐标），刷新与切页后恢复；`clampToViewport()` 按实测尺寸夹取并留 8px 边距，拖到屏幕外自动贴边、窗口 resize 再夹一次；触边重算抓取偏移避免回拖「黏住」；拖动结束抑制一次 click，松手不会误开配置面板。`bootstrap.js` 改为先挂载再恢复位置、再绑定拖动，CSS 补 `cursor: grab` / `touch-action: none` / 拖动态关掉 hover 缩放与过渡。新增 `tests/floating-button-drag.test.mjs` 4 用例，212 单测全绿，修好了 `finishPress` 依赖 `getBoundingClientRect` 在无布局环境返回 0 的问题（改取样式值）。真实鼠标拖拽实测：右下角 → (275,174)，越界夹取、刷新恢复、单击开面板、拖动不误触全部通过，产物 238.46 KB。详见 `tasks-done.md`。
 
+> **2026-12-08 根目录清理（T52，未发版）**：用户要求清理根目录冗余文件。用项目自带 `npm run clean:tmp` 清空 `.tmp/`（4.0 MB / 657 项，含 75 个采集工具 `mkdtemp` 残留的 `gh-i18n-ct-*` 目录、178 个 `.log`、87 个调试脚本），删除 `.next/`（66.9 MB 构建缓存）与 `.playwright-cli/`（3 个 9 月旧快照）；另把 IDE 配置目录 `/.codebuddy`、`/.workbuddy` 补进 `.gitignore` 并 `git rm --cached -r .codebuddy`（14 个 memory 文件取消跟踪，本地与历史均保留）。保留 `node_modules`、已入库的 `build/`、`data/` 与唯一的 `GitHub_Chinese.code-workspace`。清理后根目录 15 个目录 + 19 个配置文件，`git status` 干净。详见 `tasks-done.md`。
+
 ---
 
 > 登记格式：`- [ ] **编号** 任务描述 ｜ 优先级 ｜ 状态`。任务完成后从本清单移除，并在 `docs/tasks-done.md` 补一条交付记录。
