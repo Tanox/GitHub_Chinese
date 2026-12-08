@@ -1,4 +1,16 @@
 # Changelog
+## [1.17.0] - 2026-12-08
+
+### Added（右下角入口按钮可自由拖动）
+- 入口按钮此前固定在 `right/bottom`，挡住内容也没法挪。新增 `ui/configUI/dragController.js`：`pointerdown/move/up` 三段式拖拽，位移超过 4px 才进入拖动，避免手抖把点击判成拖动；拖动中加 `github-i18n-dragging` 类，光标变 `grabbing` 并关掉 hover 缩放与过渡，位置跟手不卡顿。
+- 位置持久化到 `localStorage`（键 `github-i18n-floating-button-position`，存视口坐标 `left/top`），刷新、切页都回到原位；隐私模式或存储不可用时静默降级，仅本次会话生效。
+- 边界约束：`clampToViewport()` 按按钮实测尺寸夹取，四周留 8px 余量，拖到屏幕外会被贴边；窗口 resize 时再次夹取，不会把按钮留在视口之外。触边后会重算抓取偏移，往回拖不会「黏住不动」。
+- 拖动结束时抑制一次 click，松手不会被判成点击而弹出配置面板；单击仍正常打开。
+
+### Verified（真实拖拽 + jsdom 回归）
+- 登录态 GitHub 页面注入 1.17.0 产物，真实鼠标拖拽实测：按钮从右下角 (1177, 845) 拖到 (275, 174)，`style.left/top` 与 `localStorage` 同步写入；拖到视口外被夹到 (1177, 845)（= 1237−52−8 / 905−52−8）；刷新后按记录恢复；拖动后单击能正常打开配置面板，拖动松手不误触。
+- 新增 `tests/floating-button-drag.test.mjs` 4 用例（坐标夹取、拖动写入并抑制一次点击、刷新恢复与越界回弹、无记录保持默认定位）；212 单测全绿，行数门禁、词典、翻译抽样、Prettier、ESLint 通过。
+
 ## [1.16.2] - 2026-12-08
 
 ### Fixed（仓库页顶部菜单与许可证串漏翻）

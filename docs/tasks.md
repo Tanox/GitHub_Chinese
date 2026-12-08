@@ -1,6 +1,6 @@
 # 项目任务清单（Task Registry）
 
-> 版本：**v1.16.2** ｜ 更新日期：2026-12-08 ｜ 单一来源：`docs/tasks.md`
+> 版本：**v1.17.0** ｜ 更新日期：2026-12-08 ｜ 单一来源：`docs/tasks.md`
 > 本文件**仅登记未完成任务**；已交付任务一律归档至 [`docs/tasks-done.md`](./tasks-done.md)（含里程碑索引与验收留痕）。
 
 ---
@@ -36,6 +36,8 @@ Wiki 已启用（`has_wiki: true`），但 `.wiki.git` 只有在网页端「Crea
 
 > **2026-12-08 全功能审查与修复（T49，v1.16.1）**：用户要求「审查项目所有功能是否正常」后接「修复所有问题」。审查结论：版本 7 槽位、行数门禁、词典、lint/prettier/tsc、208 单测、userscript 与 Next.js 构建、最近 5 次 CI 全绿、Release 资产可下载。发现并修复 8 类缺陷——① 仓库名被部分匹配拆词（`JD-Auction-Search` → 「JD-Auction-搜索」、`SmartHomeQuote` → 「Smart首页Quote」、仓库名 `Name` → 「名称」），新增 `identifierGuard.js` 统一识别斜杠/连字符/驼峰标识符，元素层面对 `itemprop="name codeRepository"` 直接跳过；② `TypeScript` 被 `Type` 拆成「型Script」，堵住纯字母键的无边界退化匹配；③ 更新行 `Updated <relative-time>` 不翻或「更新d」，补 `div.f6`/`relative-time` 选择器与 `updated-date`/`full-date` 模板，并让整串模板先于逐点匹配；④ 元素缓存死锁（`Previous`/`Achievements` 永不翻），缓存改带文本快照；⑤ `checkVisibility` 的 `checkOpacity` 误杀下拉弹层；⑥ 「按需展开」内容不触发翻译（`mutationAnalyzer` default 恒 false），新增 `elementTextProbe.js` 文本探针；⑦ 词条 548 → 600（语言名自映射 16 条、许可证 3 条、编辑表单 8 条、筛选下拉 10 条、分页与状态 6 条等）；⑧ 版本槽位与文档同步（1.16.0 → 1.16.1）。真实登录态实测 30 个仓库名、语言名原样，更新行与表单文案全中文；208 单测全绿，产物 231.96 KB。详见 `tasks-done.md`。
 > **2026-12-08 仓库页顶部菜单补译（T50，v1.16.2）**：用户第八张截图，仓库页 tab 栏 `Code / Issues / Pull requests / Agents / Actions / Projects / Wiki / Security and quality / Insights / Settings` 仍是英文。注入产物实测定位到 4 个具体原因——① `Actions` 词条被写成自映射 `Actions: 'Actions'`，等于没翻；② `Agents`（Copilot 智能体入口）无词条；③ `Security and quality` 没有整串词条，被 Trie 拆成「安全 and quality」；④ 许可证串含连字符，被标识符保护挡住部分匹配（`GPL-2.0 license` 一直英文）。处置：`Actions` → 操作、新增 `Agents` → 智能体与 `Security and quality` → 安全与质量整串；补 `Apache-2.0 license` / `GPL-2.0 license` / `GPL-3.0 license` / `AGPL-3.0 license` / `BSD-3-Clause license` / `MPL-2.0 license` 六条整串，`MIT license` 由既有 `MIT License` 经大小写不敏感查询覆盖（避免重复键）。登录态仓库页实测 14 项菜单与次级标签全部中文（`README` 按惯例保留原文），208 单测全绿，词典 600 → 608，产物 232.41 KB。详见 `tasks-done.md`。
+
+> **2026-12-08 入口按钮可拖动（T51，v1.17.0）**：右下角脚本入口按钮原本固定 `right/bottom`，挡住页面内容也挪不开。新增 `ui/configUI/dragController.js`（84 行）：pointer 事件的按下/移动/抬起三段式拖拽，位移 >4px 才算拖动；位置存 `localStorage`（`github-i18n-floating-button-position`，视口坐标），刷新与切页后恢复；`clampToViewport()` 按实测尺寸夹取并留 8px 边距，拖到屏幕外自动贴边、窗口 resize 再夹一次；触边重算抓取偏移避免回拖「黏住」；拖动结束抑制一次 click，松手不会误开配置面板。`bootstrap.js` 改为先挂载再恢复位置、再绑定拖动，CSS 补 `cursor: grab` / `touch-action: none` / 拖动态关掉 hover 缩放与过渡。新增 `tests/floating-button-drag.test.mjs` 4 用例，212 单测全绿，修好了 `finishPress` 依赖 `getBoundingClientRect` 在无布局环境返回 0 的问题（改取样式值）。真实鼠标拖拽实测：右下角 → (275,174)，越界夹取、刷新恢复、单击开面板、拖动不误触全部通过，产物 238.46 KB。详见 `tasks-done.md`。
 
 ---
 
