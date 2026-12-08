@@ -67,6 +67,33 @@ test('普通文本与仓库名不被模板误伤', () => {
   assert.equal(translateByPattern('Create new repository'), null);
 });
 
+test('相对时间与更新提示走模板', () => {
+  assert.equal(translateByPattern('Updated 7 minutes ago'), '更新于 7 分钟前');
+  assert.equal(translateByPattern('Updated 1 hour ago'), '更新于 1 小时前');
+  assert.equal(translateByPattern('Updated just now'), '刚刚更新');
+  assert.equal(translateByPattern('3 days ago'), '3 天前');
+});
+
+test('占位提示按词典改写 placeholder 属性', async () => {
+  const { translatePlaceholders } =
+    await import('../src/userscript/translation-core/placeholderTranslator.js');
+  const body = dom.window.document.body;
+  const input = dom.window.document.createElement('input');
+  input.setAttribute('placeholder', 'Find a repository…');
+  const other = dom.window.document.createElement('input');
+  other.setAttribute('placeholder', 'user/repo name');
+  body.appendChild(input);
+  body.appendChild(other);
+
+  assert.equal(translatePlaceholders(body), 1);
+  assert.equal(input.getAttribute('placeholder'), '查找仓库…');
+  assert.equal(other.getAttribute('placeholder'), 'user/repo name');
+});
+
+test('Starred 精确命中，不再被拆成「星标red」', () => {
+  assert.equal(dictionaryManager.getTranslatedText('Starred'), '星标');
+});
+
 test('词典查询对模板文案生效，且词典精确命中优先', () => {
   assert.equal(
     dictionaryManager.getTranslatedText('12,894 contributions in the last year'),

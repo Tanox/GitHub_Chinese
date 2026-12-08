@@ -11,8 +11,20 @@ import { dictionaryManager } from './dictionaryManager.js';
 import { elementSelector } from './elementSelector.js';
 import { elementTranslator } from './elementTranslator/index.js';
 import { contentTranslator } from './contentTranslator.js';
+import { translatePlaceholders } from './placeholderTranslator.js';
 import { performanceMonitor } from './performanceMonitor.js';
 import { processElementsInBatches } from './batchProcessor.js';
+
+/** 占位提示不在文本节点里，按本次翻译范围单独扫一遍 */
+function runPlaceholderTranslation(targetElements) {
+  if (Array.isArray(targetElements)) {
+    targetElements.forEach((root) => {
+      if (root && typeof root.querySelectorAll === 'function') translatePlaceholders(root);
+    });
+    return;
+  }
+  translatePlaceholders(document);
+}
 
 /** 翻译完成后统一记录性能数据 */
 function finishPerformance() {
@@ -98,6 +110,7 @@ export async function translate(targetElements = null) {
         }
         // 界面元素可能为 0，但 README / 文件正文仍在，内容翻译不能跟着跳过
         contentTranslator.translate(Array.isArray(targetElements) ? targetElements : null);
+        runPlaceholderTranslation(targetElements);
         performanceMonitor.logPerformanceData();
         resolve();
         return;
@@ -107,6 +120,7 @@ export async function translate(targetElements = null) {
         .then(() => {
           // 界面文案翻译完成后再做正文补译：正文文本节点与界面选择器不重叠，串行更易排查
           contentTranslator.translate(Array.isArray(targetElements) ? targetElements : null);
+          runPlaceholderTranslation(targetElements);
           finishPerformance();
           resolve();
         })

@@ -104,6 +104,20 @@ export const navDictionary = {
   'GitHub profile guide': 'GitHub 个人资料指南',
   Community: '社区',
 
+  // ===== 仓库列表（repositories 页） =====
+  Starred: '星标',
+  'Edit profile': '编辑个人资料',
+  'Change your avatar': '更换头像',
+  Other: '其他',
+  Type: '类型',
+  Language: '语言',
+  Sort: '排序',
+  'Find a repository…': '查找仓库…',
+  'Find a repository...': '查找仓库...',
+  'GNU General Public License v2.0': 'GNU 通用公共许可证 v2.0',
+  'GNU General Public License': 'GNU 通用公共许可证',
+  'MIT License': 'MIT 许可证',
+
   // ===== 搜索 =====
   'Search or jump to...': '搜索或跳转到...',
   Search: '搜索',
