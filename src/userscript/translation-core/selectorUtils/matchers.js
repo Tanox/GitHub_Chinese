@@ -45,9 +45,11 @@ export function isHiddenElement(element) {
   // checkVisibility 是浏览器内建判定，走渲染树的可见性缓存；
   // 旧实现对每个候选元素调用 getComputedStyle，数千元素会强制反复样式计算，
   // 主线程被占满后 GitHub 的懒加载与骨架屏替换无法完成（页面看起来没加载完）
+  // 注意不要传 checkOpacity：GitHub 的下拉弹层用 opacity 淡入，
+  // 动画期间元素被判「隐藏」后就不再翻（SelectMenu 一直停在英文）
   if (typeof element.checkVisibility === 'function') {
     try {
-      return !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+      return !element.checkVisibility({ checkVisibilityCSS: true });
     } catch (_error) {
       // 参数不被支持时回退到样式判定
     }

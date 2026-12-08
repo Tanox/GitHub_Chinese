@@ -6,6 +6,7 @@ import { CONFIG } from '../../config/index.js';
 import { pageAnalyzer } from '../pageAnalyzer.js';
 import { PAGE_MODE_THRESHOLDS } from './constants.js';
 import { isElementIgnored, isElementImportant } from './elementChecker.js';
+import { containsTranslatableText } from './elementTextProbe.js';
 
 export function isMutationContentRelated(mutation, pageMode) {
   try {
@@ -67,7 +68,12 @@ export function isMutationContentRelated(mutation, pageMode) {
                   element.classList.contains('search-match')
                 );
               default:
-                return false;
+                // profile / dashboard / settings / explore 等：内容常按需展开
+                // （更多仓库、折叠的编辑资料表单），只要新增节点里有可翻译文本就放行
+                return containsTranslatableText(
+                  element,
+                  pageAnalyzer.getMinTextLengthByPageMode(pageMode),
+                );
             }
           }
           return true;

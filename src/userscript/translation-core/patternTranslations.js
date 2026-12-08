@@ -7,7 +7,8 @@
  *   只把匹配到的整串文本替换成中文模板，变量原样回填。
  *   识别与回填用的规则表在 patternRules.js。
  */
-import { PATTERN_RULES, formatMonthDay } from './patternRules.js';
+import { PATTERN_RULES } from './patternRules.js';
+import { formatMonthDay } from './patternDates.js';
 
 export { formatMonthDay };
 

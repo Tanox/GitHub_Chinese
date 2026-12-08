@@ -69,7 +69,9 @@ export const partialTranslator = {
           matches: wordMatches.length,
           regex: wordRegex,
         });
-      } else {
+      } else if (/[^\w\s-]/.test(key)) {
+        // 只有含符号的键（C++、.NET、Node.js）才允许退化成无边界匹配；
+        // 纯字母词退化会把 "TypeScript" 里的 "Type" 拆成「型Script」
         const nonWordRegexKey = `nonword_${key}`;
         let nonWordRegex;
 

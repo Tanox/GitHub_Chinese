@@ -39,7 +39,10 @@ export const elementTranslator = {
       return false;
     }
 
-    if (elementSelector.elementCache.has(element)) {
+    // 缓存带文本快照：GitHub 是 React 页面，元素首次出现时文本可能还是占位或空，
+    // 若无条件缓存会永久跳过后续写回的真实文案（"Previous"、"Achievements" 就这么漏的）
+    const cached = elementSelector.elementCache.get(element);
+    if (cached && cached.text === element.textContent) {
       return false;
     }
 
@@ -61,6 +64,12 @@ export const elementTranslator = {
     // 留下 "Contribution 设置" 这种半翻结果，反而比不翻更糟。
     if (onlyText && textNodes.length > 1) {
       hasTranslation = this.translateMergedText(textNodes, minLength);
+    }
+
+    // 含子元素时先试整串模板：`Updated <relative-time>Dec 8, 2026</relative-time>` 这类
+    // 句子若先走逐点匹配，"Updated" 会被 "Update" 词条拆成「更新d」，整串模板就再没机会
+    if (!hasTranslation && element.childElementCount > 0) {
+      hasTranslation = this.translatePatternWithChildren(element);
     }
 
     // 仅处理直接文本子节点：子元素本身也在候选集中，由选择器单独命中
@@ -96,7 +105,7 @@ export const elementTranslator = {
       virtualDomManager.markElementAsTranslated(element);
     }
 
-    elementSelector.elementCache.set(element, true);
+    elementSelector.elementCache.set(element, { text: element.textContent });
 
     return hasTranslation;
   },

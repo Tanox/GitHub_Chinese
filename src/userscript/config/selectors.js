@@ -8,7 +8,11 @@ export const selectorsConfig = {
     'h1, h2, h3, h4, h5, h6',
     'p, span, a, button',
     'label, strong, em',
-    'li, td, th',
+    'li, td, th, option',
+    // 仓库卡片的元信息行（div.f6 内含「Updated <relative-time>」等），不是 span/p 包裹
+    'div.f6',
+    // GitHub 的相对时间组件：「Updated <relative-time>Dec 8, 2026</relative-time>」
+    'relative-time',
     '.btn, .button',
     '.link, .text',
     '.nav-item, .menu-item',

@@ -71,7 +71,41 @@ test('相对时间与更新提示走模板', () => {
   assert.equal(translateByPattern('Updated 7 minutes ago'), '更新于 7 分钟前');
   assert.equal(translateByPattern('Updated 1 hour ago'), '更新于 1 小时前');
   assert.equal(translateByPattern('Updated just now'), '刚刚更新');
+  assert.equal(translateByPattern('Updated yesterday'), '更新于昨天');
+  assert.equal(translateByPattern('Updated last week'), '更新于上周');
+  assert.equal(translateByPattern('Updated Nov 30, 2026'), '更新于 2026 年 11 月 30 日');
+  assert.equal(translateByPattern('Updated December 8, 2026'), '更新于 2026 年 12 月 8 日');
+  assert.equal(translateByPattern('Nov 30, 2026'), '2026 年 11 月 30 日');
+  assert.equal(translateByPattern('yesterday'), '昨天');
   assert.equal(translateByPattern('3 days ago'), '3 天前');
+});
+
+test('语言名不会被短词条拆开', () => {
+  assert.equal(dictionaryManager.getTranslatedText('TypeScript'), 'TypeScript');
+  assert.equal(dictionaryManager.getTranslatedText('JavaScript'), 'JavaScript');
+  assert.equal(dictionaryManager.getTranslatedText('Dart'), 'Dart');
+  // 短词条 Type 本身照常翻译（筛选按钮）
+  assert.equal(dictionaryManager.getTranslatedText('Type'), '类型');
+});
+
+test('仓库名与标识符不被拆词翻译', () => {
+  assert.equal(dictionaryManager.getTranslatedText('JD-Auction-Search'), null);
+  assert.equal(dictionaryManager.getTranslatedText('SmartHomeQuote'), null);
+  assert.equal(dictionaryManager.getTranslatedText('DNS_Shield'), null);
+  assert.equal(dictionaryManager.getTranslatedText('my-service-dashboard'), null);
+  // 普通界面文案仍走部分匹配
+  assert.equal(dictionaryManager.getTranslatedText('Repositories'), '仓库');
+});
+
+test('许可证整串命中，不再残留 Public', () => {
+  assert.equal(
+    dictionaryManager.getTranslatedText('GNU Affero General Public License v3.0'),
+    'GNU Affero 通用公共许可证 v3.0',
+  );
+  assert.equal(
+    dictionaryManager.getTranslatedText('GNU General Public License v3.0'),
+    'GNU 通用公共许可证 v3.0',
+  );
 });
 
 test('占位提示按词典改写 placeholder 属性', async () => {

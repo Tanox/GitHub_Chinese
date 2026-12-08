@@ -7,53 +7,10 @@
  *   「7 minutes ago」之前，否则前半截会被吞掉。
  */
 
-/** 月份全称与缩写 → 中文月份数字 */
-const MONTH_NUMBERS = {
-  jan: 1,
-  january: 1,
-  feb: 2,
-  february: 2,
-  mar: 3,
-  march: 3,
-  apr: 4,
-  april: 4,
-  may: 5,
-  jun: 6,
-  june: 6,
-  jul: 7,
-  july: 7,
-  aug: 8,
-  august: 8,
-  sep: 9,
-  september: 9,
-  oct: 10,
-  october: 10,
-  nov: 11,
-  november: 11,
-  dec: 12,
-  december: 12,
-};
-
-const MONTH_NAMES = Object.keys(MONTH_NUMBERS).join('|');
+import { MONTH_NAMES, monthNumber, formatMonthDay, formatFullDate } from './patternDates.js';
 
 /** 英文类数字串：可含千分位逗号 */
 const NUM = '[\\d,]+';
-
-/** 日期里常见的序数后缀去掉后只留数字 */
-function dayNumber(raw) {
-  return String(raw).replace(/(st|nd|rd|th)$/i, '');
-}
-
-/** 「Dec 3」「December 3rd」→「12 月 3 日」；无法识别返回 null */
-export function formatMonthDay(text) {
-  const m = new RegExp(`^(${MONTH_NAMES})\\s+(\\d{1,2})(?:st|nd|rd|th)?$`, 'i').exec(
-    String(text).trim(),
-  );
-  if (!m) return null;
-  const month = MONTH_NUMBERS[m[1].toLowerCase()];
-  if (!month) return null;
-  return `${month} 月 ${dayNumber(m[2])} 日`;
-}
 
 /** 英文时间单位的单复数 → 中文 */
 const TIME_UNITS = {
@@ -67,6 +24,26 @@ const TIME_UNITS = {
 };
 
 const TIME_UNIT_NAMES = Object.keys(TIME_UNITS).join('|');
+
+/** 词级相对时间（GitHub 更早的记录不再给数字，只给这些词） */
+const RELATIVE_WORDS = {
+  yesterday: '昨天',
+  today: '今天',
+  'last week': '上周',
+  'last month': '上个月',
+  'last year': '去年',
+  'just now': '刚刚',
+};
+
+const RELATIVE_WORD_NAMES = Object.keys(RELATIVE_WORDS)
+  .map((w) => w.replace(/ /g, '\\s+'))
+  .join('|');
+
+/** 取出词级相对时间的中文写法（键里的空格允许任意空白） */
+function relativeWord(raw) {
+  const key = String(raw).toLowerCase().replace(/\s+/g, ' ').trim();
+  return RELATIVE_WORDS[key] || null;
+}
 
 /** 相对时间短语：7 minutes ago → 7 分钟前；Updated 1 hour ago → 更新于 1 小时前 */
 function relativeTime(match, amountIndex, unitIndex) {
@@ -110,7 +87,7 @@ export const PATTERN_RULES = [
     name: 'month-and-year',
     re: new RegExp(`^(${MONTH_NAMES})\\s+(\\d{4})$`, 'i'),
     build: (m) => {
-      const month = MONTH_NUMBERS[m[1].toLowerCase()];
+      const month = monthNumber(m[1]);
       return month ? `${m[2]} 年 ${month} 月` : null;
     },
   },
@@ -145,13 +122,39 @@ export const PATTERN_RULES = [
     },
   },
   {
+    name: 'updated-date',
+    re: new RegExp(`^Updated\\s+(${MONTH_NAMES})\\s+(\\d{1,2})(?:st|nd|rd|th)?,\\s*(\\d{4})$`, 'i'),
+    build: (m) => {
+      const date = formatFullDate(m[1], m[2], m[3]);
+      return date ? `更新于 ${date}` : null;
+    },
+  },
+  {
+    name: 'full-date',
+    re: new RegExp(`^(${MONTH_NAMES})\\s+(\\d{1,2})(?:st|nd|rd|th)?,\\s*(\\d{4})$`, 'i'),
+    build: (m) => formatFullDate(m[1], m[2], m[3]),
+  },
+  {
     name: 'updated-just-now',
     re: /^Updated\s+just\s+now$/i,
     build: () => '刚刚更新',
   },
   {
+    name: 'updated-relative-word',
+    re: new RegExp(`^Updated\\s+(${RELATIVE_WORD_NAMES})$`, 'i'),
+    build: (m) => {
+      const word = relativeWord(m[1]);
+      return word ? `更新于${word}` : null;
+    },
+  },
+  {
     name: 'relative-time',
     re: new RegExp(`^(\\d+)\\s*(${TIME_UNIT_NAMES})s?\\s*ago$`, 'i'),
     build: (m) => relativeTime(m, 1, 2),
+  },
+  {
+    name: 'relative-word',
+    re: new RegExp(`^(${RELATIVE_WORD_NAMES})$`, 'i'),
+    build: (m) => relativeWord(m[1]),
   },
 ];

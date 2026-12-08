@@ -100,6 +100,12 @@ export const elementSelector = {
       return false;
     }
 
+    // 仓库名是标识符，整串保留原文：仓库名可能就是一个普通英文单词（如 "Name"），
+    // 一旦被词条精确命中就会变成「名称」，比拆词更荒谬
+    if (element.getAttribute('itemprop') === 'name codeRepository') {
+      return false;
+    }
+
     if (hasSkipId(element.id)) {
       return false;
     }
