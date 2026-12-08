@@ -4,6 +4,8 @@
  * @description 负责浮动入口按钮注入、用户脚本菜单注册与清理
  */
 
+import { makeDraggable, restoreDragPosition } from './dragController.js';
+
 /** 浮动按钮元素 ID（语义化，便于脚本选取与测试定位） */
 export const FLOATING_BUTTON_ID = 'github-i18n-floating-button';
 
@@ -26,7 +28,8 @@ const FLOATING_BUTTON_STYLES = `
   font-size: 20px;
   font-weight: 600;
   line-height: 1;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
   z-index: 2147483646;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
   transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
@@ -35,6 +38,11 @@ const FLOATING_BUTTON_STYLES = `
   transform: scale(1.08);
   background: #2ea44f;
   color: #ffffff;
+}
+#${FLOATING_BUTTON_ID}.github-i18n-dragging {
+  cursor: grabbing;
+  transform: none;
+  transition: none;
 }
 #${FLOATING_BUTTON_ID}:focus-visible {
   outline: 2px solid #3fb950;
@@ -75,9 +83,21 @@ export const configBootstrap = {
     button.title = '打开 GitHub 中文翻译设置';
     button.setAttribute('aria-label', '打开 GitHub 中文翻译设置');
     button.textContent = '中';
-    button.addEventListener('click', onClick);
 
     document.body.appendChild(button);
+
+    // 先恢复上次拖动后的位置，再绑定拖动；点击回调要能区分「拖动结束」与「真点击」
+    restoreDragPosition(button);
+    const isDragClick = makeDraggable(button);
+    button.addEventListener('click', (event) => {
+      if (isDragClick()) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      onClick(event);
+    });
+
     return button;
   },
 
