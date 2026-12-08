@@ -185,7 +185,7 @@ AI 引擎抽取内容时偏好「标题即问题、段首即答案、事实可�
 
 | 指标 | 优化前 | 优化后 | 说明 |
 |------|--------|--------|------|
-| description | 151 字中文单语 | **223 字符**，中英双语 + 开源属性 + 交付形态 | 已通过 REST `PATCH /repos` 生效 |
+| description | 151 字中文单语 | **217 字符**，中英双语 + 开源属性 + 交付形态 | 2026-12-08 复核发现首批 `PATCH /repos` 写入被终端编码破坏：中文全部落成 `?`，因长度恰好仍是 223 字符，长度校验没拦住。已改用 node `fetch` + `charset=utf-8` 重写并逐字核对 |
 | Topics | 13 个 | **20 个**（新增 `github-chinese` / `chinese-translation` / `github-ui` / `offline-translation` / `ui-translation` / `browser-userscript` / `userscripts`） | `PUT /repos/.../topics` 生效 |
 | Wiki | 关闭 | **已启用**（`has_wiki: true`） | 首个页面需网页端「Create the first page」，之后可 clone `.wiki.git` 批量维护 |
 | Release 合格率 | 0 / 7（空说明或失效链接） | 0 / 7，**文案已备**（[releases/history.md](releases/history.md)） | Release 写入无 API，需网页逐条 Edit release |

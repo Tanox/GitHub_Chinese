@@ -6,6 +6,10 @@
 - 站点 canonical 修正：`src/app/layout.tsx`、`src/app/robots.ts`、`src/app/sitemap.ts` 的 `NEXT_PUBLIC_SITE_URL` 兜底值由已返回 404 的 `https://tanox.github.io/GitHub_Chinese` 改为 Pages 实际绑定的自定义域名 `https://github.ewuse.com`，`metadataBase`、`sitemap.xml`、`robots.txt` 不再指向死链；`docs/development.md` 环境变量示例同步。
 - 用户脚本产物按新脚本头重建，`@namespace` / `@updateURL` / `@downloadURL` / `@homepage` 与 `config.scriptUrl` 均指向 `sutchan`；旧安装仍可通过 301 继续检查更新。
 
+### Fixed（仓库 description 中文丢失）
+- 复核远端元数据时发现仓库 description 的中文部分**全部变成 `?`**（英文尾部完好，长度仍 223 字符，因此此前的长度校验未能发现）。根因是上一轮用 PowerShell 拼接 JSON 调 `PATCH /repos` 时没有显式 UTF-8 编码。
+- 改用 Node 内 `fetch` + `Content-Type: application/json; charset=utf-8` 重写，现为 217 字符的中英双语描述，中文与英文关键词逐字核对通过（`GET /repos` 回读一致）。同时把「API 写入中文必须走 UTF-8 显式编码」记入 `docs/seo-geo.md` §8，避免再次踩坑。
+
 ### Changed（结构性重构 REF-1~REF-8）
 - 用户脚本产物体积 200.86 KB → 190.74 KB（−5.0%），纳入模块 92 → 83；来源：删除零引用的 `utils/tools/autoUpdater.js` 与 `utils/tools/index.js`、移除 `build.cjs` 的 `EXTRA_ENTRIES`、拆解 `utils/utils.js` 桶导出（8 处调用改为直接 import，剔除 12 个零使用导出，删除 `stringUtils.js` / `domUtils.js` / `urlUtils.js` / `string/object.js`）。
 - 重复实现收敛：`describeError` 统一到 `lib/collect-errors.js`；`delay` 统一到 `utils/functionUtils.js`；页面卸载事件注册抽为 `core/pageLifecycle.js`；Node 侧文本提取规则抽为 `lib/extract-shared.js`（浏览器侧 `extract-page-text.js` 仍内联，受 `page.evaluate` 序列化约束）。
