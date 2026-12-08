@@ -1,4 +1,17 @@
 # Changelog
+## [1.14.3] - 2026-12-08
+
+### Fixed（下拉菜单里带编号的项永不翻译）
+- id 跳过规则过宽：`SKIP_ID_ENTITY_PATTERNS` 原含 `/\d+/`、`/-\d+/`、`/_\d+/` 三条，把 React useId 生成的 id（`_r_10_--label`、`_r_16_--label`）一律判为技术标识，于是 Primer 菜单里所有编号两位数以上的项——设置、Copilot 设置、外观、无障碍、试用企业版、登出——即使词典已有词条也永远不会被翻译（同菜单里 id 为 `_r_q_--label` 的仓库、星标却能翻，正是这一条规则造成的不一致）。现收紧为只跳过「以编号结尾」的实体 id（`/-\d+$/`），构建哈希类 id 改由 `/[0-9a-f]{12,}/i` 兜住。
+
+### Added（头像下拉菜单与贡献图图例）
+- 头像下拉菜单 13 条：`Profile`（个人资料）、`Gists`（代码片段）、`Organizations`（组织）、`Enterprises`（企业）、`Copilot settings`（Copilot 设置）、`Appearance`（外观）、`Accessibility`（无障碍）、`Try Enterprise`（试用企业版）、`Free`（免费）、`Edit status`（编辑状态）、`Account switcher`（切换账号）、`Create new...`（新建...）、`Create new repository`（新建仓库）。其中 `Organizations` 原先因缺整词词条，被 `Organization` 部分匹配成「组织s」，补齐整词后恢复正常。
+- 贡献图图例与活动区 13 条：`Less`（较少）、`More`（较多）、`No contributions.`（无贡献。）、`Low contributions.`（较少贡献。）、`Medium-low contributions.`（中低贡献。）、`Medium-high contributions.`（中高贡献。）、`High contributions.`（较多贡献。）、`Private contributions`（私有贡献）、`Activity overview`（活动概览）、`Retry.`（重试。）、`Save pins`（保存固定项）、`Show more activity`（显示更多活动）、`Load more`（加载更多）。词典 506 → 532 条。
+
+### Verified（真实登录态页面）
+- 头像下拉菜单 16 项实测全中文：个人资料 / 仓库 / 星标 / 代码片段 / 组织 / 企业 / 赞助者 / 设置 / Copilot 设置 / 功能预览 / 新建 / 外观 / 无障碍 / 试用企业版 / 免费 / 登出；用户名 `Sut`、仓库名保持原文，不可见的悬浮提示（`Account switcher`、`Close`）按可见性判定跳过。
+- 个人主页贡献图图例 7 条实测全中文；`Loading` 等折叠在隐藏容器里的文案按可见性判定不处理。
+
 ## [1.14.2] - 2026-12-08
 
 ### Fixed（全局导航面板与弹窗文案不翻译）

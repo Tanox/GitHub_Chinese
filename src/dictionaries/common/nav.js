@@ -70,6 +70,36 @@ export const navDictionary = {
   'Top repositories': '常用仓库',
   'Show more': '显示更多',
 
+  // ===== 头像下拉菜单 =====
+  Profile: '个人资料',
+  Gists: '代码片段',
+  Organizations: '组织',
+  Enterprises: '企业',
+  'Copilot settings': 'Copilot 设置',
+  Appearance: '外观',
+  Accessibility: '无障碍',
+  'Try Enterprise': '试用企业版',
+  Free: '免费',
+  'Edit status': '编辑状态',
+  'Account switcher': '切换账号',
+  'Create new...': '新建...',
+  'Create new repository': '新建仓库',
+
+  // ===== 贡献图图例与活动区 =====
+  Less: '较少',
+  More: '较多',
+  'No contributions.': '无贡献。',
+  'Low contributions.': '较少贡献。',
+  'Medium-low contributions.': '中低贡献。',
+  'Medium-high contributions.': '中高贡献。',
+  'High contributions.': '较多贡献。',
+  'Private contributions': '私有贡献',
+  'Activity overview': '活动概览',
+  'Retry.': '重试。',
+  'Save pins': '保存固定项',
+  'Show more activity': '显示更多活动',
+  'Load more': '加载更多',
+
   // ===== 搜索 =====
   'Search or jump to...': '搜索或跳转到...',
   Search: '搜索',

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Chinese 简体中文
 // @namespace    https://github.com/sutchan/GitHub_Chinese
-// @version      1.14.2
+// @version      1.14.3
 // @description  GitHub页面自动翻译为中文
 // @author       Sut
 // @match        https://github.com/*
@@ -27,7 +27,7 @@
 /**
  * 版本信息模块
  * @file src\userscript\version.js
- * @version 1.14.2
+ * @version 1.14.3
  * @date 2026-12-08
  * @author Sut
  * @description 统一管理 GitHub Chinese 简体中文的版本信息
@@ -38,7 +38,7 @@
  * @type {string}
  * @description 这是项目的单一版本源，所有其他版本号引用都应从此处获取
  */
-const VERSION = '1.14.2';
+const VERSION = '1.14.3';
 
 /**
  * 当前发版日期（YYYY-MM-DD）
@@ -687,6 +687,36 @@ const navDictionary = {
   'All repositories': '全部仓库',
   'Top repositories': '常用仓库',
   'Show more': '显示更多',
+
+  // ===== 头像下拉菜单 =====
+  Profile: '个人资料',
+  Gists: '代码片段',
+  Organizations: '组织',
+  Enterprises: '企业',
+  'Copilot settings': 'Copilot 设置',
+  Appearance: '外观',
+  Accessibility: '无障碍',
+  'Try Enterprise': '试用企业版',
+  Free: '免费',
+  'Edit status': '编辑状态',
+  'Account switcher': '切换账号',
+  'Create new...': '新建...',
+  'Create new repository': '新建仓库',
+
+  // ===== 贡献图图例与活动区 =====
+  Less: '较少',
+  More: '较多',
+  'No contributions.': '无贡献。',
+  'Low contributions.': '较少贡献。',
+  'Medium-low contributions.': '中低贡献。',
+  'Medium-high contributions.': '中高贡献。',
+  'High contributions.': '较多贡献。',
+  'Private contributions': '私有贡献',
+  'Activity overview': '活动概览',
+  'Retry.': '重试。',
+  'Save pins': '保存固定项',
+  'Show more activity': '显示更多活动',
+  'Load more': '加载更多',
 
   // ===== 搜索 =====
   'Search or jump to...': '搜索或跳转到...',
@@ -2525,9 +2555,11 @@ const SKIP_CLASS_PATTERNS = [
 
 /** 实体标识类 id 模式（数字、哈希、编号、名称等） */
 const SKIP_ID_ENTITY_PATTERNS = [
-  /\d+/,
-  /-\d+/,
-  /_\d+/,
+  // 只跳过「以编号结尾」的实体 id（如 comments-42、issue-body-7）。
+  // 旧规则是 /\d+/、/-\d+/、/_\d+/，把 React useId 生成的所有 id
+  // （`_r_10_--label`、`_r_16_--label`）全判为技术 id，导致 Primer 菜单里
+  // 带编号的项（设置 / 外观 / 无障碍 / 退出登录）永不翻译
+  /-\d+$/,
   /sha-/,
   /hash-/,
   /commit-/,
@@ -2693,7 +2725,10 @@ const SKIP_ID_TECHNICAL_PATTERNS = [
   /project-/,
   /milestone-/,
   /label-/,
-  /\b\w+[0-9]\w*\b/,
+  // 构建/哈希类 id（如 commit 短号、打包生成的十六进制串）。
+  // 旧规则是 /\b\w+[0-9]\w*\b/，把 React useId 生成的 `_r_10_--label`
+  // 也当成技术 id 挡掉了，导致「设置 / 退出登录」等有词条的菜单项永不翻译
+  /[0-9a-f]{12,}/i,
 ];
 
 /**
