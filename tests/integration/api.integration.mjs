@@ -16,7 +16,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { collectBlockingViolations } from '../helpers/axe-html.mjs';
-import { ensureTempDir, tempPath } from '../src/lib/temp-paths.js';
+import { ensureTempDir, tempPath } from '../../src/lib/temp-paths.js';
 
 const PORT = process.env.INTEGRATION_PORT || '3123';
 const BASE = `http://127.0.0.1:${PORT}`;
