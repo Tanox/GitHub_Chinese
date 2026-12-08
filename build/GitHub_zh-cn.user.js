@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Chinese 简体中文
 // @namespace    https://github.com/sutchan/GitHub_Chinese
-// @version      1.14.0
+// @version      1.14.1
 // @description  GitHub页面自动翻译为中文
 // @author       Sut
 // @match        https://github.com/*
@@ -27,8 +27,8 @@
 /**
  * 版本信息模块
  * @file src\userscript\version.js
- * @version 1.14.0
- * @date 2026-11-07
+ * @version 1.14.1
+ * @date 2026-12-08
  * @author Sut
  * @description 统一管理 GitHub Chinese 简体中文的版本信息
  */
@@ -38,7 +38,7 @@
  * @type {string}
  * @description 这是项目的单一版本源，所有其他版本号引用都应从此处获取
  */
-const VERSION = '1.14.0';
+const VERSION = '1.14.1';
 
 /**
  * 当前发版日期（YYYY-MM-DD）
@@ -998,6 +998,47 @@ const miscMarketingDictionary = {
   'Contribution activity': '贡献活动',
   'Yearly contributions': '年度贡献',
   'Contribution graph': '贡献图',
+  'Customize your pins': '自定义固定项',
+  'Pinned Loading': '置顶内容加载中',
+  // 贡献日历/活动时间线的无障碍与表头文本
+  'Day of Week': '星期',
+  January: '1 月',
+  Jan: '1 月',
+  February: '2 月',
+  Feb: '2 月',
+  March: '3 月',
+  Mar: '3 月',
+  April: '4 月',
+  Apr: '4 月',
+  May: '5 月',
+  June: '6 月',
+  Jun: '6 月',
+  July: '7 月',
+  Jul: '7 月',
+  August: '8 月',
+  Aug: '8 月',
+  September: '9 月',
+  Sep: '9 月',
+  October: '10 月',
+  Oct: '10 月',
+  November: '11 月',
+  Nov: '11 月',
+  December: '12 月',
+  Dec: '12 月',
+  Sunday: '星期日',
+  Sun: '星期日',
+  Monday: '星期一',
+  Mon: '星期一',
+  Tuesday: '星期二',
+  Tue: '星期二',
+  Wednesday: '星期三',
+  Wed: '星期三',
+  Thursday: '星期四',
+  Thu: '星期四',
+  Friday: '星期五',
+  Fri: '星期五',
+  Saturday: '星期六',
+  Sat: '星期六',
 
   // ===== GitHub 首页 =====
   'The future of building happens together': '共同构建未来',
@@ -1100,6 +1141,8 @@ const miscActionsDictionary = {
   'Sponsor this project': '赞助此项目',
   'Become a sponsor': '成为赞助者',
   'View sponsors': '查看赞助者',
+  // 加载态与骨架屏读屏文本
+  Loading: '加载中',
 };
 
 /**
@@ -2448,7 +2491,6 @@ const SKIP_CLASS_PATTERNS = [
   /time/,
   /date/,
   /sortable/,
-  /label/,
   /badge/,
   /url/,
   /email/,
@@ -2667,6 +2709,25 @@ function hasSkipId(id) {
   return SKIP_ID_PATTERNS.some((pattern) => pattern.test(id));
 }
 
+/**
+ * 判定是否为「用户自定义标签」（Issue / PR 上的 label）
+ * @param {HTMLElement} element - 目标元素
+ * @returns {boolean} 是否应跳过
+ * @description Label 组件既承载用户标签（`bug`、`help wanted`，不可翻译），
+ *   也承载仓库可见性徽章（`Public` / `Private`，属于界面文案）。
+ *   区分依据是自定义色：用户标签会带 `--label-r/--label-g/--label-b` 内联变量，
+ *   徽章只有 `Label--secondary` 这类预设样式。旧版用 `/label/` 一刀切，
+ *   连 `Button-label`、`p-label`、`UnderlineNav-item-label` 这些文案容器一起挡掉了。
+ */
+function isUserLabelElement(element) {
+  if (!element) return false;
+  const className = element.className;
+  if (!className || typeof className !== 'string') return false;
+  if (!/(^|\s)Label(\s|--|$)/.test(className)) return false;
+  const style = element.getAttribute('style') || '';
+  return style.includes('--label-');
+}
+
 function isHiddenElement(element) {
   if (!element) return true;
   if (element.hidden) return true;
@@ -2783,17 +2844,25 @@ const elementSelector = {
     if (
       element.hasAttribute('data-no-translate') ||
       (element.hasAttribute('translate') && element.getAttribute('translate') === 'no') ||
-      element.hasAttribute('aria-hidden') ||
       element.hasAttribute('hidden')
     ) {
       return false;
     }
+
+    // 不再因 aria-hidden 直接跳过：GitHub 的贡献日历把完整日期放在 sr-only 里、
+    // 把缩写（Dec / Sun）挂在 aria-hidden 上，跳过它会让视觉文本永远停在英文。
+    // 复制类与技术类内容仍由 SKIP_CLASS_PATTERNS / SKIP_TAGS 兜住。
 
     if (hasSkipClass(element.className)) {
       return false;
     }
 
     if (hasSkipId(element.id)) {
+      return false;
+    }
+
+    // Issue / PR 上的用户标签（带自定义色）保留原文，仓库可见性徽章 Public / Private 照常翻译
+    if (isUserLabelElement(element)) {
       return false;
     }
 
@@ -2922,6 +2991,9 @@ function translateCriticalElements(translateElementFn) {
  *   同时产生海量 MutationRecord 反过来触发翻译，形成卡死循环。
  */
 
+/** 合并匹配沿用词典「120 字符以上只做精确匹配」的上限，避免长段落被反复扫描 */
+const MAX_MERGED_TEXT_LENGTH = 120;
+
 /** 过滤掉控制字符，避免写入非法文本节点导致渲染异常 */
 function toSafeText(text) {
   return [...text].filter((c) => c.charCodeAt(0) > 31 && c.charCodeAt(0) !== 127).join('');
@@ -2947,28 +3019,41 @@ const elementTranslator = {
 
     let hasTranslation = false;
     const minLength = CONFIG.performance?.minTextLengthToTranslate || 3;
+    const textNodes = Array.from(element.childNodes).filter((n) => n.nodeType === Node.TEXT_NODE);
+    const onlyText = Array.from(element.childNodes).every(
+      (n) => n.nodeType === Node.TEXT_NODE || n.nodeType === Node.COMMENT_NODE,
+    );
+
+    // 纯文本元素被 React 拆成多个节点时（`Contribution<!-- --> settings`），
+    // 必须先整串匹配再逐点匹配：逐点会把 " settings" 单独翻成「设置」，
+    // 留下 "Contribution 设置" 这种半翻结果，反而比不翻更糟。
+    if (onlyText && textNodes.length > 1) {
+      hasTranslation = this.translateMergedText(textNodes, minLength);
+    }
 
     // 仅处理直接文本子节点：子元素本身也在候选集中，由选择器单独命中
-    for (const node of Array.from(element.childNodes)) {
-      if (node.nodeType !== Node.TEXT_NODE) continue;
+    if (!hasTranslation) {
+      for (const node of Array.from(element.childNodes)) {
+        if (node.nodeType !== Node.TEXT_NODE) continue;
 
-      const raw = node.nodeValue || '';
-      const trimmed = raw.trim();
-      if (!trimmed || trimmed.length < minLength) continue;
+        const raw = node.nodeValue || '';
+        const trimmed = raw.trim();
+        if (!trimmed || trimmed.length < minLength) continue;
 
-      const translated = dictionaryManager.getTranslatedText(trimmed);
-      if (!translated || typeof translated !== 'string' || translated === trimmed) continue;
+        const translated = dictionaryManager.getTranslatedText(trimmed);
+        if (!translated || typeof translated !== 'string' || translated === trimmed) continue;
 
-      const safeText = toSafeText(translated);
-      if (!safeText || safeText === trimmed) continue;
+        const safeText = toSafeText(translated);
+        if (!safeText || safeText === trimmed) continue;
 
-      const offset = raw.indexOf(trimmed);
-      if (offset < 0) continue;
+        const offset = raw.indexOf(trimmed);
+        if (offset < 0) continue;
 
-      // 原地写入 nodeValue，保留原有的前后空白，避免影响行内排版
-      node.nodeValue = raw.slice(0, offset) + safeText + raw.slice(offset + trimmed.length);
-      hasTranslation = true;
-      this.performanceData.textsTranslated++;
+        // 原地写入 nodeValue，保留原有的前后空白，避免影响行内排版
+        node.nodeValue = raw.slice(0, offset) + safeText + raw.slice(offset + trimmed.length);
+        hasTranslation = true;
+        this.performanceData.textsTranslated++;
+      }
     }
 
     if (hasTranslation) {
@@ -2978,6 +3063,36 @@ const elementTranslator = {
     elementSelector.elementCache.set(element, true);
 
     return hasTranslation;
+  },
+
+  /**
+   * 把同一元素的多个文本节点合并成整串再查词典
+   * @param {Node[]} textNodes - 该元素的全部文本子节点
+   * @param {number} minLength - 最小翻译长度
+   * @returns {boolean} 是否命中并写入
+   * @description 命中后译文写入首个文本节点，其余文本节点置空但保留节点本身，
+   *   React 后续更新仍能写回；不删除、不新增任何节点。
+   */
+  translateMergedText(textNodes, minLength) {
+    const merged = textNodes.map((n) => n.nodeValue || '').join('');
+    const mergedTrimmed = merged.trim();
+    if (mergedTrimmed.length < minLength || mergedTrimmed.length > MAX_MERGED_TEXT_LENGTH) {
+      return false;
+    }
+
+    const translated = dictionaryManager.getTranslatedText(mergedTrimmed);
+    const safeText = translated ? toSafeText(translated) : '';
+    if (!safeText || safeText === mergedTrimmed) {
+      return false;
+    }
+
+    const offset = merged.indexOf(mergedTrimmed);
+    textNodes[0].nodeValue = merged.slice(0, offset) + safeText;
+    textNodes.slice(1).forEach((node) => {
+      node.nodeValue = '';
+    });
+    this.performanceData.textsTranslated++;
+    return true;
   },
 
   async translateCriticalElementsOnly() {

@@ -1,4 +1,15 @@
 # Changelog
+## [1.14.1] - 2026-12-08
+
+### Fixed（个人主页界面字符串补漏）
+- 放开 `/label/` 一刀切跳过：GitHub 新版界面把按钮文案放在 `Button-label` / `p-label` 里，旧的 class 规则把这些整片挡掉，导致「Customize your pins」「Contribution settings」从不翻译。现在只挡真正的用户标签（class 命中 `Label` 且带 `--label-*` 内联色的 Issue / PR 标签），仓库可见性徽章 `Public` 恢复翻译为「公开」。
+- 修复 React 把一句话拆成多个文本节点导致的「半翻」：`Contribution<!-- --> settings` 两个节点各自查词典都落空，其中 `settings` 被部分匹配翻成「设置」，产出「Contribution 设置」。现在子节点全为文本/注释且多于一个文本节点时，先整串合并匹配（上限 120 字符），命中则整段写入首个文本节点、其余节点置空但保留结构；未命中才退回逐节点翻译。
+- 不再因 `aria-hidden` 一律跳过：GitHub 贡献日历把完整月份放在 `sr-only`、把缩写（`Dec` / `Sun`）挂在 `aria-hidden` 上，跳过后者会让视觉文本永远停在英文（此前 `December` 已翻成「12 月」但可见的 `Dec` 不动）。现在按可见性判定，复制类与代码类内容仍由 class / 标签规则兜住。
+
+### Added（个人主页词条）
+- 词典新增 40 条界面词条：`Customize your pins`（自定义固定项）、`Pinned Loading`（置顶内容加载中）、`Day of Week`（星期）、12 个月全称与 12 个缩写、7 个星期全称与 7 个缩写、`Loading`（加载中）。词典 458 → 499 条，8 分册结构不变。
+- `tests/element-translator.test.mjs` 新增 3 用例：拆分文本节点合并命中且不删节点、含子元素时不做跨元素合并、用户标签保留原文且可见性徽章翻译。
+
 ## [1.14.0] - 2026-12-08
 
 ### Added（页面内容翻译：README 与文件正文）
