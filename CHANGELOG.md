@@ -9,6 +9,7 @@
 - 弹层被误判为隐藏：`isHiddenElement` 调 `checkVisibility({ checkOpacity: true })`，GitHub 下拉弹层用 opacity 淡入，动画期间即被判隐藏并且不再回头翻译。去掉 `checkOpacity`，只按 display / visibility 判定。
 - 「按需展开」内容永不翻译：`mutationAnalyzer` 的 default 分支恒 `false`，编辑资料表单、筛选下拉展开后不触发。改为 `containsTranslatableText` 探针（新增 `domObserver/elementTextProbe.js`），能否命中文本即放行。
 - 词条补齐：语言名自映射 16 条（TypeScript/JavaScript/PHP/HTML/CSS/SCSS/Go/Dart/C++/Java/Kotlin/Swift/Ruby/Python/Shell/Lua）、许可证整串 3 条、编辑资料表单 8 条（Bio/Pronouns/Social accounts/Hometown/Display current local time/Don't specify/Custom/@mention 提示）、仓库筛选下拉 10 条（Select type/Select language/Select order/All/Sources/Forks/Archived/Mirrors/Templates/Can be sponsored）、分页与状态 6 条（Previous/Next page/Last updated/Shenzhen, China/Create list/Sorry, something went wrong.）等。词典 548 → 600。
+- 发版连锁修正：版本槽位脚本按「1.16.0 → 1.16.1」全文替换，误把 `package-lock.json` 中依赖 `@exodus/bytes` 的 `version` / `resolved` / `^1.16.x` 声明一并提升，该 tarball 不存在导致 CI `npm ci` 404。现仅保留项目自身两处 1.16.1，依赖还原为 1.16.0，`npm ci --dry-run` 与线上 CI 均通过。
 
 ### Verified（真实登录态页面 + 同构引擎）
 - 内置浏览器注入 1.16.1 产物后实测：30 个仓库名全部原样（`Name`、`JD-Auction-Search`、`SmartHomeQuote`、`DNS_Shield`、`Xiaomi-Phone-and-AndroidBox-MIUI-App-Liter` 均未动）；语言名 `TypeScript` / `JavaScript` / `Rust` 原样；元信息行 `TypeScript 1 MIT 许可证 更新于 2026 年 12 月 8 日`；`Achievements` → 成就、`Previous` → 上一页；整页中英混排从 6 处降到 0 处（WordPress / PDF 属中文描述内的合法英文品牌名）。
