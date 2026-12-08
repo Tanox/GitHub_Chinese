@@ -49,7 +49,6 @@ export const SKIP_CLASS_PATTERNS = [
   /time/,
   /date/,
   /sortable/,
-  /label/,
   /badge/,
   /url/,
   /email/,

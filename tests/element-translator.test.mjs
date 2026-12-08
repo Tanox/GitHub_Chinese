@@ -122,3 +122,48 @@ test('超长文本不做 Trie 部分匹配', () => {
 test('短文本仍走部分匹配', () => {
   assert.equal(dictionaryManager.getTranslatedText('Please Sign in now'), 'Please 登录 now');
 });
+
+test('被 React 拆成多个文本节点的整串文案仍能命中', () => {
+  // 页面真实结构：Contribution<!-- --> settings —— 两个文本节点，分开查词典都落空
+  const label = document.createElement('span');
+  label.className = 'Button-label';
+  label.appendChild(document.createTextNode('Contribution'));
+  label.appendChild(document.createComment(''));
+  label.appendChild(document.createTextNode(' settings'));
+  document.body.appendChild(label);
+
+  assert.equal(elementTranslator.translateElement(label), true);
+  assert.equal(label.textContent.trim(), '贡献设置');
+  assert.equal(label.childNodes.length, 3, '合并匹配也不得删除节点');
+});
+
+test('含子元素的元素不做跨元素合并', () => {
+  const heading = document.createElement('h2');
+  heading.appendChild(document.createTextNode('12,899 '));
+  const strong = document.createElement('strong');
+  strong.textContent = 'contributions';
+  heading.appendChild(strong);
+  heading.appendChild(document.createTextNode(' in the last year'));
+  document.body.appendChild(heading);
+
+  assert.equal(elementTranslator.translateElement(heading), false);
+  assert.equal(heading.textContent, '12,899 contributions in the last year');
+});
+
+test('用户自定义标签保留原文，仓库可见性徽章照常翻译', () => {
+  const userLabel = document.createElement('span');
+  userLabel.className = 'Label Label--secondary';
+  userLabel.setAttribute('style', '--label-r:255; --label-g:0; --label-b:0;');
+  userLabel.textContent = 'beta';
+  document.body.appendChild(userLabel);
+
+  const badge = document.createElement('span');
+  badge.className = 'Label Label--secondary';
+  badge.textContent = 'Public';
+  document.body.appendChild(badge);
+
+  assert.equal(elementTranslator.translateElement(userLabel), false);
+  assert.equal(userLabel.textContent, 'beta', '带自定义色的 Label 是用户内容');
+  assert.equal(elementTranslator.translateElement(badge), true);
+  assert.equal(badge.textContent, '公开');
+});

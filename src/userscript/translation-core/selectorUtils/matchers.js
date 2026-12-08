@@ -19,6 +19,25 @@ export function hasSkipId(id) {
   return SKIP_ID_PATTERNS.some((pattern) => pattern.test(id));
 }
 
+/**
+ * 判定是否为「用户自定义标签」（Issue / PR 上的 label）
+ * @param {HTMLElement} element - 目标元素
+ * @returns {boolean} 是否应跳过
+ * @description Label 组件既承载用户标签（`bug`、`help wanted`，不可翻译），
+ *   也承载仓库可见性徽章（`Public` / `Private`，属于界面文案）。
+ *   区分依据是自定义色：用户标签会带 `--label-r/--label-g/--label-b` 内联变量，
+ *   徽章只有 `Label--secondary` 这类预设样式。旧版用 `/label/` 一刀切，
+ *   连 `Button-label`、`p-label`、`UnderlineNav-item-label` 这些文案容器一起挡掉了。
+ */
+export function isUserLabelElement(element) {
+  if (!element) return false;
+  const className = element.className;
+  if (!className || typeof className !== 'string') return false;
+  if (!/(^|\s)Label(\s|--|$)/.test(className)) return false;
+  const style = element.getAttribute('style') || '';
+  return style.includes('--label-');
+}
+
 export function isHiddenElement(element) {
   if (!element) return true;
   if (element.hidden) return true;

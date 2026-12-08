@@ -8,6 +8,7 @@ import {
   isSkipTag,
   hasSkipClass,
   hasSkipId,
+  isUserLabelElement,
   isHiddenElement,
   getDirectText,
   isNumericOrSpecialOnly,
@@ -81,17 +82,25 @@ export const elementSelector = {
     if (
       element.hasAttribute('data-no-translate') ||
       (element.hasAttribute('translate') && element.getAttribute('translate') === 'no') ||
-      element.hasAttribute('aria-hidden') ||
       element.hasAttribute('hidden')
     ) {
       return false;
     }
+
+    // 不再因 aria-hidden 直接跳过：GitHub 的贡献日历把完整日期放在 sr-only 里、
+    // 把缩写（Dec / Sun）挂在 aria-hidden 上，跳过它会让视觉文本永远停在英文。
+    // 复制类与技术类内容仍由 SKIP_CLASS_PATTERNS / SKIP_TAGS 兜住。
 
     if (hasSkipClass(element.className)) {
       return false;
     }
 
     if (hasSkipId(element.id)) {
+      return false;
+    }
+
+    // Issue / PR 上的用户标签（带自定义色）保留原文，仓库可见性徽章 Public / Private 照常翻译
+    if (isUserLabelElement(element)) {
       return false;
     }
 

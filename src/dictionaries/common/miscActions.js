@@ -57,4 +57,6 @@ export const miscActionsDictionary = {
   'Sponsor this project': '赞助此项目',
   'Become a sponsor': '成为赞助者',
   'View sponsors': '查看赞助者',
+  // 加载态与骨架屏读屏文本
+  Loading: '加载中',
 };

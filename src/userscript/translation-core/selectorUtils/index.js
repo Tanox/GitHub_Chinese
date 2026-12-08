@@ -8,6 +8,7 @@ export {
   isSkipTag,
   hasSkipClass,
   hasSkipId,
+  isUserLabelElement,
   isHiddenElement,
   getDirectText,
   isNumericOrSpecialOnly,
