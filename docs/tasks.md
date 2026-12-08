@@ -11,7 +11,7 @@
 
 ### SEO-4 修复 Pages 自定义域名解析 ｜ P1 ｜ 待域名后台操作
 
-GitHub Pages 仍绑定自定义域名 `github.ewuse.com`，但该子域在 DNS 中**不存在**（`ewuse.com` 的 A 记录指向 `123.207.17.15`，无 `github` 子域记录），导致 `sutchan.github.io/GitHub_Chinese` 被 301 到不可达地址、站点整体打不开，`sitemap.xml` 与 `robots.txt` 爬虫无法取得。二选一：① 在 `ewuse.com` 的 DNS 后台为 `github` 添加 CNAME → `sutchan.github.io`，并开启 Pages 的 HTTPS；② 删除 Pages 自定义域名（`PUT /repos/sutchan/GitHub_Chinese/pages` 置空 `cname`），退回 `https://sutchan.github.io/GitHub_Chinese`。验收：站点 200 可达，`/sitemap.xml` 与 `/robots.txt` 返回的绝对地址与 canonical 一致。代码侧兜底值已对齐 `https://github.ewuse.com`（见 `docs/seo-geo.md` §3.2）。域名恢复可达后再把仓库 About 的 `homepage` 字段设为该地址（当前留空，是避免 About 区出现死链）。
+GitHub Pages 仍绑定自定义域名 `github.appti.cn`，但该子域在 DNS 中**不存在**（`appti.cn` 的 A 记录指向 `123.207.17.15`，无 `github` 子域记录），导致 `sutchan.github.io/GitHub_Chinese` 被 301 到不可达地址、站点整体打不开，`sitemap.xml` 与 `robots.txt` 爬虫无法取得。二选一：① 在 `appti.cn` 的 DNS 后台为 `github` 添加 CNAME → `sutchan.github.io`，并开启 Pages 的 HTTPS；② 删除 Pages 自定义域名（`PUT /repos/sutchan/GitHub_Chinese/pages` 置空 `cname`），退回 `https://sutchan.github.io/GitHub_Chinese`。验收：站点 200 可达，`/sitemap.xml` 与 `/robots.txt` 返回的绝对地址与 canonical 一致。代码侧兜底值已对齐 `https://github.appti.cn`（见 `docs/seo-geo.md` §3.2）。域名恢复可达后再把仓库 About 的 `homepage` 字段设为该地址（当前留空，是避免 About 区出现死链）。
 
 ### SEO-1 上传仓库社交预览图 ｜ P1 ｜ 待网页操作
 

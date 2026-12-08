@@ -28,7 +28,7 @@ import './styles/dictionary.css';
 import './styles/dictionary-manage.css';
 
 /** 站点基础地址（可由 NEXT_PUBLIC_SITE_URL 覆盖，用于生成绝对 OG URL） */
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://github.ewuse.com';
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://github.appti.cn';
 
 const SITE_TITLE = '词典采集工作台 · GitHub 中文';
 const SITE_DESCRIPTION = '从 GitHub 原生界面抓取 UI 词条，沉淀中文本地化词典';

@@ -69,13 +69,13 @@
 
 | 项 | 实测结果 | 判定 |
 |----|----------|------|
-| Pages 自定义域名 | `github.ewuse.com`（`https_pages: false`、`build_type: workflow`、`has_wiki` 无关） | 配置仍在，但 `github.ewuse.com` 的 DNS **A/CNAME 记录不存在**，域名不可解析 |
-| `https://sutchan.github.io/GitHub_Chinese/` | 301 → `http://github.ewuse.com/` | 因自定义域名生效，默认域被强制跳转到不可达地址 |
+| Pages 自定义域名 | `github.appti.cn`（`https_pages: false`、`build_type: workflow`、`has_wiki` 无关） | 配置仍在，但 `github.appti.cn` 的 DNS **A/CNAME 记录不存在**，域名不可解析 |
+| `https://sutchan.github.io/GitHub_Chinese/` | 301 → `http://github.appti.cn/` | 因自定义域名生效，默认域被强制跳转到不可达地址 |
 | `https://tanox.github.io/GitHub_Chinese/` | 404 | 旧用户名域已失效，代码里的兜底值直接死链 |
 | `NEXT_PUBLIC_SITE_URL` 兜底值 | 原为 `https://tanox.github.io/GitHub_Chinese`（`layout.tsx` / `robots.ts` / `sitemap.ts` 三处） | `metadataBase`、`sitemap.xml`、`robots.txt` 全部指向 404 域，**搜索引擎抓到的是死网页** |
-| 代码内兜底现状 | 已改为 `https://github.ewuse.com` | 与 Pages 唯一的 canonical 配置一致；域名 DNS 修好后无需再改代码 |
+| 代码内兜底现状 | 已改为 `https://github.appti.cn` | 与 Pages 唯一的 canonical 配置一致；域名 DNS 修好后无需再改代码 |
 
-**结论与动作**：Pages 站点当前整体不可访问，`sitemap.xml` / `robots.txt` / OG 绝对地址均无法被爬虫取得，属于「元信息不准确」的硬伤，已修正三处代码与 `development.md` 的环境变量示例。**域名解析需在 `ewuse.com` 的 DNS 后台补一条 `github` 子域 CNAME（指向 `sutchan.github.io`）**，或删除 Pages 自定义域名退回 `https://sutchan.github.io/GitHub_Chinese`；两者都会立刻恢复索引入口，属站点设置动作，登记为 SEO-4 待办。
+**结论与动作**：Pages 站点当前整体不可访问，`sitemap.xml` / `robots.txt` / OG 绝对地址均无法被爬虫取得，属于「元信息不准确」的硬伤，已修正三处代码与 `development.md` 的环境变量示例。**域名解析需在 `appti.cn` 的 DNS 后台补一条 `github` 子域 CNAME（指向 `sutchan.github.io`）**，或删除 Pages 自定义域名退回 `https://sutchan.github.io/GitHub_Chinese`；两者都会立刻恢复索引入口，属站点设置动作，登记为 SEO-4 待办。
 
 ## 4. 实施清单（三层）
 
@@ -193,11 +193,11 @@ AI 引擎抽取内容时偏好「标题即问题、段首即答案、事实可�
 | README 相对链接有效率 | 未测 | **63 条，0 失效** | 脚本扫描 md 相对链接 |
 | 站内搜索（best match） | 第 3 / 第 2 | **第 2 / 第 2** | `github chinese translation userscript` 由第 3 升至第 2；`topic:github-translation` 稳居第 2；`github 汉化` 仍在前 10 外（高星竞品占位） |
 | 社交预览图 | 默认灰图 | 图已入库 `docs/assets/social-preview.jpg`（1280×640 / 74.9 KB），**待网页上传** | GitHub 无 social preview API：Settings → Social preview → Edit |
-| 站点 canonical（Pages） | `https://tanox.github.io/GitHub_Chinese`（已 404） | **`https://github.ewuse.com`**（Pages 唯一 canonical 配置） | `layout.tsx` / `robots.ts` / `sitemap.ts` 兜底值统一；域名 DNS 未解析，站点恢复可达前 sitemap 仍不可抓（见 §3.2 与 SEO-4） |
+| 站点 canonical（Pages） | `https://tanox.github.io/GitHub_Chinese`（已 404） | **`https://github.appti.cn`**（Pages 唯一 canonical 配置） | `layout.tsx` / `robots.ts` / `sitemap.ts` 兜底值统一；域名 DNS 未解析，站点恢复可达前 sitemap 仍不可抓（见 §3.2 与 SEO-4） |
 | 全仓旧 owner 引用 | 75 处 / 23 文件指向 `Tanox` | **1 处**（仅 CHANGELOG 历史条目，按规范不改） | README / llms.txt / Releases / Wiki / package.json / 脚本头模板 / `scriptUrl` 全部改为 `sutchan`，产物重建 |
 | AI 复述准确度 | 未测 | T+7 待测 | 用 §7.2 的 5 条固定提示词，按 4 项事实打分 |
 
-**结论**：可自动化的一项已全部落地（description / topics / wiki 开关 / Release 正文 / 文档与配图）。剩余三项全部卡在平台不提供写接口或域名侧配置：Wiki 首建（GitHub 需网页端创建首页面后才初始化 `.wiki.git`）、社交预览图（无 API）、Pages 自定义域名 `github.ewuse.com` 的 DNS 解析（见 §3.2 与 SEO-4）。文案与素材均已就绪。
+**结论**：可自动化的一项已全部落地（description / topics / wiki 开关 / Release 正文 / 文档与配图）。剩余三项全部卡在平台不提供写接口或域名侧配置：Wiki 首建（GitHub 需网页端创建首页面后才初始化 `.wiki.git`）、社交预览图（无 API）、Pages 自定义域名 `github.appti.cn` 的 DNS 解析（见 §3.2 与 SEO-4）。文案与素材均已就绪。
 
 ## 9. 风险与边界
 
