@@ -1,4 +1,17 @@
 # Changelog
+## [1.14.2] - 2026-12-08
+
+### Fixed（全局导航面板与弹窗文案不翻译）
+- 观察范围漏了 Portal：DOM 观察器只盯 `main` 等常规根节点，而 GitHub 的全局菜单、下拉菜单、命令面板都经 Primer Portal 挂到 `#__primerPortalRoot__`；同时 profile / dashboard 页面模式下 childList 变化会被内容判定一律拒掉。现把 Portal 根纳入观察——启动时绑定、mutation 回调幂等补绑、启动阶段以 1s×6 重试（React 可能晚于脚本创建该容器），并在 Portal 内新增带文本节点时直接触发翻译。
+- 触发后范围仍漏：`translationTrigger` 走「关键区域」批处理，Portal 不在关键区域列表里，即便触发也只翻 `main`。现将 Portal 根（有内容时）追加为关键区域。
+- 修掉 owner/repo 标识符被部分匹配拆词：`Tanox/OpenPNR` 因 `Open` 命中被翻成 `Tanox/打开PNR`，现形如 `owner/repo` 的纯标识符只认整串精确匹配。
+
+### Added（全局导航面板词条）
+- 新增 7 条：`Home`（首页）、`Feed`（动态）、`All issues`（全部问题）、`All pull requests`（全部拉取请求）、`All repositories`（全部仓库）、`Top repositories`（常用仓库）、`Show more`（显示更多）；`MCP registry` 复用 explore 分册既有的 `MCP Registry`。词典 499 → 506 条。
+
+### Verified（真实登录态页面）
+- 全局菜单实测：首页 / 动态 / 全部问题 / 全部拉取请求 / 全部仓库 / 项目 / 讨论 / 代码空间 / Copilot / 探索 / 应用市场 / MCP 注册表 / 常用仓库 / 显示更多，全部中文；仓库名 `Tanox/OpenPNR` 等保持原文。
+
 ## [1.14.1] - 2026-12-08
 
 ### Fixed（个人主页界面字符串补漏）

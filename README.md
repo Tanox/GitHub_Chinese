@@ -9,7 +9,7 @@
 
 ![GitHub Chinese 简体中文：GitHub 全站界面，一键汉化](docs/assets/social-preview.jpg)
 
-> 当前版本：**v1.14.1**（版本单一来源：`src/userscript/version.js`）
+> 当前版本：**v1.14.2**（版本单一来源：`src/userscript/version.js`）
 
 ## 快速事实
 
@@ -22,7 +22,7 @@
 | 运行时依赖 | 无。只需浏览器 + 脚本管理器 |
 | 技术栈 | JavaScript (ES Modules) + 原生 DOM；另附 Next.js 16 词典采集工作台 |
 | 许可证 | [GPL-2.0](LICENSE) |
-| 当前版本 | v1.14.1，产物为仓库内 `build/GitHub_zh-cn.user.js`（随源码同步入库） |
+| 当前版本 | v1.14.2，产物为仓库内 `build/GitHub_zh-cn.user.js`（随源码同步入库） |
 
 ## 目录
 

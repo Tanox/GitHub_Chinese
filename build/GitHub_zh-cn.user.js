@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Chinese 简体中文
 // @namespace    https://github.com/sutchan/GitHub_Chinese
-// @version      1.14.1
+// @version      1.14.2
 // @description  GitHub页面自动翻译为中文
 // @author       Sut
 // @match        https://github.com/*
@@ -27,7 +27,7 @@
 /**
  * 版本信息模块
  * @file src\userscript\version.js
- * @version 1.14.1
+ * @version 1.14.2
  * @date 2026-12-08
  * @author Sut
  * @description 统一管理 GitHub Chinese 简体中文的版本信息
@@ -38,7 +38,7 @@
  * @type {string}
  * @description 这是项目的单一版本源，所有其他版本号引用都应从此处获取
  */
-const VERSION = '1.14.1';
+const VERSION = '1.14.2';
 
 /**
  * 当前发版日期（YYYY-MM-DD）
@@ -678,6 +678,15 @@ const navDictionary = {
   Codespaces: '代码空间',
   Explore: '探索',
   Marketplace: '应用市场',
+
+  // ===== 全局导航面板（汉堡菜单） =====
+  Home: '首页',
+  Feed: '动态',
+  'All issues': '全部问题',
+  'All pull requests': '全部拉取请求',
+  'All repositories': '全部仓库',
+  'Top repositories': '常用仓库',
+  'Show more': '显示更多',
 
   // ===== 搜索 =====
   'Search or jump to...': '搜索或跳转到...',
@@ -1755,6 +1764,12 @@ const MAX_KEY_LENGTH_FOR_CASE_VARIANTS = 100; // 生成大小写变体的最大�
  */
 const MAX_PARTIAL_MATCH_TEXT_LENGTH = 120;
 
+/**
+ * 形如 owner/repo 的标识符（仓库全名、分支名、组织/仓库组合）。
+ * 这类文本不做部分匹配：否则 "Tanox/OpenPNR" 会被 "Open" 命中去翻成 "Tanox/打开PNR"。
+ */
+const SLASH_IDENTIFIER_PATTERN = /^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+$/;
+
 const dictionaryManager = {
   dictionary: {},
   dictionaryHash: new Map(),
@@ -1837,8 +1852,10 @@ const dictionaryManager = {
     }
 
     // 精确匹配仍无结果时，按配置启用 Trie 部分匹配（上下文由本模块注入，避免循环依赖）
+    // 但 owner/repo 形式的标识符只认整串精确匹配，避免把仓库名里的单词拆开翻
     if (
       result == null &&
+      !SLASH_IDENTIFIER_PATTERN.test(normalizedText) &&
       CONFIG.performance?.enablePartialMatch &&
       normalizedText.length <= MAX_PARTIAL_MATCH_TEXT_LENGTH
     ) {
@@ -5957,8 +5974,21 @@ const domObserverConfig = {
  * @file src/userscript/page-monitor/domObserver/setup.js
  */
 
+/** 已绑定的 Primer Portal 根节点（断开观察后需重绑） */
+let observedPortalRoot = null;
+/** Portal 根延迟绑定定时器（React 可能晚于脚本创建该容器） */
+let portalBindTimer = null;
+/** Portal 根补绑的尝试次数与间隔 */
+const PORTAL_BIND_MAX_ATTEMPTS = 6;
+const PORTAL_BIND_INTERVAL_MS = 1000;
+
 function setupDomObserver(domObserver, translationTriggerCallback) {
   try {
+    observedPortalRoot = null;
+    if (portalBindTimer) {
+      clearTimeout(portalBindTimer);
+      portalBindTimer = null;
+    }
     if (domObserver.observer) {
       try {
         domObserver.observer.disconnect();
@@ -5980,8 +6010,21 @@ function setupDomObserver(domObserver, translationTriggerCallback) {
 
     const handleMutations = (mutations) => {
       try {
+        // Portal 根由 React 在页面脚本之后才创建，这里每次回调时补绑一次（幂等）
+        const portalNewlyBound = ensurePortalRootObserved(
+          domObserver.observer,
+          rootNode,
+          observerConfig,
+        );
         const pageMode = pageModeDetector.detectPageMode();
-        if (domObserver.shouldTriggerTranslation(mutations, pageMode)) {
+        // 弹窗与下拉菜单的插入不走常规内容判定（profile / dashboard 模式下 childList 一律返回 false），
+        // 这里单独放行，否则「点开才出现」的界面文案会永远停在英文
+        const portalChanged = isPortalContentMutation(mutations);
+        if (
+          portalNewlyBound ||
+          portalChanged ||
+          domObserver.shouldTriggerTranslation(mutations, pageMode)
+        ) {
           if (translationTriggerCallback) {
             translationTriggerCallback();
           }
@@ -5998,6 +6041,8 @@ function setupDomObserver(domObserver, translationTriggerCallback) {
     if (rootNode) {
       try {
         domObserver.observer.observe(rootNode, observerConfig);
+        ensurePortalRootObserved(domObserver.observer, rootNode, observerConfig);
+        schedulePortalRootBinding(domObserver.observer, rootNode, observerConfig, 0);
         if (CONFIG.debugMode) {
           console.log(
             '[GitHub 中文翻译] DOM观察器已启动，观察范围:',
@@ -6032,6 +6077,70 @@ function setupDomObserver(domObserver, translationTriggerCallback) {
     console.error('[GitHub 中文翻译] 设置DOM观察器失败:', error);
     setupFallbackMonitoring();
   }
+}
+
+/**
+ * 确认 Primer Portal 根节点已被观察（幂等）。
+ * GitHub 的弹窗、下拉菜单和命令面板都经 portal 挂到 `#__primerPortalRoot__`，
+ * 不在 `main` 等常规根节点内：只观察主根节点会漏掉这些「点开才出现」的界面文案。
+ * 该容器由 React 稍后创建，因此支持在后续回调中补绑。
+ * @param {MutationObserver} observer 复用主观察器实例
+ * @param {Node} rootNode 已经观察的主根节点
+ * @param {MutationObserverInit} observerConfig 主观察器配置
+ * @returns {boolean} 本次是否新绑定了 Portal 根
+ */
+function ensurePortalRootObserved(observer, rootNode, observerConfig) {
+  if (observedPortalRoot && observedPortalRoot.isConnected) return false;
+  const portalRoot = document.getElementById('__primerPortalRoot__');
+  if (!portalRoot || portalRoot === rootNode) return false;
+  try {
+    // portal 容器的变化不落在主根节点里，恒需 childList + subtree
+    observer.observe(portalRoot, { ...observerConfig, childList: true, subtree: true });
+    observedPortalRoot = portalRoot;
+    return true;
+  } catch (error) {
+    if (CONFIG.debugMode) {
+      console.warn('[GitHub 中文翻译] 观察 Portal 根节点失败:', error);
+    }
+    return false;
+  }
+}
+
+/**
+ * 定时补绑 Portal 根：该容器由 React 稍后创建，页面加载完再点开菜单时主根节点已静止，
+ * 单靠 mutation 回调里的补绑不会再被触发，因此在启动阶段有限次重试。
+ * @param {MutationObserver} observer 主观察器实例
+ * @param {Node} rootNode 已观察的主根节点
+ * @param {MutationObserverInit} observerConfig 主观察器配置
+ * @param {number} attempt 当前尝试序号
+ */
+function schedulePortalRootBinding(observer, rootNode, observerConfig, attempt) {
+  if (attempt >= PORTAL_BIND_MAX_ATTEMPTS) return;
+  if (observedPortalRoot && observedPortalRoot.isConnected) return;
+  portalBindTimer = setTimeout(() => {
+    if (ensurePortalRootObserved(observer, rootNode, observerConfig)) return;
+    schedulePortalRootBinding(observer, rootNode, observerConfig, attempt + 1);
+  }, PORTAL_BIND_INTERVAL_MS);
+}
+
+/**
+ * Portal 容器内是否新增了带文本的节点（弹窗、下拉菜单、命令面板）。
+ * @param {MutationRecord[]} mutations 观察器产生的变更记录
+ * @returns {boolean} 是否需要在 Portal 内触发一次翻译
+ */
+function isPortalContentMutation(mutations) {
+  if (!observedPortalRoot) return false;
+  return mutations.some((mutation) => {
+    if (mutation.type !== 'childList') return false;
+    const target = mutation.target;
+    const inPortal =
+      target === observedPortalRoot ||
+      (target && target.isConnected && observedPortalRoot.contains(target));
+    if (!inPortal) return false;
+    return Array.from(mutation.addedNodes).some(
+      (node) => node.nodeType === Node.ELEMENT_NODE && (node.textContent || '').trim().length > 0,
+    );
+  });
 }
 
 function setupFallbackMonitoring() {
@@ -6168,6 +6277,13 @@ const pageAnalyzer = {
       if (element) {
         elements.push(element);
       }
+    }
+
+    // 弹窗、下拉菜单与命令面板经 Primer Portal 挂载，不在上述任何区域里：
+    // 不显式纳入的话，点开菜单后的新文案即便触发翻译也只会在关键区域里打转
+    const portalRoot = document.getElementById('__primerPortalRoot__');
+    if (portalRoot && portalRoot.childElementCount > 0) {
+      elements.push(portalRoot);
     }
 
     if (elements.length === 0) {
