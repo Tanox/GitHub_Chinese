@@ -1,6 +1,6 @@
 # 项目任务清单（Task Registry）
 
-> 版本：**v1.14.2** ｜ 更新日期：2026-12-08 ｜ 单一来源：`docs/tasks.md`
+> 版本：**v1.14.3** ｜ 更新日期：2026-12-08 ｜ 单一来源：`docs/tasks.md`
 > 本文件**仅登记未完成任务**；已交付任务一律归档至 [`docs/tasks-done.md`](./tasks-done.md)（含里程碑索引与验收留痕）。
 
 ---
@@ -30,6 +30,7 @@ Wiki 已启用（`has_wiki: true`），但 `.wiki.git` 只有在网页端「Crea
 > **2026-12-08 页面内容翻译交付（T43，v1.14.0）**：新增 `contentTranslator.js`，把 README / 文件页 / Wiki 的 `.markdown-body` 文本节点纳入本地词典替换（代码块、行内代码、链接地址、纯英文长句跳过），面板新增「翻译页面内容」开关；顺带修掉配置持久化从未生效的老问题（扁平键落盘 + 启动未 merge）。产物 200.24 KB / 84 模块 / 189 单测全绿，7 槽位版本一致；口径为「本地词典、全程离线」，不做通用机器翻译。详见 `tasks-done.md`。
 > **2026-12-08 个人主页界面字符串补漏（T44，v1.14.1）**：修掉个人主页仍显示英文的三类成因——`/label/` 一刀切跳过（`Button-label` / `p-label` 被连坐）、React 拆文本节点造成的「Contribution 设置」半翻、`aria-hidden` 一律跳过导致贡献日历缩写 `Dec` / `Sun` 停在英文；词典新增 40 条（月份/星期全称与缩写、`Customize your pins`、`Loading` 等），458 → 499 条。真实登录态页面复验通过（tab 栏、置顶区、贡献日历均中文），192 单测全绿，产物 204.54 KB / 84 模块。详见 `tasks-done.md`。
 > **2026-12-08 全局导航面板补漏（T45，v1.14.2）**：汉堡菜单 `Home / Feed / All issues / All pull requests / All repositories / Projects / Discussions / Codespaces / Copilot / Explore / Marketplace / MCP registry / Top repositories / Show more` 点开后仍是英文。根因：观察器只盯 `main` 等常规根节点，而弹窗与下拉菜单经 Primer Portal 挂到 `#__primerPortalRoot__`；且触发后被限制在「关键区域」，Portal 不在其列。处置：Portal 根纳入观察（启动绑定 + 回调幂等补绑 + 1s×6 重试）、Portal 有内容时并入关键区域、`owner/repo` 标识符取消部分匹配（修掉 `Tanox/OpenPNR` → `Tanox/打开PNR`）。词典 +7 条 → 506。真实登录态实测菜单全中文，192 单测全绿，产物 209.74 KB。详见 `tasks-done.md`。
+> **2026-12-08 头像下拉菜单与贡献图例补漏（T46，v1.14.3）**：头像下拉菜单里 `Settings` / `Copilot settings` / `Appearance` / `Accessibility` / `Try Enterprise` / `Sign out` 等项即便词典有词条也永不翻译，而同一菜单的 `Repositories` / `Stars` 却能翻。根因：id 跳过规则 `/\d+/`、`/-\d+/`、`/_\d+/` 把 React useId 生成的 id（`_r_10_--label`）判成技术标识——同一菜单里 `_r_q_--label`（无数字）能翻、`_r_10_--label`（两位数）不能翻，差异只来自这一条。处置：收紧为 `/-\d+$/`（只跳过以编号结尾的实体 id），构建哈希改由 `/[0-9a-f]{12,}/i` 兜住；补 26 条词条（头像菜单 13 条 + 贡献图图例与活动区 13 条），并修掉 `Organizations` 被 `Organization` 部分匹配成「组织s」。真实登录态实测头像菜单 16 项与图例 7 条全中文，192 单测全绿，产物 211.25 KB。详见 `tasks-done.md`。
 
 ---
 
