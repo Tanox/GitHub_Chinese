@@ -21,15 +21,12 @@ GitHub Pages 仍绑定自定义域名 `github.ewuse.com`，但该子域在 DNS �
 
 Wiki 已启用（`has_wiki: true`），但 `.wiki.git` 只有在网页端「Create the first page」后才初始化。步骤：打开 `https://github.com/sutchan/GitHub_Chinese/wiki` → Create the first page → 页面标题 `Home` → 粘贴 `docs/wiki/Home.md` 内容 → Save。之后即可 clone wiki 仓库，把 `docs/wiki/` 下另外三页批量推送。
 
-### SEO-3 替换 7 条历史 Release 说明 ｜ P2 ｜ 待网页操作
-
-按 `docs/releases/history.md` 逐条替换 v1.9.5 / v1.9.1 / v1.8.37 / v1.8.8 / v1.7.7 / v1.7.5 / First 的说明，消除空说明与指向旧仓库 `sutchan/GitHub_i18n` 的失效链接。验收：`list_releases` 返回的 7 条 body 均非空且不含旧仓库链接。
-
 > **2026-11-07 核对（v1.13.31）**：全量扫描 `docs/` 后确认——① 无已完成任务待迁移（v1.13.28 全量代码审查交付已归档至 `tasks-done.md`）；② Open 清单为空，无剩余任务待推进；③ 顺手修正审查模板（`code-review/CHECKLIST.md` / `STANDARDS.md`）中失真的函数行数阈值（100 → 150 有效行）与失效章节号（§5.6/§5.8 → 实况 §13 与 ESLint 配置）。
 > **2026-12-04 重构交付（v1.13.35）**：REF-1~REF-8 在分支 `refactor/structural-cleanup` 全量执行完成并已归档至 `tasks-done.md`；方案与实施偏差见 [refactor-plan.md](./refactor-plan.md) §9。最终实测 177 文件 / 14902 行 / 83 模块 / 190.74 KB，178 单测全绿。Open 清单清零。
 > **2026-12-04 缺陷修复（T40，未发版）**：修复「脚本导致 GitHub 页面加载不完全」——`translateElement` 改为只改写直接文本节点的 `nodeValue`（不再摘除/回插子元素），隐藏判定换 `Element.checkVisibility()`，容器跳过内容指纹，Trie 部分匹配加 120 字符上限。新增 `tests/element-translator.test.mjs` 8 用例，全量 186 用例全绿，产物 191.36 KB。Open 清单仍为空。
 > **2026-12-07 重构交付（T41，未发版）**：参照 `Vercel-cn` 的清单化与校验体系治理词典——分册清单收敛到 `registry.js`，消除 77 处跨分册重复键（去重前后逐键一致），删 `codespaces.js` 与 `misc.js` 门面，新增 `lint:dict` / `lint:i18n` 门禁，版本校验 3 → 7 槽位，修复词典管理台完成率恒 100%。产物 188.47 KB / 82 模块 / 186 单测全绿。Open 清单清零，详见 `tasks-done.md`。
 > **2026-12-07 结构重构（T42，未发版）**：用户脚本按「底座→业务→适配→装配」重排依赖方向——解除 `core` 对 `translation-core` 的反向依赖（改钩子注入）、`isPageUnloading` 由 6 处副本收敛为 `core/pageLifecycle` 唯一事实源（另修掉 `perfPanel` 读幽灵全局）、`pageModeDetector` 下沉 `core`、`main/lifecycle` 作为装配根向页面监控与 UI 注入能力、`errorHandler` 拆出 `overflow.js`、删除 `translationCore` 五个零引用转发。产物 192.88 KB / 83 模块 / 186 单测全绿，方案与实施见 `refactor-plan.md` §12。
+> **2026-12-08 归属统一与元信息修复（未发版）**：仓库 owner 由 `Tanox` 变为 `sutchan`，全仓 73 处现行链接与元信息统一（`CHANGELOG` 历史条目保留）；顺带修掉仓库 description 中文被终端编码打成 `?`、`layout/robots/sitemap` 兜底值指向已 404 的 `tanox.github.io`；7 条历史 Release 说明改用 `PATCH /releases/{id}` 全部补齐（原「无写入 API」判断有误）。Open 仅剩三条平台无 API 的动作：SEO-1 社交预览图、SEO-2 Wiki 首建、SEO-4 Pages 域名解析。
 
 ---
 

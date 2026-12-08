@@ -1,6 +1,6 @@
 # 已交付任务归档（Task Archive）
 
-> 版本：**v1.13.35** ｜ 更新日期：2026-12-07
+> 版本：**v1.13.35** ｜ 更新日期：2026-12-08
 > 本文件归档 `docs/tasks.md` 中**已交付**的任务，便于追溯。
 > 活跃任务清单见 [`docs/tasks.md`](./tasks.md)（唯一权威来源）。
 
@@ -28,6 +28,7 @@
 | T40 | 用户脚本导致 GitHub 页面加载不完整：翻译器改为原地改写文本节点（不再搬移 DOM），隐藏判定与内容指纹去重化，Trie 部分匹配加长度上限 | 未发版（重构分支） |
 | T41 | 词典治理与门禁补齐（参照 Vercel-cn）：分册清单单一来源、77 处重复键去重、词典/翻译/版本三类校验脚本 | 未发版（重构分支） |
 | T42 | 用户脚本结构重构：解除 core 反向依赖、页面卸载状态单一事实源、页面模式下沉 core、装配根依赖注入、门面瘦身 | 未发版 |
+| SEO-3 | 7 条历史 Release 说明补全：REST `PATCH /releases/{id}` 写入结构化正文（亮点 + 变更明细 + 安装/反馈/定位句），消除 3 条空说明与 4 条指向旧仓库 `sutchan/GitHub_i18n` 的失效链接 | 未发版 |
 
 ---
 
@@ -45,6 +46,7 @@
 - **T40（2026-12-04，未发版）**：用户反馈「脚本导致 GitHub 页面加载不完全」。根因是 `elementTranslator.translateElement` 对每个候选元素把全部子元素 `removeChild` 到 `DocumentFragment`、递归翻译后逐个回插——在 GitHub 这类 React + 多 MutationObserver 的页面上，反复摘除重插会打断组件渲染（页面停在骨架屏），并产生海量 `childList` 记录反向触发翻译。修复：① 只改写元素自身直接文本节点的 `nodeValue`，不搬移任何元素节点；② `shouldTranslateElement` 改用直接文本子节点判定，隐藏判定换 `Element.checkVisibility()`（回退样式判定）；③ `VirtualNode` 对 `childElementCount ≥ 8` 的容器跳过内容指纹；④ Trie 部分匹配加 120 字符上限并去掉逐字符拼接；⑤ 增量与兜底路径在容器范围内展开可翻译元素。验证：jsdom 压测 6004 节点 / 4500 候选元素 1.29 s 完成，节点数与容器子元素数前后完全一致；`tests/element-translator.test.mjs` 8 用例 + 全量 186 用例全绿；产物 191.36 KB。
 - **T41（2026-12-07，未发版）**：参照 `Vercel-cn` 的「分册清单 + 单一校验入口」治理词典。诊断：10 个词典文件里 77 处跨分册重复键（76 同名 + 1 大小写变体），逐条比对译文全部相同、0 处值冲突；`codespaces.js` 16 键中 15 键是别册副本。处置：新增 `registry.js` 作分册清单唯一来源（合并 / 看板 / 门禁共用）；按语义归属重排后删除重复键，`mergeAllDictionaries()` 去重前后逐键一致（仅 `Code review` 大小写归一）；`codespaces.js` 剩余 1 条错误提示迁入 `miscActions` 后删册；删 `common/misc.js` 门面。门禁：新增 `lint:dict`（未登记分册 / 跨册重复 / 非法词条 / 词条基线）与 `lint:i18n`（真实引擎 18 条抽样）；版本校验 3 → 7 槽位；顺带修复词典管理台完成率恒 100%（`stringExtractor` import 断裂且方法未实现，改按「待翻译: 」口径并删文件）。验证：lint / lint:length / typecheck / lint:dict / lint:i18n / build / validate / 186 单测全绿；产物 188.47 KB / 82 模块。
 - **T42（2026-12-07，未发版）**：用户脚本结构重构（方案与四批实施见 `docs/refactor-plan.md` §12）。诊断（脚本实测）：66 文件 / 4897 非空代码行，0 循环依赖、0 孤立模块，最大文件 191 行；真问题是**依赖方向与状态归属**——① `core/errorHandler` 反向 import `translation-core/dictionaryManager`；② `isPageUnloading` 在 6 个对象各存一份，其中 3 处只写不读，`perfPanel` 还读一个从未赋值的 `window.isPageUnloading`；③ `page-monitor` 的 `domObserver` 与 `translationTrigger` 直接穿透 `translationCore` 门面；④ `configUI` 通过 `window.GitHub_i18n` 取翻译动作；⑤ `perfPanel` 直接 import 核心门面。处置：钩子化词典恢复、`pageLifecycle` 成为唯一卸载状态源、`pageModeDetector` 下沉 core、`main/lifecycle` 作为装配根注入三类能力、`errorHandler` 拆出 `overflow.js`、删除 `translationCore` 上 5 个零引用转发并断开 `translator` 内部回环。验证：lint / lint:length / lint:dict / lint:i18n / 版本 7 槽位 / build / 186 单测全绿；产物 192.88 KB / 83 模块。
+- **SEO-3 + 归属统一（2026-12-08，未发版）**：仓库 owner 由 `Tanox` 变为 `sutchan` 后，全仓 73 处现行链接与元信息统一（`CHANGELOG` 历史条目按规范保留）。过程中查出三个此前被长度校验放过的缺陷——① 仓库 description 的中文在 `PATCH /repos` 写入时被终端编码打成 `?`（长度仍 223 字符，故未暴露），改用 node `fetch` + `charset=utf-8` 重写为 217 字符；② `layout/robots/sitemap` 的 `NEXT_PUBLIC_SITE_URL` 兜底值指向已 404 的 `tanox.github.io`，而 Pages 实际绑定的 `github.ewuse.com` DNS 未解析、站点整体不可达（登记 SEO-4）；③ 「Release 无写入 API」是误判——`PATCH /repos/{owner}/{repo}/releases/{id}` 可用，据此把 7 条历史 Release 说明全部补齐（3 条空说明、4 条只有 `Full Changelog` 且指向旧仓库 `sutchan/GitHub_i18n`），回读校验中文完好、无旧仓库链接。
 
 ---
 

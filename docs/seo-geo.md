@@ -108,7 +108,7 @@
 
 | # | 动作 | 说明 |
 |---|------|------|
-| C1 | 补全 7 条历史 Release 说明：一段「本版做了什么」+ 安装指引 + 变更链接（改指 `sutchan/GitHub_Chinese`） | 消除空说明与失效链接 |
+| C1 | 补全 7 条历史 Release 说明：一段「本版做了什么」+ 安装指引 + 变更链接（改指 `sutchan/GitHub_Chinese`）— ✅ 2026-12-08 已用 `PATCH /releases/{id}` 执行 | 消除空说明与失效链接 |
 | C2 | 为 v1.13.35 准备结构化 Release 文案（默认存草稿，发版口径不变） | 版本信号与 CHANGELOG 对齐 |
 | C3 | Wiki 三页：安装指南 / 常见问题 / 词典与贡献 | 承载长尾检索，减轻 README 负担 |
 
@@ -188,7 +188,7 @@ AI 引擎抽取内容时偏好「标题即问题、段首即答案、事实可�
 | description | 151 字中文单语 | **217 字符**，中英双语 + 开源属性 + 交付形态 | 2026-12-08 复核发现首批 `PATCH /repos` 写入被终端编码破坏：中文全部落成 `?`，因长度恰好仍是 223 字符，长度校验没拦住。已改用 node `fetch` + `charset=utf-8` 重写并逐字核对 |
 | Topics | 13 个 | **20 个**（新增 `github-chinese` / `chinese-translation` / `github-ui` / `offline-translation` / `ui-translation` / `browser-userscript` / `userscripts`） | `PUT /repos/.../topics` 生效 |
 | Wiki | 关闭 | **已启用**（`has_wiki: true`） | 首个页面需网页端「Create the first page」，之后可 clone `.wiki.git` 批量维护 |
-| Release 合格率 | 0 / 7（空说明或失效链接） | 0 / 7，**文案已备**（[releases/history.md](releases/history.md)） | Release 写入无 API，需网页逐条 Edit release |
+| Release 合格率 | 0 / 7（空说明或失效链接） | **7 / 7** | `PATCH /repos/{owner}/{repo}/releases/{id}` 批量写入「摘要 + 亮点/明细 + 安装与反馈 + 定位句」；回读校验中文完好、0 条 `GitHub_i18n` 链接 |
 | README 结构完整度 | 6 / 11 | **11 / 11** | 事实卡 / TOC / 功能表 / 示例 / FAQ / 配图 / 链接表齐全 |
 | README 相对链接有效率 | 未测 | **63 条，0 失效** | 脚本扫描 md 相对链接 |
 | 站内搜索（best match） | 第 3 / 第 2 | **第 2 / 第 2** | `github chinese translation userscript` 由第 3 升至第 2；`topic:github-translation` 稳居第 2；`github 汉化` 仍在前 10 外（高星竞品占位） |
@@ -197,7 +197,7 @@ AI 引擎抽取内容时偏好「标题即问题、段首即答案、事实可�
 | 全仓旧 owner 引用 | 75 处 / 23 文件指向 `Tanox` | **1 处**（仅 CHANGELOG 历史条目，按规范不改） | README / llms.txt / Releases / Wiki / package.json / 脚本头模板 / `scriptUrl` 全部改为 `sutchan`，产物重建 |
 | AI 复述准确度 | 未测 | T+7 待测 | 用 §7.2 的 5 条固定提示词，按 4 项事实打分 |
 
-**结论**：可自动化的一项已全部落地（description / topics / wiki 开关 / 文档与配图）；剩下的三项是平台不提供写入接口、只能网页点两次的操作（Wiki 首建、社交预览上传、7 条 Release 替换），文案与素材均已就绪。
+**结论**：可自动化的一项已全部落地（description / topics / wiki 开关 / Release 正文 / 文档与配图）。剩余三项全部卡在平台不提供写接口或域名侧配置：Wiki 首建（GitHub 需网页端创建首页面后才初始化 `.wiki.git`）、社交预览图（无 API）、Pages 自定义域名 `github.ewuse.com` 的 DNS 解析（见 §3.2 与 SEO-4）。文案与素材均已就绪。
 
 ## 9. 风险与边界
 

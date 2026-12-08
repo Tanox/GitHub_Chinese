@@ -6,6 +6,11 @@
 - 站点 canonical 修正：`src/app/layout.tsx`、`src/app/robots.ts`、`src/app/sitemap.ts` 的 `NEXT_PUBLIC_SITE_URL` 兜底值由已返回 404 的 `https://tanox.github.io/GitHub_Chinese` 改为 Pages 实际绑定的自定义域名 `https://github.ewuse.com`，`metadataBase`、`sitemap.xml`、`robots.txt` 不再指向死链；`docs/development.md` 环境变量示例同步。
 - 用户脚本产物按新脚本头重建，`@namespace` / `@updateURL` / `@downloadURL` / `@homepage` 与 `config.scriptUrl` 均指向 `sutchan`；旧安装仍可通过 301 继续检查更新。
 
+### Changed（7 条历史 Release 说明补全）
+- 更正一处误判：GitHub 虽不支持「创建 Release」以外的批量操作，但 `PATCH /repos/{owner}/{repo}/releases/{id}` 可更新已有 Release 的正文，不必依赖网页。
+- 据此把 7 条历史 Release 全部改写为「一句话摘要 + 亮点 / 变更明细 + 安装与反馈入口 + 项目定位句」：v1.9.5、v1.9.1、v1.8.37、v1.8.8、v1.7.7、v1.7.5、First（标注不建议安装）。原有 3 条空说明与 4 条只有 `Full Changelog` 且指向旧仓库 `sutchan/GitHub_i18n` 的失效链接全部消除，回读校验 7 条 body 246–851 字符、中文完好、0 条旧链接。
+- 文案源保留在 `docs/releases/history.md`，执行检查表已全部勾选。
+
 ### Fixed（仓库 description 中文丢失）
 - 复核远端元数据时发现仓库 description 的中文部分**全部变成 `?`**（英文尾部完好，长度仍 223 字符，因此此前的长度校验未能发现）。根因是上一轮用 PowerShell 拼接 JSON 调 `PATCH /repos` 时没有显式 UTF-8 编码。
 - 改用 Node 内 `fetch` + `Content-Type: application/json; charset=utf-8` 重写，现为 217 字符的中英双语描述，中文与英文关键词逐字核对通过（`GET /repos` 回读一致）。同时把「API 写入中文必须走 UTF-8 显式编码」记入 `docs/seo-geo.md` §8，避免再次踩坑。

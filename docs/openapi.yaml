@@ -1,0 +1,255 @@
+openapi: 3.1.0
+info:
+  title: GitHub Chinese 词典采集工作台 API
+  summary: 词典采集（SSE 流式）与翻译建议接口契约
+  description: |
+    工作台（Next.js Route Handler）与自托管采集服务（server/collect-service）共用同一采集契约。
+    人读版契约见 docs/api.md（唯一权威正文）；部署与环境变量见 docs/development.md、docs/collect-service.md。
+    采集类接口成功响应为 text/event-stream：每帧 `data: <CollectEvent JSON>\n\n`，含 15s 心跳注释帧（`: ping`）。
+  version: 1.13.36
+  contact:
+    name: Sut
+    url: https://github.com/sutchan/GitHub_Chinese
+  license:
+    name: GPL-2.0
+    url: https://github.com/sutchan/GitHub_Chinese/blob/main/LICENSE
+
+servers:
+  - url: http://localhost:3000
+    description: 本地开发（npm run dev / npm run start）
+  - url: https://your-workbench-host
+    description: 生产工作台（自托管 / serverless）
+  - url: https://your-collect-host:8787
+    description: 自托管采集服务（/api/* 与 /health；见 docs/collect-service.md）
+
+tags:
+  - name: 采集
+    description: 文本 / 批量 URL 采集（SSE 流式）
+  - name: 词典建议
+    description: 翻译记忆 + 可选 LLM 增强
+  - name: 采集服务
+    description: 自托管服务的独立端点
+
+security:
+  - {}          # 默认开放（仅限流）
+  - bearerAuth: {}   # 配置 COLLECT_API_TOKEN / COLLECT_SERVICE_TOKEN 后生效
+
+paths:
+  /api/collect:
+    post:
+      operationId: collectText
+      tags: [采集, 采集服务]
+      summary: 文本粘贴采集
+      description: |
+        将粘贴文本交由词典清洗子进程，SSE 流式回传日志 / 进度 / 词条 / 完成。
+        配置 COLLECT_SERVICE_URL 时由工作台代理至自托管服务，失败自动回退本地采集。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: string
+                  minLength: 1
+                  description: 粘贴的原始文本（整体请求体上限 1 MiB）
+            examples:
+              basic:
+                summary: 基本用法
+                value: { data: "Repository Issues Pull request" }
+      responses:
+        '200':
+          description: SSE 事件流
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: data: <CollectEvent> 帧，含 : ping 心跳
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/batch-collect:
+    post:
+      operationId: collectBatchUrls
+      tags: [采集, 采集服务]
+      summary: 批量 URL 采集
+      description: |
+        Headless 抓取每个 URL 页面的可见 UI 文本后清洗（URL ≤ 20，`MAX_COLLECT_URLS`）。
+        逐 URL SSRF 校验（仅公网 http(s)）；单页失败记 error 事件后继续，不中断整批。
+        cookies（T18）用于登录态抓取私有页。需要浏览器内核——serverless 环境必须配置采集服务代理。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [urls]
+              properties:
+                urls:
+                  type: array
+                  items: { type: string, format: uri }
+                  minItems: 1
+                  maxItems: 20
+                cookies:
+                  type: array
+                  description: 可选登录态 cookie（非数组则忽略）
+                  items: { $ref: '#/components/schemas/CookieInput' }
+            examples:
+              basic:
+                summary: 批量采集
+                value:
+                  urls: ["https://github.com/features", "https://github.com/pricing"]
+              private:
+                summary: 带登录态
+                value:
+                  urls: ["https://github.com/sutchan/GitHub_Chinese"]
+                  cookies:
+                    - { name: user_session, value: "<token>", domain: ".github.com" }
+      responses:
+        '200':
+          description: SSE 事件流
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /api/dictionary/suggest:
+    get:
+      operationId: suggestTranslation
+      tags: [词典建议]
+      summary: 翻译建议
+      description: 翻译记忆优先（精确 / 大小写不敏感 / 多词组合）；配置 GHZH_LLM_KEY 时可选 LLM 增强，无密钥或失败均降级。
+      parameters:
+        - name: term
+          in: query
+          required: true
+          description: 待翻译词条（trim 后非空，≤ 200 字符）
+          schema: { type: string, minLength: 1, maxLength: 200 }
+      responses:
+        '200':
+          description: 建议结果（suggestion 可为 null 表示无建议）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuggestResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /health:
+    get:
+      operationId: collectServiceHealth
+      tags: [采集服务]
+      summary: 自托管采集服务存活探测
+      description: 仅存在于 server/collect-service（默认 :8787）；始终免鉴权，用于负载均衡探活。
+      responses:
+        '200':
+          description: 服务存活
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: { type: boolean, const: true }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: |
+        工作台：COLLECT_API_TOKEN（未配置→开放）；自托管服务：COLLECT_SERVICE_TOKEN（两端成对配置同一值）。
+        恒定时间比对；限流先于鉴权执行，失败令牌同样计入配额。
+
+  responses:
+    BadRequest:
+      description: 请求非法（非 JSON / 缺字段 / 超长）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Unauthorized:
+      description: 缺少或错误的 Bearer 令牌
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    PayloadTooLarge:
+      description: 请求体超过 1 MiB
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    RateLimited:
+      description: 触发每 IP 限流（默认 60s / 30 次）
+      headers:
+        Retry-After:
+          description: 建议重试等待秒数
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  schemas:
+    CookieInput:
+      type: object
+      required: [name, value]
+      properties:
+        name: { type: string }
+        value: { type: string }
+        domain: { type: string, examples: [".github.com"] }
+        path: { type: string, examples: ["/"] }
+
+    CollectEvent:
+      type: object
+      description: SSE 单帧事件（src/lib/collector-logic.ts 的 CollectEvent）
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [log, error, progress, done, term]
+        message:
+          type: [string, 'null']
+        data:
+          type: object
+          description: 附加数据；progress 时为 {type:fetch,current,total,url} 或 {type:analyze} 或含 percent
+          additionalProperties: true
+        code:
+          type: [integer, 'null']
+          description: error 事件为 CollectErrorCode；done 事件为子进程退出码（语义不同）
+
+    CollectErrorCode:
+      type: integer
+      description: 取值见 docs/api.md §7（1001/2001/2002/2003/3001/3002/9000），已冻结且唯一
+
+    SuggestResponse:
+      type: object
+      required: [term, llmEnabled, suggestion, source, confidence]
+      properties:
+        term: { type: string }
+        llmEnabled:
+          type: boolean
+          description: 服务端是否配置 GHZH_LLM_KEY
+        suggestion:
+          type: [string, 'null']
+          description: 建议译文；null 表示无建议（待翻译占位不参与建议）
+        source:
+          type: string
+          enum: [memory-exact, memory-ci, memory-composed, llm, none, empty]
+        confidence:
+          type: number
+          description: 精确 0.95 > LLM 0.8 > 组合 0.6；无匹配 0
+          minimum: 0
+          maximum: 1
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, description: 中文错误消息 }
+        code: { $ref: '#/components/schemas/CollectErrorCode' }
