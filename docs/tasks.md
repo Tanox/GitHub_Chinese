@@ -1,6 +1,6 @@
 # 项目任务清单（Task Registry）
 
-> 版本：**v1.13.35** ｜ 更新日期：2026-12-08 ｜ 单一来源：`docs/tasks.md`
+> 版本：**v1.14.0** ｜ 更新日期：2026-12-08 ｜ 单一来源：`docs/tasks.md`
 > 本文件**仅登记未完成任务**；已交付任务一律归档至 [`docs/tasks-done.md`](./tasks-done.md)（含里程碑索引与验收留痕）。
 
 ---
@@ -27,6 +27,7 @@ Wiki 已启用（`has_wiki: true`），但 `.wiki.git` 只有在网页端「Crea
 > **2026-12-07 重构交付（T41，未发版）**：参照 `Vercel-cn` 的清单化与校验体系治理词典——分册清单收敛到 `registry.js`，消除 77 处跨分册重复键（去重前后逐键一致），删 `codespaces.js` 与 `misc.js` 门面，新增 `lint:dict` / `lint:i18n` 门禁，版本校验 3 → 7 槽位，修复词典管理台完成率恒 100%。产物 188.47 KB / 82 模块 / 186 单测全绿。Open 清单清零，详见 `tasks-done.md`。
 > **2026-12-07 结构重构（T42，未发版）**：用户脚本按「底座→业务→适配→装配」重排依赖方向——解除 `core` 对 `translation-core` 的反向依赖（改钩子注入）、`isPageUnloading` 由 6 处副本收敛为 `core/pageLifecycle` 唯一事实源（另修掉 `perfPanel` 读幽灵全局）、`pageModeDetector` 下沉 `core`、`main/lifecycle` 作为装配根向页面监控与 UI 注入能力、`errorHandler` 拆出 `overflow.js`、删除 `translationCore` 五个零引用转发。产物 192.88 KB / 83 模块 / 186 单测全绿，方案与实施见 `refactor-plan.md` §12。
 > **2026-12-08 归属统一与元信息修复（未发版）**：仓库 owner 由 `Tanox` 变为 `sutchan`，全仓 73 处现行链接与元信息统一（`CHANGELOG` 历史条目保留）；顺带修掉仓库 description 中文被终端编码打成 `?`、`layout/robots/sitemap` 兜底值指向已 404 的 `tanox.github.io`；7 条历史 Release 说明改用 `PATCH /releases/{id}` 全部补齐（原「无写入 API」判断有误）。Open 仅剩三条平台无 API 的动作：SEO-1 社交预览图、SEO-2 Wiki 首建、SEO-4 Pages 域名解析。
+> **2026-12-08 页面内容翻译交付（T43，v1.14.0）**：新增 `contentTranslator.js`，把 README / 文件页 / Wiki 的 `.markdown-body` 文本节点纳入本地词典替换（代码块、行内代码、链接地址、纯英文长句跳过），面板新增「翻译页面内容」开关；顺带修掉配置持久化从未生效的老问题（扁平键落盘 + 启动未 merge）。产物 200.24 KB / 84 模块 / 189 单测全绿，7 槽位版本一致；口径为「本地词典、全程离线」，不做通用机器翻译。详见 `tasks-done.md`。
 
 ---
 

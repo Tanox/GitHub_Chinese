@@ -95,6 +95,7 @@ GitHub_Chinese/
 - `dictionaryManager.js`：词典加载、哈希索引、Trie 树与缓存查询
 - `elementSelector.js` / `selectorUtils`：筛选需要翻译的元素
 - `elementTranslator/`（`index.js` 门面 + `stats.js`、`critical.js` 分片）：单元素翻译与关键区域兜底翻译
+- `contentTranslator.js`：README / 文件页 `.markdown-body` 正文的术语级补译（跳过代码块与链接地址）
 - `partialTranslator.js`：基于 Trie 树的部分匹配翻译
 - `translator.js` / `batchProcessor.js`：翻译编排与分批执行
 - `pageModeDetector.js`：识别当前页面模式（Code / Issue / PR / Explore 等）

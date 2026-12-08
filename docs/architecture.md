@@ -61,6 +61,8 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 #### 2.1.2 子模块组成
 - **dictionaryManager.js**：管理翻译词典的加载、查询和更新
 - **elementSelector.js**：选择需要翻译的 DOM 元素
+- **contentTranslator.js**：正文补译（`README` / 文件页 / Wiki 的 `.markdown-body`），只改文本节点，
+  跳过 `pre` / `code` / 高亮片段与链接地址，单次最多 800 节点，已处理节点记入 `WeakSet`
 - **elementTranslator/**：执行元素翻译的核心实现（`index.js` 门面 + `stats.js` / `critical.js` 分片）
   - 预检查翻译匹配优化
   - 无匹配时返回 false，不修改 DOM
@@ -382,6 +384,7 @@ GitHub_Chinese/
 │   │   ├── translation-core/         # 翻译核心引擎
 │   │   │   ├── dictionaryManager.js  # 词典加载、哈希索引、Trie 与缓存查询
 │   │   │   ├── elementTranslator/    # 门面 index.js + stats / critical 分片（单元素翻译）
+│   │   │   ├── contentTranslator.js  # README / 文件正文的术语级补译（只改文本节点）
 │   │   │   ├── partialTranslator.js  # Trie 部分匹配
 │   │   │   ├── selectorUtils/        # patterns / matchers
 │   │   │   ├── batchProcessor.js / cacheController.js / translator.js / lifecycle.js

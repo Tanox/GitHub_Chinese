@@ -1,6 +1,6 @@
 # 已交付任务归档（Task Archive）
 
-> 版本：**v1.13.35** ｜ 更新日期：2026-12-08
+> 版本：**v1.14.0** ｜ 更新日期：2026-12-08
 > 本文件归档 `docs/tasks.md` 中**已交付**的任务，便于追溯。
 > 活跃任务清单见 [`docs/tasks.md`](./tasks.md)（唯一权威来源）。
 
@@ -29,6 +29,7 @@
 | T41 | 词典治理与门禁补齐（参照 Vercel-cn）：分册清单单一来源、77 处重复键去重、词典/翻译/版本三类校验脚本 | 未发版（重构分支） |
 | T42 | 用户脚本结构重构：解除 core 反向依赖、页面卸载状态单一事实源、页面模式下沉 core、装配根依赖注入、门面瘦身 | 未发版 |
 | SEO-3 | 7 条历史 Release 说明补全：REST `PATCH /releases/{id}` 写入结构化正文（亮点 + 变更明细 + 安装/反馈/定位句），消除 3 条空说明与 4 条指向旧仓库 `sutchan/GitHub_i18n` 的失效链接 | 未发版 |
+| T43 | 页面内容翻译：README / 文件页 / Wiki 的 `.markdown-body` 文本节点纳入本地词典替换（跳过代码块与链接地址），面板新增开关，并修掉配置持久化从未生效的老问题 | v1.14.0 |
 
 ---
 
@@ -47,6 +48,7 @@
 - **T41（2026-12-07，未发版）**：参照 `Vercel-cn` 的「分册清单 + 单一校验入口」治理词典。诊断：10 个词典文件里 77 处跨分册重复键（76 同名 + 1 大小写变体），逐条比对译文全部相同、0 处值冲突；`codespaces.js` 16 键中 15 键是别册副本。处置：新增 `registry.js` 作分册清单唯一来源（合并 / 看板 / 门禁共用）；按语义归属重排后删除重复键，`mergeAllDictionaries()` 去重前后逐键一致（仅 `Code review` 大小写归一）；`codespaces.js` 剩余 1 条错误提示迁入 `miscActions` 后删册；删 `common/misc.js` 门面。门禁：新增 `lint:dict`（未登记分册 / 跨册重复 / 非法词条 / 词条基线）与 `lint:i18n`（真实引擎 18 条抽样）；版本校验 3 → 7 槽位；顺带修复词典管理台完成率恒 100%（`stringExtractor` import 断裂且方法未实现，改按「待翻译: 」口径并删文件）。验证：lint / lint:length / typecheck / lint:dict / lint:i18n / build / validate / 186 单测全绿；产物 188.47 KB / 82 模块。
 - **T42（2026-12-07，未发版）**：用户脚本结构重构（方案与四批实施见 `docs/refactor-plan.md` §12）。诊断（脚本实测）：66 文件 / 4897 非空代码行，0 循环依赖、0 孤立模块，最大文件 191 行；真问题是**依赖方向与状态归属**——① `core/errorHandler` 反向 import `translation-core/dictionaryManager`；② `isPageUnloading` 在 6 个对象各存一份，其中 3 处只写不读，`perfPanel` 还读一个从未赋值的 `window.isPageUnloading`；③ `page-monitor` 的 `domObserver` 与 `translationTrigger` 直接穿透 `translationCore` 门面；④ `configUI` 通过 `window.GitHub_i18n` 取翻译动作；⑤ `perfPanel` 直接 import 核心门面。处置：钩子化词典恢复、`pageLifecycle` 成为唯一卸载状态源、`pageModeDetector` 下沉 core、`main/lifecycle` 作为装配根注入三类能力、`errorHandler` 拆出 `overflow.js`、删除 `translationCore` 上 5 个零引用转发并断开 `translator` 内部回环。验证：lint / lint:length / lint:dict / lint:i18n / 版本 7 槽位 / build / 186 单测全绿；产物 192.88 KB / 83 模块。
 - **SEO-3 + 归属统一（2026-12-08，未发版）**：仓库 owner 由 `Tanox` 变为 `sutchan` 后，全仓 73 处现行链接与元信息统一（`CHANGELOG` 历史条目按规范保留）。过程中查出三个此前被长度校验放过的缺陷——① 仓库 description 的中文在 `PATCH /repos` 写入时被终端编码打成 `?`（长度仍 223 字符，故未暴露），改用 node `fetch` + `charset=utf-8` 重写为 217 字符；② `layout/robots/sitemap` 的 `NEXT_PUBLIC_SITE_URL` 兜底值指向已 404 的 `tanox.github.io`，而 Pages 实际绑定的 `github.ewuse.com` DNS 未解析、站点整体不可达（登记 SEO-4）；③ 「Release 无写入 API」是误判——`PATCH /repos/{owner}/{repo}/releases/{id}` 可用，据此把 7 条历史 Release 说明全部补齐（3 条空说明、4 条只有 `Full Changelog` 且指向旧仓库 `sutchan/GitHub_i18n`），回读校验中文完好、无旧仓库链接。
+- **T43（2026-12-08，v1.14.0）**：用户要求「添加页面内容翻译」，经确认口径为**引擎用本地词典、保持完全离线**、**范围仅 README 与文件内容**（不做 Issue/PR 评论）。实现：新增 `translation-core/contentTranslator.js`，以 `TreeWalker` 遍历 `.markdown-body` 的文本节点，逐节点走 `dictionaryManager` 的「精确 → 大小写不敏感 → 部分匹配」链路；跳过 `pre` / `code` / 高亮（`token`、`highlight`、`language-*`、`blob-code`）、跳过链接可见文字为 URL 本身者，只替换命中词条，长段落（>120 字符）不做部分匹配，因此呈现为术语级补译而非整段机器翻译。安全与性能：只改 `nodeValue`、不移除回插任何元素；单次最多 800 节点；已处理节点记 `WeakSet`，DOM 增量只补新节点。配置面板「基本设置」新增「翻译页面内容（README / 文件正文）」，默认开启。顺带修复配置持久化：`configStore.saveUserSettings` 此前落盘扁平键，重启后 merge 到 `CONFIG` 顶层而真实读取路径是 `CONFIG.performance.*`（等于从不生效），同时 `configUI` 构造函数从未把 `settings` 交给 `mergeUserConfig`；现两者均已对齐。验证：`tests/content-translator.test.mjs` 3 用例 + 全量 189 用例全绿、7 槽位版本一致（含 3 个原型页脚 `V1.14.0·`）、lint / lint:length / lint:dict / lint:i18n / format:check 全绿；产物 200.24 KB。
 
 ---
 

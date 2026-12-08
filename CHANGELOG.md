@@ -1,5 +1,14 @@
 # Changelog
-## [未发布]
+## [1.14.0] - 2026-12-08
+
+### Added（页面内容翻译：README 与文件正文）
+- 新增正文补译能力：在原有「只翻界面文案」之外，把 `article.markdown-body` / `div.markdown-body`（仓库 README、文件页渲染内容、Wiki 页）内的文本节点纳入本地词典替换，长段落中命中的术语与会话标题、表格单元格、列表项一并补译。
+- 实现约束与既有承诺一致：**只改文本节点、不搬移不摘除任何元素**，因此不会打断 React 渲染、不影响页面布局；`pre` / `code` / 代码高亮（`token`、`highlight`、`language-*`、`blob-code`）一律跳过，链接可见文字若是 URL 本身（href 或裸 `http(s)://`）也跳过，避免把地址读成中文却无法点击。
+- 离线与规模边界：沿用本地词典（458 条、8 分册），不引入任何在线翻译接口，全程不联网；沿用「120 字符以上只做精确匹配」的上限，因此正文里的长英文句子不会被半翻，呈现的是术语级补译而非机器翻译。
+- 性能：单次遍历最多处理 800 个文本节点，已处理的节点用 `WeakSet` 记录，DOM 更新后只补译新节点，不重复扫描旧内容。
+- 配置面板「基本设置」新增开关「翻译页面内容（README / 文件正文）」，默认开启，可随时关闭；关闭后正文完全保持原文。
+- 顺带修掉一个长期存在的配置持久化缺陷：面板保存的开关此前写成扁平键，重启后 merge 到 `CONFIG` 顶层，而真实读取路径是 `CONFIG.performance.*` / `CONFIG.updateCheck.enabled`，等于「保存了但从不生效」。现在落盘结构直接对齐读取路径，且启动时会真正把已存配置 merge 进 `CONFIG`（`configUI` 构造函数此前从未把 `settings` 交给 `mergeUserConfig`）。
+- 新增 `tests/content-translator.test.mjs`（3 用例）：词典命中即替换、代码块与链接地址保持原文、开关关闭时不动正文、同一文本节点不重复改写。
 
 ### Changed（仓库归属统一 sutchan 与站点 canonical 修正）
 - 仓库 owner 已由 `Tanox` 变更为 `sutchan`（repo id `1066105048` 不变，旧名仅靠 301 重定向）。全仓 `Tanox/GitHub_Chinese` 共 73 处统一为 `sutchan/GitHub_Chinese`：`README.md`（4 个 badge 与安装 / 克隆 / 链接表）、`llms.txt`、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`package.json`（`repository`/`bugs`/`homepage`）、`scripts/build/build.cjs`（`@namespace`/`@updateURL`/`@downloadURL`/`@homepage`）、`src/userscript/config/index.js`（`scriptUrl`）、`tests/integration/api.integration.mjs`、`docs/{project,development,seo-geo,tasks}.md`、`docs/releases/*`、`docs/wiki/*`。`CHANGELOG` 中两处历史条目按「历史不可篡改」保留原貌，是仓库内唯一残留。
