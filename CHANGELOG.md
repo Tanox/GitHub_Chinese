@@ -1,4 +1,20 @@
 # Changelog
+## [1.16.0] - 2026-12-08
+
+### Added（仓库列表页补译：占位提示、相对时间、许可证名）
+- 占位提示翻译：`Find a repository…` 这类提示语写在 `placeholder` 属性里，不是文本节点，元素翻译整条链路都碰不到。新增 `translation-core/placeholderTranslator.js`，在每次翻译收尾时扫一遍 `input[placeholder]` / `textarea[placeholder]`，只改属性值、不动任何节点结构，并用 `data-github-zh-placeholder` 标记避免重复改写；词典与模板双通道命中，未命中或超过 120 字符的一律不碰。
+- 相对时间模板：`Updated 7 minutes ago` / `Updated 38 minutes ago` / `Updated 1 hour ago` 由数字与时间单位拼成，词典收不全。新增三条规则（`updated-ago`、`updated-just-now`、`relative-time`）：`Updated 7 minutes ago` → 更新于 7 分钟前、`Updated just now` → 刚刚更新、裸的 `3 days ago` → 3 天前，单位覆盖秒/分钟/小时/天/周/个月/年。规则表按优先级排列，`updated-ago` 必须排在裸相对时间之前，否则前半截被吞掉。
+- 规则表拆分为 `translation-core/patternRules.js`（识别与回填），`patternTranslations.js` 保留节点收集与整串匹配，二者都控制在 200 行内。
+- 词条 +12：`Starred`（星标）、`Edit profile`（编辑个人资料）、`Change your avatar`（更换头像）、`Other`（其他）、`Type`（类型）、`Language`（语言）、`Sort`（排序）、`Find a repository…` / `Find a repository...`（查找仓库…）、`GNU General Public License v2.0`（GNU 通用公共许可证 v2.0）、`GNU General Public License`（GNU 通用公共许可证）、`MIT License`（MIT 许可证）。词典 536 → 548。
+
+### Fixed（半翻与解析错误）
+- `Starred` 曾被 Trie 部分匹配拆成 `Star` + `red`，页面上出现「星标red」。补整串词条后走精确命中，直接得到「星标」。
+- `Edit profile` 与 `GNU General Public License v2.0` 此前只翻一半（「编辑 profile」「GNU General Public 许可证 v2.0」），同样以整串词条收口。
+
+### Verified（同构 DOM 走真实引擎 + 单测）
+- 仓库列表页结构实测：搜索框占位提示 `Find a repository…` → 查找仓库…；筛选按钮 `Type` / `Language` / `Sort` → 类型 / 语言 / 排序；`Updated 7 minutes ago` → 更新于 7 分钟前、`Updated 38 minutes ago` → 更新于 38 分钟前；`Starred` → 星标；`GNU General Public License v2.0` → GNU 通用公共许可证 v2.0；`MIT License` → MIT 许可证；`Other` → 其他；`Edit profile` → 编辑个人资料；tooltip 类名（`prc-TooltipV2-Tooltip-*`）的 `Change your avatar` → 更换头像。正文描述句与仓库名、语言名保持原样。
+- 202 单测全绿（新增相对时间 1 例、占位提示 1 例、`Starred` 精确命中 1 例）；lint / lint:length / lint:dict 通过；产物 223.98 KB / 87 模块。
+
 ## [1.15.0] - 2026-12-08
 
 ### Added（带变量的统计文案改走模板翻译）

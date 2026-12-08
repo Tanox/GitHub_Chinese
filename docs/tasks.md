@@ -1,6 +1,6 @@
 # 项目任务清单（Task Registry）
 
-> 版本：**v1.15.0** ｜ 更新日期：2026-12-08 ｜ 单一来源：`docs/tasks.md`
+> 版本：**v1.16.0** ｜ 更新日期：2026-12-08 ｜ 单一来源：`docs/tasks.md`
 > 本文件**仅登记未完成任务**；已交付任务一律归档至 [`docs/tasks-done.md`](./tasks-done.md)（含里程碑索引与验收留痕）。
 
 ---
@@ -32,6 +32,7 @@ Wiki 已启用（`has_wiki: true`），但 `.wiki.git` 只有在网页端「Crea
 > **2026-12-08 全局导航面板补漏（T45，v1.14.2）**：汉堡菜单 `Home / Feed / All issues / All pull requests / All repositories / Projects / Discussions / Codespaces / Copilot / Explore / Marketplace / MCP registry / Top repositories / Show more` 点开后仍是英文。根因：观察器只盯 `main` 等常规根节点，而弹窗与下拉菜单经 Primer Portal 挂到 `#__primerPortalRoot__`；且触发后被限制在「关键区域」，Portal 不在其列。处置：Portal 根纳入观察（启动绑定 + 回调幂等补绑 + 1s×6 重试）、Portal 有内容时并入关键区域、`owner/repo` 标识符取消部分匹配（修掉 `Tanox/OpenPNR` → `Tanox/打开PNR`）。词典 +7 条 → 506。真实登录态实测菜单全中文，192 单测全绿，产物 209.74 KB。详见 `tasks-done.md`。
 > **2026-12-08 头像下拉菜单与贡献图例补漏（T46，v1.14.3）**：头像下拉菜单里 `Settings` / `Copilot settings` / `Appearance` / `Accessibility` / `Try Enterprise` / `Sign out` 等项即便词典有词条也永不翻译，而同一菜单的 `Repositories` / `Stars` 却能翻。根因：id 跳过规则 `/\d+/`、`/-\d+/`、`/_\d+/` 把 React useId 生成的 id（`_r_10_--label`）判成技术标识——同一菜单里 `_r_q_--label`（无数字）能翻、`_r_10_--label`（两位数）不能翻，差异只来自这一条。处置：收紧为 `/-\d+$/`（只跳过以编号结尾的实体 id），构建哈希改由 `/[0-9a-f]{12,}/i` 兜住；补 26 条词条（头像菜单 13 条 + 贡献图图例与活动区 13 条），并修掉 `Organizations` 被 `Organization` 部分匹配成「组织s」。真实登录态实测头像菜单 16 项与图例 7 条全中文，192 单测全绿，产物 211.25 KB。详见 `tasks-done.md`。
 > **2026-12-08 统计类动态文案翻译（T47，v1.15.0）**：用户第五张截图，贡献区仍是英文——带变量的句子（`12,894 contributions in the last year`、`Created 338 commits in 21 repositories`、`Created 2 repositories`、`December 2026`、`This contribution was made on Dec 3`）词典无法整串收录，逐词部分匹配只会产出半句。新增 `translation-core/patternTranslations.js`（7 条「正则识别 + 变量回填」规则，位于 Trie 部分匹配之前）与 `elementTranslator.translatePatternWithChildren`（把子树文本拼成整串后整句替换，数字在 span 里也成立；`sr-only` 文本排除、链接与按钮内部不覆盖），另补 4 条词条（`Learn how we count contributions`、`Seeing something unexpected? Take a look at the`、`GitHub profile guide`、`Community`），词典 532 → 536。实测模板句整句中文、页脚与下拉菜单回归正常，199 单测全绿，产物 219.91 KB / 85 模块。详见 `tasks-done.md`。
+> **2026-12-08 仓库列表页补漏（T48，v1.16.0）**：用户第六张截图，仓库列表页仍有英文与半翻——搜索框提示 `Find a repository…`（写在 `placeholder` 属性里，整条元素翻译链路都碰不到）、筛选按钮 `Type` / `Language` / `Sort`、带变量的 `Updated 7 minutes ago`、被部分匹配拆开的 `Starred` →「星标red」、半翻的 `Edit profile`（「编辑 profile」）与 `GNU General Public License v2.0`（「GNU General Public 许可证 v2.0」），以及 `Other` / `Change your avatar` / `MIT License`。处置：新增 `placeholderTranslator.js`（收尾扫 `input[placeholder]` / `textarea[placeholder]`，只改属性值、带标记防重写）；模板新增 `updated-ago` / `updated-just-now` / `relative-time` 三条相对时间规则（秒到年全覆盖），规则表拆到 `patternRules.js` 以守住 200 行；词典 +12 条 → 548 条。同构 DOM 走真实引擎实测全部命中，202 单测全绿，产物 223.98 KB / 87 模块。详见 `tasks-done.md`。
 
 ---
 

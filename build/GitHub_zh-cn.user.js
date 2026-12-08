@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Chinese 简体中文
 // @namespace    https://github.com/sutchan/GitHub_Chinese
-// @version      1.15.0
+// @version      1.16.0
 // @description  GitHub页面自动翻译为中文
 // @author       Sut
 // @match        https://github.com/*
@@ -27,7 +27,7 @@
 /**
  * 版本信息模块
  * @file src\userscript\version.js
- * @version 1.15.0
+ * @version 1.16.0
  * @date 2026-12-08
  * @author Sut
  * @description 统一管理 GitHub Chinese 简体中文的版本信息
@@ -38,7 +38,7 @@
  * @type {string}
  * @description 这是项目的单一版本源，所有其他版本号引用都应从此处获取
  */
-const VERSION = '1.15.0';
+const VERSION = '1.16.0';
 
 /**
  * 当前发版日期（YYYY-MM-DD）
@@ -721,6 +721,20 @@ const navDictionary = {
   'Seeing something unexpected? Take a look at the': '看到异常内容？请查看',
   'GitHub profile guide': 'GitHub 个人资料指南',
   Community: '社区',
+
+  // ===== 仓库列表（repositories 页） =====
+  Starred: '星标',
+  'Edit profile': '编辑个人资料',
+  'Change your avatar': '更换头像',
+  Other: '其他',
+  Type: '类型',
+  Language: '语言',
+  Sort: '排序',
+  'Find a repository…': '查找仓库…',
+  'Find a repository...': '查找仓库...',
+  'GNU General Public License v2.0': 'GNU 通用公共许可证 v2.0',
+  'GNU General Public License': 'GNU 通用公共许可证',
+  'MIT License': 'MIT 许可证',
 
   // ===== 搜索 =====
   'Search or jump to...': '搜索或跳转到...',
@@ -1781,12 +1795,12 @@ const partialTranslator = {
 };
 
 /**
- * 动态文案翻译模块
- * @file src/userscript/translation-core/patternTranslations.js
- * @description 词典只能整串精确命中，而 GitHub 的统计类文案带变量：
- *   「12,894 contributions in the last year」「Created 338 commits in 21 repositories」。
- *   这里用「数字占位 + 模板回填」处理这类句子，保持离线、不改布局——
- *   只把匹配到的整串文本替换成中文模板，变量原样回填。
+ * 动态文案规则表
+ * @file src/userscript/translation-core/patternRules.js
+ * @description 与 patternTranslations.js 分工：这里只放「怎么识别、怎么回填」，
+ *   那边负责在页面上收集文本节点、按整串匹配。
+ *   规则顺序即优先级，靠前的先试——「Updated 7 minutes ago」必须排在裸的
+ *   「7 minutes ago」之前，否则前半截会被吞掉。
  */
 
 /** 月份全称与缩写 → 中文月份数字 */
@@ -1836,6 +1850,117 @@ function formatMonthDay(text) {
   if (!month) return null;
   return `${month} 月 ${dayNumber(m[2])} 日`;
 }
+
+/** 英文时间单位的单复数 → 中文 */
+const TIME_UNITS = {
+  second: '秒',
+  minute: '分钟',
+  hour: '小时',
+  day: '天',
+  week: '周',
+  month: '个月',
+  year: '年',
+};
+
+const TIME_UNIT_NAMES = Object.keys(TIME_UNITS).join('|');
+
+/** 相对时间短语：7 minutes ago → 7 分钟前；Updated 1 hour ago → 更新于 1 小时前 */
+function relativeTime(match, amountIndex, unitIndex) {
+  const unit = TIME_UNITS[String(match[unitIndex]).toLowerCase()];
+  if (!unit) return null;
+  return `${match[amountIndex]} ${unit}前`;
+}
+
+/** 规则表：re 负责识别，build 负责回填 */
+const PATTERN_RULES = [
+  {
+    name: 'contributions-in-last-year',
+    re: new RegExp(`^(${NUM})\\s*contributions?\\s*in\\s*the\\s*last\\s*year$`, 'i'),
+    build: (m) => `过去一年 ${m[1]} 次贡献`,
+  },
+  {
+    name: 'created-commits-in-repositories',
+    re: new RegExp(
+      `^Created\\s+(${NUM})\\s+commit(?:s)?\\s+in\\s+(${NUM})\\s+repositor(?:y|ies)$`,
+      'i',
+    ),
+    build: (m) => `创建了 ${m[1]} 次提交，涉及 ${m[2]} 个仓库`,
+  },
+  {
+    name: 'created-repositories',
+    re: new RegExp(`^Created\\s+(${NUM})\\s+repositor(?:y|ies)$`, 'i'),
+    build: (m) => `创建了 ${m[1]} 个仓库`,
+  },
+  {
+    name: 'contribution-date',
+    re: new RegExp(
+      `^This\\s+contribution\\s+was\\s+made\\s+on\\s+(${MONTH_NAMES})\\s+(\\d{1,2})(?:st|nd|rd|th)?\\.?$`,
+      'i',
+    ),
+    build: (m) => {
+      const date = formatMonthDay(`${m[1]} ${m[2]}`);
+      return date ? `此贡献产生于 ${date}` : null;
+    },
+  },
+  {
+    name: 'month-and-year',
+    re: new RegExp(`^(${MONTH_NAMES})\\s+(\\d{4})$`, 'i'),
+    build: (m) => {
+      const month = MONTH_NUMBERS[m[1].toLowerCase()];
+      return month ? `${m[2]} 年 ${month} 月` : null;
+    },
+  },
+  {
+    name: 'contributions-on-date',
+    re: new RegExp(
+      `^(${NUM})\\s*contributions?\\s*on\\s+(${MONTH_NAMES})\\s+(\\d{1,2})(?:st|nd|rd|th)?\\.?$`,
+      'i',
+    ),
+    build: (m) => {
+      const date = formatMonthDay(`${m[2]} ${m[3]}`);
+      return date ? `${m[1]} 次贡献，${date}` : null;
+    },
+  },
+  {
+    name: 'no-contributions-on-date',
+    re: new RegExp(
+      `^No\\s*contributions?\\s*on\\s+(${MONTH_NAMES})\\s+(\\d{1,2})(?:st|nd|rd|th)?\\.?$`,
+      'i',
+    ),
+    build: (m) => {
+      const date = formatMonthDay(`${m[1]} ${m[2]}`);
+      return date ? `${date}无贡献` : null;
+    },
+  },
+  {
+    name: 'updated-ago',
+    re: new RegExp(`^Updated\\s+(\\d+)\\s*(${TIME_UNIT_NAMES})s?\\s*ago$`, 'i'),
+    build: (m) => {
+      const rel = relativeTime(m, 1, 2);
+      return rel ? `更新于 ${rel}` : null;
+    },
+  },
+  {
+    name: 'updated-just-now',
+    re: /^Updated\s+just\s+now$/i,
+    build: () => '刚刚更新',
+  },
+  {
+    name: 'relative-time',
+    re: new RegExp(`^(\\d+)\\s*(${TIME_UNIT_NAMES})s?\\s*ago$`, 'i'),
+    build: (m) => relativeTime(m, 1, 2),
+  },
+];
+
+/**
+ * 动态文案翻译模块
+ * @file src/userscript/translation-core/patternTranslations.js
+ * @description 词典只能整串精确命中，而 GitHub 的统计类文案带变量：
+ *   「12,894 contributions in the last year」「Created 338 commits in 21 repositories」。
+ *   这里用「数字占位 + 模板回填」处理这类句子，保持离线、不改布局——
+ *   只把匹配到的整串文本替换成中文模板，变量原样回填。
+ *   识别与回填用的规则表在 patternRules.js。
+ */
 
 /** 辅助技术专用文本（sr-only 等）不参与整串匹配 */
 const VISUALLY_HIDDEN_PATTERN = /sr-only|srOnly|VisuallyHidden|visually-hidden/;
@@ -1894,66 +2019,6 @@ function patternTextOf(element, maxNodes = DEFAULT_MAX_TEXT_NODES) {
     .join('')
     .trim();
 }
-
-/**
- * 规则表：re 负责识别，build 负责回填。
- * 顺序即优先级，逐条试到命中为止。
- */
-const PATTERN_RULES = [
-  {
-    name: 'contributions-in-last-year',
-    re: new RegExp(`^(${NUM})\\s*contributions?\\s*in\\s*the\\s*last\\s*year$`, 'i'),
-    build: (m) => `过去一年 ${m[1]} 次贡献`,
-  },
-  {
-    name: 'created-commits-in-repositories',
-    re: new RegExp(
-      `^Created\\s*(${NUM})\\s*commits?\\s*in\\s*(${NUM})\\s*repositor(?:y|ies)$`,
-      'i',
-    ),
-    build: (m) => `创建了 ${m[1]} 次提交，涉及 ${m[2]} 个仓库`,
-  },
-  {
-    name: 'created-repositories',
-    re: new RegExp(`^Created\\s*(${NUM})\\s*repositor(?:y|ies)$`, 'i'),
-    build: (m) => `创建了 ${m[1]} 个仓库`,
-  },
-  {
-    name: 'contribution-date',
-    re: new RegExp(`^This contribution was made on (${MONTH_NAMES})\\s+(\\d{1,2})$`, 'i'),
-    build: (m) => `此贡献产生于 ${formatMonthDay(`${m[1]} ${m[2]}`)}`,
-  },
-  {
-    name: 'month-and-year',
-    re: new RegExp(`^(${MONTH_NAMES})\\s+(\\d{4})$`, 'i'),
-    build: (m) => {
-      const month = MONTH_NUMBERS[m[1].toLowerCase()];
-      return month ? `${m[2]} 年 ${month} 月` : null;
-    },
-  },
-  {
-    name: 'contributions-on-date',
-    re: new RegExp(
-      `^(${NUM})\\s*contributions?\\s*on\\s+(${MONTH_NAMES})\\s+(\\d{1,2})(?:st|nd|rd|th)?\\.?$`,
-      'i',
-    ),
-    build: (m) => {
-      const date = formatMonthDay(`${m[2]} ${m[3]}`);
-      return date ? `${m[1]} 次贡献，${date}` : null;
-    },
-  },
-  {
-    name: 'no-contributions-on-date',
-    re: new RegExp(
-      `^No\\s*contributions?\\s*on\\s+(${MONTH_NAMES})\\s+(\\d{1,2})(?:st|nd|rd|th)?\\.?$`,
-      'i',
-    ),
-    build: (m) => {
-      const date = formatMonthDay(`${m[1]} ${m[2]}`);
-      return date ? `${date}无贡献` : null;
-    },
-  },
-];
 
 /**
  * 按规则表翻译动态文案
@@ -3810,6 +3875,50 @@ const contentTranslator = {
 };
 
 /**
+ * 占位提示翻译模块
+ * @file src/userscript/translation-core/placeholderTranslator.js
+ * @description 搜索框、筛选框的提示语写在 placeholder 属性里，不是文本节点，
+ *   元素翻译的整条链路都碰不到（「Find a repository…」「Type / to search」）。
+ *   这里单独扫一遍 input / textarea，只改属性值，不动任何节点结构。
+ */
+
+/** 只处理带 placeholder 的输入控件 */
+const PLACEHOLDER_SELECTOR = 'input[placeholder], textarea[placeholder]';
+
+/** 提示语普遍很短，过长的（如正文预填）不碰 */
+const MAX_PLACEHOLDER_LENGTH = 120;
+
+/** 已处理标记：避免同一控件被反复查询与改写 */
+const MARK_ATTRIBUTE = 'data-github-zh-placeholder';
+
+/**
+ * 翻译范围内的占位提示
+ * @param {Document|HTMLElement} [scope=document] - 查询范围
+ * @returns {number} 实际改写的数量
+ */
+function translatePlaceholders(scope = document) {
+  const root = scope && typeof scope.querySelectorAll === 'function' ? scope : document;
+  let translated = 0;
+
+  root.querySelectorAll(PLACEHOLDER_SELECTOR).forEach((element) => {
+    if (element.hasAttribute(MARK_ATTRIBUTE)) return;
+
+    const raw = element.getAttribute('placeholder') || '';
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.length > MAX_PLACEHOLDER_LENGTH) return;
+
+    const result = dictionaryManager.getTranslatedText(trimmed);
+    if (!result || typeof result !== 'string' || result === trimmed) return;
+
+    element.setAttribute('placeholder', result);
+    element.setAttribute(MARK_ATTRIBUTE, '1');
+    translated += 1;
+  });
+
+  return translated;
+}
+
+/**
  * 翻译批处理模块
  * @file src/userscript/translation-core/batchProcessor.js
  */
@@ -3889,6 +3998,17 @@ async function processElementsInBatches(inputElements, getCurrentPageModeConfig)
  * @version 1.13.28
  * @description 恢复操作改为 await 真实 Promise 结果，避免异步恢复失败时外层 Promise 永不 settle。
  */
+
+/** 占位提示不在文本节点里，按本次翻译范围单独扫一遍 */
+function runPlaceholderTranslation(targetElements) {
+  if (Array.isArray(targetElements)) {
+    targetElements.forEach((root) => {
+      if (root && typeof root.querySelectorAll === 'function') translatePlaceholders(root);
+    });
+    return;
+  }
+  translatePlaceholders(document);
+}
 
 /** 翻译完成后统一记录性能数据 */
 function finishPerformance() {
@@ -3974,6 +4094,7 @@ async function translate(targetElements = null) {
         }
         // 界面元素可能为 0，但 README / 文件正文仍在，内容翻译不能跟着跳过
         contentTranslator.translate(Array.isArray(targetElements) ? targetElements : null);
+        runPlaceholderTranslation(targetElements);
         performanceMonitor.logPerformanceData();
         resolve();
         return;
@@ -3983,6 +4104,7 @@ async function translate(targetElements = null) {
         .then(() => {
           // 界面文案翻译完成后再做正文补译：正文文本节点与界面选择器不重叠，串行更易排查
           contentTranslator.translate(Array.isArray(targetElements) ? targetElements : null);
+          runPlaceholderTranslation(targetElements);
           finishPerformance();
           resolve();
         })
