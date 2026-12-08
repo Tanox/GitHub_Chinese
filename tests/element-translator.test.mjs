@@ -137,7 +137,7 @@ test('被 React 拆成多个文本节点的整串文案仍能命中', () => {
   assert.equal(label.childNodes.length, 3, '合并匹配也不得删除节点');
 });
 
-test('含子元素的元素不做跨元素合并', () => {
+test('含子元素的统计句走模板整串翻译', () => {
   const heading = document.createElement('h2');
   heading.appendChild(document.createTextNode('12,899 '));
   const strong = document.createElement('strong');
@@ -146,8 +146,22 @@ test('含子元素的元素不做跨元素合并', () => {
   heading.appendChild(document.createTextNode(' in the last year'));
   document.body.appendChild(heading);
 
-  assert.equal(elementTranslator.translateElement(heading), false);
-  assert.equal(heading.textContent, '12,899 contributions in the last year');
+  // 数字在 strong 里、短语在文本节点里：逐节点只能翻半句，整串模板命中后整句中文
+  assert.equal(elementTranslator.translateElement(heading), true);
+  assert.equal(heading.textContent.trim(), '过去一年 12,899 次贡献');
+});
+
+test('非模板文本不做跨元素合并', () => {
+  const box = document.createElement('div');
+  box.appendChild(document.createTextNode('Hello '));
+  const strong = document.createElement('strong');
+  strong.textContent = 'World';
+  box.appendChild(strong);
+  document.body.appendChild(box);
+
+  // 不含变量、不命中模板规则，子元素文本保持原文
+  assert.equal(elementTranslator.translateElement(box), false);
+  assert.equal(box.textContent, 'Hello World');
 });
 
 test('用户自定义标签保留原文，仓库可见性徽章照常翻译', () => {

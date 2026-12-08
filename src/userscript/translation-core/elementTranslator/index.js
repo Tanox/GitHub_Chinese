@@ -13,9 +13,18 @@ import { dictionaryManager } from '../dictionaryManager.js';
 import { elementSelector } from '../elementSelector.js';
 import { initialPerformanceData } from './stats.js';
 import { translateCriticalElements } from './critical.js';
+import {
+  translateByPattern,
+  collectPatternTextNodes,
+  patternTextOf,
+} from '../patternTranslations.js';
 
 /** 合并匹配沿用词典「120 字符以上只做精确匹配」的上限，避免长段落被反复扫描 */
 const MAX_MERGED_TEXT_LENGTH = 120;
+
+/** 跨子元素模板匹配的长度与节点数上限：统计类是短句，超长、超碎都不碰 */
+const MAX_PATTERN_TEXT_LENGTH = 160;
+const MAX_PATTERN_TEXT_NODES = 8;
 
 /** 过滤掉控制字符，避免写入非法文本节点导致渲染异常 */
 function toSafeText(text) {
@@ -79,6 +88,10 @@ export const elementTranslator = {
       }
     }
 
+    if (!hasTranslation) {
+      hasTranslation = this.translatePatternWithChildren(element);
+    }
+
     if (hasTranslation) {
       virtualDomManager.markElementAsTranslated(element);
     }
@@ -112,6 +125,37 @@ export const elementTranslator = {
     const offset = merged.indexOf(mergedTrimmed);
     textNodes[0].nodeValue = merged.slice(0, offset) + safeText;
     textNodes.slice(1).forEach((node) => {
+      node.nodeValue = '';
+    });
+    this.performanceData.textsTranslated++;
+    return true;
+  },
+
+  /**
+   * 跨子元素做模板匹配：GitHub 的统计句常把孩子（数字）单独放进 span
+   * （`<span>12,894</span> contributions in the last year`），逐文本节点查词典
+   * 只会把短语翻成半句。这里把整棵子树的文本拼成一句交给模板规则，
+   * 命中后把译文写入首个文本节点、其余文本节点置空——元素节点一个不动，
+   * 之后 React 写回仍有效。
+   * @param {HTMLElement} element - 候选元素
+   * @returns {boolean} 是否命中并写入
+   */
+  translatePatternWithChildren(element) {
+    if (!element.childElementCount) return false;
+    // 链接、按钮内部的文本承载交互语义，整串覆盖会让可点击区域失去文字
+    if (element.querySelector('a, button')) return false;
+
+    const full = patternTextOf(element, MAX_PATTERN_TEXT_NODES);
+    if (!full || full.length > MAX_PATTERN_TEXT_LENGTH) return false;
+
+    const translated = translateByPattern(full);
+    if (!translated) return false;
+
+    const nodes = collectPatternTextNodes(element, MAX_PATTERN_TEXT_NODES);
+    if (!nodes) return false;
+
+    nodes[0].nodeValue = toSafeText(translated);
+    nodes.slice(1).forEach((node) => {
       node.nodeValue = '';
     });
     this.performanceData.textsTranslated++;

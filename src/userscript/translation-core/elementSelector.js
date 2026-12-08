@@ -4,6 +4,11 @@
  */
 import { CONFIG } from '../config/index.js';
 import virtualDomManager from '../core/virtualDom/index.js';
+import { translateByPattern, patternTextOf } from './patternTranslations.js';
+
+/** 跨子元素模板匹配的整串长度与节点数上限，与 elementTranslator 的阶段上限保持一致 */
+const MAX_PATTERN_CONTAINER_LENGTH = 160;
+const MAX_PATTERN_CONTAINER_NODES = 8;
 import {
   isSkipTag,
   hasSkipClass,
@@ -105,10 +110,20 @@ export const elementSelector = {
     }
 
     // 只看直接文本子节点：翻译器不再递归子元素，没有直接文本的元素无需进入候选，
-    // 这一步同时替代了原先的 element.textContent 全子树遍历
+    // 这一步同时替代了原先的 element.textContent 全子树遍历。
+    // 例外：统计类短句常把孩子（数字）单独放进 span（`<span>12,894</span> 次…`），
+    // 直接文本是纯数字或为空时整句仍可能命中模板规则，
+    // 放行后由 translatePatternWithChildren 做整串替换。
     const directText = getDirectText(element);
     if (!directText || isNumericOrSpecialOnly(directText)) {
-      return false;
+      const fullText = patternTextOf(element, MAX_PATTERN_CONTAINER_NODES);
+      if (
+        !element.childElementCount ||
+        fullText.length > MAX_PATTERN_CONTAINER_LENGTH ||
+        !translateByPattern(fullText)
+      ) {
+        return false;
+      }
     }
 
     if (isHiddenElement(element)) {

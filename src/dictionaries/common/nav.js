@@ -99,6 +99,10 @@ export const navDictionary = {
   'Save pins': '保存固定项',
   'Show more activity': '显示更多活动',
   'Load more': '加载更多',
+  'Learn how we count contributions': '了解我们如何统计贡献',
+  'Seeing something unexpected? Take a look at the': '看到异常内容？请查看',
+  'GitHub profile guide': 'GitHub 个人资料指南',
+  Community: '社区',
 
   // ===== 搜索 =====
   'Search or jump to...': '搜索或跳转到...',

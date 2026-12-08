@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Chinese 简体中文
 // @namespace    https://github.com/sutchan/GitHub_Chinese
-// @version      1.14.3
+// @version      1.15.0
 // @description  GitHub页面自动翻译为中文
 // @author       Sut
 // @match        https://github.com/*
@@ -27,7 +27,7 @@
 /**
  * 版本信息模块
  * @file src\userscript\version.js
- * @version 1.14.3
+ * @version 1.15.0
  * @date 2026-12-08
  * @author Sut
  * @description 统一管理 GitHub Chinese 简体中文的版本信息
@@ -38,7 +38,7 @@
  * @type {string}
  * @description 这是项目的单一版本源，所有其他版本号引用都应从此处获取
  */
-const VERSION = '1.14.3';
+const VERSION = '1.15.0';
 
 /**
  * 当前发版日期（YYYY-MM-DD）
@@ -717,6 +717,10 @@ const navDictionary = {
   'Save pins': '保存固定项',
   'Show more activity': '显示更多活动',
   'Load more': '加载更多',
+  'Learn how we count contributions': '了解我们如何统计贡献',
+  'Seeing something unexpected? Take a look at the': '看到异常内容？请查看',
+  'GitHub profile guide': 'GitHub 个人资料指南',
+  Community: '社区',
 
   // ===== 搜索 =====
   'Search or jump to...': '搜索或跳转到...',
@@ -1777,6 +1781,205 @@ const partialTranslator = {
 };
 
 /**
+ * 动态文案翻译模块
+ * @file src/userscript/translation-core/patternTranslations.js
+ * @description 词典只能整串精确命中，而 GitHub 的统计类文案带变量：
+ *   「12,894 contributions in the last year」「Created 338 commits in 21 repositories」。
+ *   这里用「数字占位 + 模板回填」处理这类句子，保持离线、不改布局——
+ *   只把匹配到的整串文本替换成中文模板，变量原样回填。
+ */
+
+/** 月份全称与缩写 → 中文月份数字 */
+const MONTH_NUMBERS = {
+  jan: 1,
+  january: 1,
+  feb: 2,
+  february: 2,
+  mar: 3,
+  march: 3,
+  apr: 4,
+  april: 4,
+  may: 5,
+  jun: 6,
+  june: 6,
+  jul: 7,
+  july: 7,
+  aug: 8,
+  august: 8,
+  sep: 9,
+  september: 9,
+  oct: 10,
+  october: 10,
+  nov: 11,
+  november: 11,
+  dec: 12,
+  december: 12,
+};
+
+const MONTH_NAMES = Object.keys(MONTH_NUMBERS).join('|');
+
+/** 英文类数字串：可含千分位逗号 */
+const NUM = '[\\d,]+';
+
+/** 日期里常见的序数后缀去掉后只留数字 */
+function dayNumber(raw) {
+  return String(raw).replace(/(st|nd|rd|th)$/i, '');
+}
+
+/** 「Dec 3」「December 3rd」→「12 月 3 日」；无法识别返回 null */
+function formatMonthDay(text) {
+  const m = new RegExp(`^(${MONTH_NAMES})\\s+(\\d{1,2})(?:st|nd|rd|th)?$`, 'i').exec(
+    String(text).trim(),
+  );
+  if (!m) return null;
+  const month = MONTH_NUMBERS[m[1].toLowerCase()];
+  if (!month) return null;
+  return `${month} 月 ${dayNumber(m[2])} 日`;
+}
+
+/** 辅助技术专用文本（sr-only 等）不参与整串匹配 */
+const VISUALLY_HIDDEN_PATTERN = /sr-only|srOnly|VisuallyHidden|visually-hidden/;
+
+/** NodeFilter.SHOW_TEXT 的数值常量（个别运行环境没有 NodeFilter 全局） */
+const SHOW_TEXT_NODES = 4;
+
+/** 统计类文案默认的文本节点上限，超过即判为“太碎、可能是列表容器” */
+const DEFAULT_MAX_TEXT_NODES = 8;
+
+/**
+ * 收集元素内参与模板匹配的文本节点
+ * @param {HTMLElement} element - 目标元素
+ * @param {number} [maxNodes] - 节点数上限
+ * @returns {Node[]|null} 文本节点列表；无节点或超过上限返回 null
+ * @description 跳过 sr-only 这类只给读屏用的文本：GitHub 把「Expand」等
+ *   辅助说明塞在同一按钮里，带上它们整句就对不上模板了。
+ */
+function collectPatternTextNodes(element, maxNodes = DEFAULT_MAX_TEXT_NODES) {
+  if (!element || !element.ownerDocument) return null;
+  const walker = element.ownerDocument.createTreeWalker(element, SHOW_TEXT_NODES);
+  const nodes = [];
+
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    let parent = node.parentElement;
+    let hidden = false;
+    while (parent && parent !== element) {
+      const cls = parent.getAttribute ? parent.getAttribute('class') : null;
+      if (cls && VISUALLY_HIDDEN_PATTERN.test(cls)) {
+        hidden = true;
+        break;
+      }
+      parent = parent.parentElement;
+    }
+    if (hidden) continue;
+    if (!(node.nodeValue || '').trim()) continue;
+    nodes.push(node);
+    if (nodes.length > maxNodes) return null;
+  }
+
+  return nodes.length ? nodes : null;
+}
+
+/**
+ * 元素内可参与模板匹配的整串文本（与 collectPatternTextNodes 同口径）
+ * @param {HTMLElement} element - 目标元素
+ * @param {number} [maxNodes] - 节点数上限
+ * @returns {string} 拼接后的文本；无可用节点返回空串
+ */
+function patternTextOf(element, maxNodes = DEFAULT_MAX_TEXT_NODES) {
+  const nodes = collectPatternTextNodes(element, maxNodes);
+  if (!nodes) return '';
+  return nodes
+    .map((node) => node.nodeValue || '')
+    .join('')
+    .trim();
+}
+
+/**
+ * 规则表：re 负责识别，build 负责回填。
+ * 顺序即优先级，逐条试到命中为止。
+ */
+const PATTERN_RULES = [
+  {
+    name: 'contributions-in-last-year',
+    re: new RegExp(`^(${NUM})\\s*contributions?\\s*in\\s*the\\s*last\\s*year$`, 'i'),
+    build: (m) => `过去一年 ${m[1]} 次贡献`,
+  },
+  {
+    name: 'created-commits-in-repositories',
+    re: new RegExp(
+      `^Created\\s*(${NUM})\\s*commits?\\s*in\\s*(${NUM})\\s*repositor(?:y|ies)$`,
+      'i',
+    ),
+    build: (m) => `创建了 ${m[1]} 次提交，涉及 ${m[2]} 个仓库`,
+  },
+  {
+    name: 'created-repositories',
+    re: new RegExp(`^Created\\s*(${NUM})\\s*repositor(?:y|ies)$`, 'i'),
+    build: (m) => `创建了 ${m[1]} 个仓库`,
+  },
+  {
+    name: 'contribution-date',
+    re: new RegExp(`^This contribution was made on (${MONTH_NAMES})\\s+(\\d{1,2})$`, 'i'),
+    build: (m) => `此贡献产生于 ${formatMonthDay(`${m[1]} ${m[2]}`)}`,
+  },
+  {
+    name: 'month-and-year',
+    re: new RegExp(`^(${MONTH_NAMES})\\s+(\\d{4})$`, 'i'),
+    build: (m) => {
+      const month = MONTH_NUMBERS[m[1].toLowerCase()];
+      return month ? `${m[2]} 年 ${month} 月` : null;
+    },
+  },
+  {
+    name: 'contributions-on-date',
+    re: new RegExp(
+      `^(${NUM})\\s*contributions?\\s*on\\s+(${MONTH_NAMES})\\s+(\\d{1,2})(?:st|nd|rd|th)?\\.?$`,
+      'i',
+    ),
+    build: (m) => {
+      const date = formatMonthDay(`${m[2]} ${m[3]}`);
+      return date ? `${m[1]} 次贡献，${date}` : null;
+    },
+  },
+  {
+    name: 'no-contributions-on-date',
+    re: new RegExp(
+      `^No\\s*contributions?\\s*on\\s+(${MONTH_NAMES})\\s+(\\d{1,2})(?:st|nd|rd|th)?\\.?$`,
+      'i',
+    ),
+    build: (m) => {
+      const date = formatMonthDay(`${m[1]} ${m[2]}`);
+      return date ? `${date}无贡献` : null;
+    },
+  },
+];
+
+/**
+ * 按规则表翻译动态文案
+ * @param {string} text - 已 trim 的文本
+ * @returns {string|null} 命中返回译文，未命中返回 null
+ */
+function translateByPattern(text) {
+  if (!text || typeof text !== 'string') return null;
+  const source = text.trim();
+  if (!source) return null;
+
+  for (const rule of PATTERN_RULES) {
+    let match;
+    try {
+      match = rule.re.exec(source);
+    } catch (_error) {
+      continue;
+    }
+    if (!match) continue;
+    const translated = rule.build(match);
+    if (translated) return translated;
+  }
+  return null;
+}
+
+/**
  * 翻译词典管理模块
  * @file src/userscript/translation-core/dictionaryManager.js
  * @version 1.13.34
@@ -1881,7 +2084,13 @@ const dictionaryManager = {
       result = this.dictionaryHash.get(lowerCaseText) || this.dictionaryHash.get(upperCaseText);
     }
 
-    // 精确匹配仍无结果时，按配置启用 Trie 部分匹配（上下文由本模块注入，避免循环依赖）
+    // 带变量的统计文案（「12,894 contributions in the last year」等）先走模板规则：
+    // 这类句子词典无法整串收录，交给部分匹配又容易把单词拆错，必须在 Trie 之前拦下
+    if (result == null) {
+      result = translateByPattern(normalizedText);
+    }
+
+    // 精确匹配与模板均无结果时，按配置启用 Trie 部分匹配（上下文由本模块注入，避免循环依赖）
     // 但 owner/repo 形式的标识符只认整串精确匹配，避免把仓库名里的单词拆开翻
     if (
       result == null &&
@@ -2828,6 +3037,10 @@ function isNumericOrSpecialOnly(text) {
  * @file src\userscript\translation-core\elementSelector.js
  */
 
+/** 跨子元素模板匹配的整串长度与节点数上限，与 elementTranslator 的阶段上限保持一致 */
+const MAX_PATTERN_CONTAINER_LENGTH = 160;
+const MAX_PATTERN_CONTAINER_NODES = 8;
+
 const elementSelector = {
   elementCache: new WeakMap(),
 
@@ -2919,10 +3132,20 @@ const elementSelector = {
     }
 
     // 只看直接文本子节点：翻译器不再递归子元素，没有直接文本的元素无需进入候选，
-    // 这一步同时替代了原先的 element.textContent 全子树遍历
+    // 这一步同时替代了原先的 element.textContent 全子树遍历。
+    // 例外：统计类短句常把孩子（数字）单独放进 span（`<span>12,894</span> 次…`），
+    // 直接文本是纯数字或为空时整句仍可能命中模板规则，
+    // 放行后由 translatePatternWithChildren 做整串替换。
     const directText = getDirectText(element);
     if (!directText || isNumericOrSpecialOnly(directText)) {
-      return false;
+      const fullText = patternTextOf(element, MAX_PATTERN_CONTAINER_NODES);
+      if (
+        !element.childElementCount ||
+        fullText.length > MAX_PATTERN_CONTAINER_LENGTH ||
+        !translateByPattern(fullText)
+      ) {
+        return false;
+      }
     }
 
     if (isHiddenElement(element)) {
@@ -3046,6 +3269,10 @@ function translateCriticalElements(translateElementFn) {
 /** 合并匹配沿用词典「120 字符以上只做精确匹配」的上限，避免长段落被反复扫描 */
 const MAX_MERGED_TEXT_LENGTH = 120;
 
+/** 跨子元素模板匹配的长度与节点数上限：统计类是短句，超长、超碎都不碰 */
+const MAX_PATTERN_TEXT_LENGTH = 160;
+const MAX_PATTERN_TEXT_NODES = 8;
+
 /** 过滤掉控制字符，避免写入非法文本节点导致渲染异常 */
 function toSafeText(text) {
   return [...text].filter((c) => c.charCodeAt(0) > 31 && c.charCodeAt(0) !== 127).join('');
@@ -3108,6 +3335,10 @@ const elementTranslator = {
       }
     }
 
+    if (!hasTranslation) {
+      hasTranslation = this.translatePatternWithChildren(element);
+    }
+
     if (hasTranslation) {
       virtualDomManager.markElementAsTranslated(element);
     }
@@ -3141,6 +3372,37 @@ const elementTranslator = {
     const offset = merged.indexOf(mergedTrimmed);
     textNodes[0].nodeValue = merged.slice(0, offset) + safeText;
     textNodes.slice(1).forEach((node) => {
+      node.nodeValue = '';
+    });
+    this.performanceData.textsTranslated++;
+    return true;
+  },
+
+  /**
+   * 跨子元素做模板匹配：GitHub 的统计句常把孩子（数字）单独放进 span
+   * （`<span>12,894</span> contributions in the last year`），逐文本节点查词典
+   * 只会把短语翻成半句。这里把整棵子树的文本拼成一句交给模板规则，
+   * 命中后把译文写入首个文本节点、其余文本节点置空——元素节点一个不动，
+   * 之后 React 写回仍有效。
+   * @param {HTMLElement} element - 候选元素
+   * @returns {boolean} 是否命中并写入
+   */
+  translatePatternWithChildren(element) {
+    if (!element.childElementCount) return false;
+    // 链接、按钮内部的文本承载交互语义，整串覆盖会让可点击区域失去文字
+    if (element.querySelector('a, button')) return false;
+
+    const full = patternTextOf(element, MAX_PATTERN_TEXT_NODES);
+    if (!full || full.length > MAX_PATTERN_TEXT_LENGTH) return false;
+
+    const translated = translateByPattern(full);
+    if (!translated) return false;
+
+    const nodes = collectPatternTextNodes(element, MAX_PATTERN_TEXT_NODES);
+    if (!nodes) return false;
+
+    nodes[0].nodeValue = toSafeText(translated);
+    nodes.slice(1).forEach((node) => {
       node.nodeValue = '';
     });
     this.performanceData.textsTranslated++;

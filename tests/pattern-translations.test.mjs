@@ -1,0 +1,76 @@
+/**
+ * 动态文案模板翻译测试
+ * @file tests/pattern-translations.test.mjs
+ * @description 断言带变量的统计文案（贡献数、提交数、仓库数、日期）走模板回填，
+ *   且普通文本与仓库名不会被模板误伤。
+ */
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
+globalThis.window = dom.window;
+globalThis.document = dom.window.document;
+globalThis.HTMLElement = dom.window.HTMLElement;
+globalThis.Node = dom.window.Node;
+globalThis.NodeFilter = dom.window.NodeFilter;
+
+const { translateByPattern, formatMonthDay } =
+  await import('../src/userscript/translation-core/patternTranslations.js');
+const { dictionaryManager } =
+  await import('../src/userscript/translation-core/dictionaryManager.js');
+
+dictionaryManager.init();
+
+after(() => dom.window.close());
+
+test('过去一年贡献数走模板', () => {
+  assert.equal(
+    translateByPattern('12,894 contributions in the last year'),
+    '过去一年 12,894 次贡献',
+  );
+  assert.equal(
+    translateByPattern('12,894contributions in the last year'),
+    '过去一年 12,894 次贡献',
+  );
+});
+
+test('创建提交与仓库数走模板', () => {
+  assert.equal(
+    translateByPattern('Created 338 commits in 21 repositories'),
+    '创建了 338 次提交，涉及 21 个仓库',
+  );
+  assert.equal(
+    translateByPattern('Created 1 commit in 1 repository'),
+    '创建了 1 次提交，涉及 1 个仓库',
+  );
+  assert.equal(translateByPattern('Created 2 repositories'), '创建了 2 个仓库');
+});
+
+test('贡献日期与「月份 年份」走模板', () => {
+  assert.equal(
+    translateByPattern('This contribution was made on Dec 3'),
+    '此贡献产生于 12 月 3 日',
+  );
+  assert.equal(translateByPattern('December 2026'), '2026 年 12 月');
+  assert.equal(formatMonthDay('December 7th'), '12 月 7 日');
+});
+
+test('贡献统计 tooltip 走模板', () => {
+  assert.equal(translateByPattern('2 contributions on December 7th.'), '2 次贡献，12 月 7 日');
+  assert.equal(translateByPattern('No contributions on January 25th.'), '1 月 25 日无贡献');
+});
+
+test('普通文本与仓库名不被模板误伤', () => {
+  assert.equal(translateByPattern('Repositories'), null);
+  assert.equal(translateByPattern('sutchan/GitHub_Chinese'), null);
+  assert.equal(translateByPattern('Create new repository'), null);
+});
+
+test('词典查询对模板文案生效，且词典精确命中优先', () => {
+  assert.equal(
+    dictionaryManager.getTranslatedText('12,894 contributions in the last year'),
+    '过去一年 12,894 次贡献',
+  );
+  assert.equal(dictionaryManager.getTranslatedText('Settings'), '设置');
+});

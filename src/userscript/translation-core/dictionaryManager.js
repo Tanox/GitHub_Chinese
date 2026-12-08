@@ -27,6 +27,7 @@ import { mergeAllDictionaries } from '../../dictionaries/index.js';
 import { CacheManager } from '../core/cacheManager.js';
 import { Trie } from '../core/trie.js';
 import { partialTranslator } from './partialTranslator.js';
+import { translateByPattern } from './patternTranslations.js';
 
 export const dictionaryManager = {
   dictionary: {},
@@ -109,7 +110,13 @@ export const dictionaryManager = {
       result = this.dictionaryHash.get(lowerCaseText) || this.dictionaryHash.get(upperCaseText);
     }
 
-    // 精确匹配仍无结果时，按配置启用 Trie 部分匹配（上下文由本模块注入，避免循环依赖）
+    // 带变量的统计文案（「12,894 contributions in the last year」等）先走模板规则：
+    // 这类句子词典无法整串收录，交给部分匹配又容易把单词拆错，必须在 Trie 之前拦下
+    if (result == null) {
+      result = translateByPattern(normalizedText);
+    }
+
+    // 精确匹配与模板均无结果时，按配置启用 Trie 部分匹配（上下文由本模块注入，避免循环依赖）
     // 但 owner/repo 形式的标识符只认整串精确匹配，避免把仓库名里的单词拆开翻
     if (
       result == null &&

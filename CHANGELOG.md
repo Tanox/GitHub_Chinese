@@ -1,4 +1,16 @@
 # Changelog
+## [1.15.0] - 2026-12-08
+
+### Added（带变量的统计文案改走模板翻译）
+- 词典只能整串命中，而 GitHub 的统计句带变量：`12,894 contributions in the last year`、`Created 338 commits in 21 repositories`、`Created 2 repositories`、`December 2026`、`This contribution was made on Dec 3`。这类句子逐词走部分匹配只会产出半句或语序错乱。新增 `translation-core/patternTranslations.js`：7 条「正则识别 + 变量回填」规则，在 Trie 部分匹配之前拦下，命中后直接产出整句中文，数字原样保留、英文日期转成「12 月 3 日」。
+- 跨子元素匹配：GitHub 把数字单独放进 span（`<span>12,894</span> contributions in the last year`），逐文本节点永远成不了句。`elementTranslator` 新增 `translatePatternWithChildren`：把子树文本拼成整串交给模板，命中后译文写入首个文本节点、其余文本节点置空，元素节点一个不动（React 后续写回不受影响）。`sr-only` / `VisuallyHidden` 文本（如按钮里的「Expand」）自动排除，仍完整保留给读屏；链接与按钮内部不再二次覆盖，避免可点击区域丢字。
+- 词条 +4：`Learn how we count contributions`（了解我们如何统计贡献）、`Seeing something unexpected? Take a look at the`（看到异常内容？请查看）、`GitHub profile guide`（GitHub 个人资料指南）、`Community`（社区）。词典 532 → 536。
+
+### Verified（真实登录态页面 + 单测）
+- 模板链路实测：`12,894 contributions in the last year` → 过去一年 12,894 次贡献；`Created 338 commits in 21 repositories` → 创建了 338 次提交，涉及 21 个仓库；`Created 2 repositories` → 创建了 2 个仓库；`December 2026` → 2026 年 12 月；`This contribution was made on Dec 3` → 此贡献产生于 12 月 3 日。跨 span 结构（数字在 strong/span 里）同样整句命中，`sr-only` 的 Expand 保持原样。
+- 回归：非模板文本（`Hello World`）不跨元素合并；`Settings` / `Repositories` / `Community` 等词条照常命中；页脚「条款 / 隐私 / 安全 / 状态 / 社区 / 文档 / 联系」全中文；主区仅剩用户名、仓库名、语言名与隐藏容器里的文案。
+- 199 单测全绿（新增 `tests/pattern-translations.test.mjs` 6 例、元素翻译 2 例调整）；lint / lint:length / lint:dict / lint:i18n 通过；产物 219.93 KB / 85 模块。
+
 ## [1.14.3] - 2026-12-08
 
 ### Fixed（下拉菜单里带编号的项永不翻译）
