@@ -34,9 +34,26 @@ export const configStore = {
     }
   },
 
+  /**
+   * 保存用户设置
+   * @param {object} settings - 面板上的扁平开关值
+   * @returns {object} 实际落盘的嵌套结构，供调用方直接 merge 回 CONFIG
+   * @description 落盘结构必须与 CONFIG 的真实读取路径一致（performance.* / updateCheck.*）。
+   *   历史版本存的是扁平键，重启后 merge 到 CONFIG 顶层，开关看似保存、实则从未生效。
+   */
   saveUserSettings(settings) {
+    const payload = {
+      debugMode: settings.debugMode,
+      updateCheck: { enabled: settings.autoUpdate },
+      performance: {
+        enablePartialMatch: settings.enablePartialMatch,
+        enableContentTranslation: settings.enableContentTranslation,
+        enableTranslationCache: settings.enableTranslationCache,
+        enableVirtualDom: settings.enableVirtualDom,
+      },
+    };
     try {
-      const jsonData = JSON.stringify(settings);
+      const jsonData = JSON.stringify(payload);
       // 混淆存储配置数据
       const obfuscatedData = obfuscateData(jsonData);
       localStorage.setItem(CONFIG_STORAGE_KEY, obfuscatedData);
@@ -45,6 +62,7 @@ export const configStore = {
         console.error('[GitHub 中文翻译] 保存用户配置失败:', sanitizeErrorMessage(error));
       }
     }
+    return payload;
   },
 
   resetUserSettings() {

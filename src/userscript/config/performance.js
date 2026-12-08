@@ -10,6 +10,8 @@ export const performanceConfig = {
   maxDictSize: 2000,
   enableTranslationCache: true,
   minTextLengthToTranslate: 3,
+  // 正文内容翻译：README / 文件页的 .markdown-body 内做本地词典术语补译
+  enableContentTranslation: true,
 
   // 批处理与节流
   batchSize: 50,

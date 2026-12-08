@@ -97,6 +97,12 @@ export const configRenderer = {
         label: '启用部分匹配',
         checked: config.performance.enablePartialMatch,
       },
+      {
+        type: 'checkbox',
+        id: 'github-i18n-content-translation',
+        label: '翻译页面内容（README / 文件正文）',
+        checked: config.performance.enableContentTranslation !== false,
+      },
     ]);
 
     const updateSection = this.createConfigSection('更新设置', [

@@ -17,6 +17,8 @@ class ConfigUI {
     this.isOpen = false;
     this.container = null;
     this.settings = configStore.loadUserSettings();
+    /** 启动时的已存配置必须进入 merge，否则面板里改过的开关重启即失效 */
+    this.userConfig = this.settings;
     this.eventListeners = [];
     /** @type {null | (() => Promise<void>)} 翻译动作，由装配根注入，避免 UI 直连核心门面 */
     this.translateAction = null;
@@ -52,8 +54,8 @@ class ConfigUI {
   }
 
   saveUserSettings(settings) {
-    configStore.saveUserSettings(settings);
-    this.userConfig = { ...settings };
+    // store 返回落盘用的嵌套结构，直接作为下次 merge 的来源
+    this.userConfig = configStore.saveUserSettings(settings);
     this.mergeUserConfig();
   }
 
@@ -156,6 +158,8 @@ class ConfigUI {
       debugMode: document.getElementById('github-i18n-debug-mode')?.checked || false,
       enablePartialMatch:
         document.getElementById('github-i18n-enable-partial-match')?.checked || false,
+      enableContentTranslation:
+        document.getElementById('github-i18n-content-translation')?.checked || false,
       autoUpdate: document.getElementById('github-i18n-auto-update')?.checked || false,
       enableTranslationCache:
         document.getElementById('github-i18n-translation-cache')?.checked || false,
@@ -165,6 +169,7 @@ class ConfigUI {
     // 写入消费方实际读取的路径（此前写成 CONFIG 顶层键，4 个开关均为空操作）
     CONFIG.debugMode = settings.debugMode;
     CONFIG.performance.enablePartialMatch = settings.enablePartialMatch;
+    CONFIG.performance.enableContentTranslation = settings.enableContentTranslation;
     CONFIG.performance.enableTranslationCache = settings.enableTranslationCache;
     CONFIG.performance.enableVirtualDom = settings.enableVirtualDom;
     CONFIG.updateCheck.enabled = settings.autoUpdate;
