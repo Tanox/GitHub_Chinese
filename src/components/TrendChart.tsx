@@ -66,10 +66,7 @@ export default function TrendChart({ data }: TrendChartProps) {
             }}
             labelStyle={{ fontWeight: 600, color: '#1c2128', marginBottom: '4px' }}
           />
-          <Legend
-            wrapperStyle={{ paddingTop: '10px', fontSize: '13px' }}
-            iconType='circle'
-          />
+          <Legend wrapperStyle={{ paddingTop: '10px', fontSize: '13px' }} iconType='circle' />
           <Line
             type='monotone'
             dataKey='added'

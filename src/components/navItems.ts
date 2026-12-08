@@ -5,8 +5,7 @@
  * @description 顶部导航（桌面 / 移动端共用）的唯一导航数据源，避免两处各写一份而漂移
  */
 
-export type NavSection =
-  'console' | 'overview' | 'coverage' | 'dictionary' | 'dict-manage';
+export type NavSection = 'console' | 'overview' | 'coverage' | 'dictionary' | 'dict-manage';
 
 export interface NavItem {
   key: NavSection;

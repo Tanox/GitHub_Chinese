@@ -72,7 +72,9 @@ export default function DataCenter({
             className={`tab ${isManual ? 'active' : ''}`}
             onClick={() => setActiveTab('manual')}
           >
-            <span className='tab-icon' aria-hidden='true'>📝</span>
+            <span className='tab-icon' aria-hidden='true'>
+              📝
+            </span>
             文本粘贴
           </button>
           <button
@@ -84,7 +86,9 @@ export default function DataCenter({
             className={`tab ${!isManual ? 'active' : ''}`}
             onClick={() => setActiveTab('url')}
           >
-            <span className='tab-icon' aria-hidden='true'>🔗</span>
+            <span className='tab-icon' aria-hidden='true'>
+              🔗
+            </span>
             批量 URL
           </button>
         </div>
@@ -137,7 +141,9 @@ export default function DataCenter({
         <div className='dc-action-bar'>
           <div className='dc-stats-info'>
             <span className='dot-pulse' aria-hidden='true'></span>
-            <span>已积累词条：<strong>{terms.length}</strong> 条</span>
+            <span>
+              已积累词条：<strong>{terms.length}</strong> 条
+            </span>
           </div>
 
           <div className='dc-btn-group'>
@@ -161,8 +167,8 @@ export default function DataCenter({
               {isProcessing
                 ? '⚡ 正在智能处理中...'
                 : isManual
-                ? '✨ 开始智能清洗分析'
-                : '🚀 启动批量自动抓取'}
+                  ? '✨ 开始智能清洗分析'
+                  : '🚀 启动批量自动抓取'}
             </button>
           </div>
         </div>
