@@ -1,4 +1,20 @@
 # Changelog
+## [1.16.1] - 2026-12-08
+
+### Fixed（全功能审查发现的回归与漏翻）
+- 仓库名被拆词：`JD-Auction-Search` → 「JD-Auction-搜索」、`SmartHomeQuote` → 「Smart首页Quote」、`DNS_Shield` 与 `douyin-ui-customizer` 同类风险。新增 `translation-core/identifierGuard.js`，把 `owner/repo`、连字符/下划线多段标识符、驼峰标识符统一判为「只认整串精确匹配」，不再走 Trie 部分匹配；同时在元素层面对 `itemprop="name codeRepository"` 直接跳过，修掉仓库名 `Name`（普通英文词）被翻成「名称」的问题。
+- 部分匹配在纯字母词内部退化：`\bType\b` 匹配不到 `TypeScript` 时会退化成无边界匹配，反把 `TypeScript` 拆成「型Script」。现在仅含符号的键（`C++`、`.NET`、`Node.js`）允许退化匹配。
+- 仓库卡片更新行 `Updated <relative-time>Dec 8, 2026</relative-time>` 一直英文，或被 `Update` 词条拆成「更新d」。三处处置：`selectors.primary` 增补 `div.f6` 与 `relative-time`（该行既不是 span 也不是 p）；模板新增 `updated-date`（`Updated Nov 30, 2026` → 更新于 2026 年 11 月 30 日）与 `full-date`（裸 `Dec 8, 2026` → 2026 年 12 月 8 日）；含子元素时先试整串模板，避免逐点匹配抢先把 `Updated` 拆坏。
+- 元素缓存死锁：`elementTranslator` 此前无条件把元素写入 `elementCache`，React 页面里元素首次出现时文本还是占位或空，之后写回真实文案也不再处理（`Previous`、`Achievements` 长期英文即此因）。改为缓存带文本快照，文本变化后重新评估。
+- 弹层被误判为隐藏：`isHiddenElement` 调 `checkVisibility({ checkOpacity: true })`，GitHub 下拉弹层用 opacity 淡入，动画期间即被判隐藏并且不再回头翻译。去掉 `checkOpacity`，只按 display / visibility 判定。
+- 「按需展开」内容永不翻译：`mutationAnalyzer` 的 default 分支恒 `false`，编辑资料表单、筛选下拉展开后不触发。改为 `containsTranslatableText` 探针（新增 `domObserver/elementTextProbe.js`），能否命中文本即放行。
+- 词条补齐：语言名自映射 16 条（TypeScript/JavaScript/PHP/HTML/CSS/SCSS/Go/Dart/C++/Java/Kotlin/Swift/Ruby/Python/Shell/Lua）、许可证整串 3 条、编辑资料表单 8 条（Bio/Pronouns/Social accounts/Hometown/Display current local time/Don't specify/Custom/@mention 提示）、仓库筛选下拉 10 条（Select type/Select language/Select order/All/Sources/Forks/Archived/Mirrors/Templates/Can be sponsored）、分页与状态 6 条（Previous/Next page/Last updated/Shenzhen, China/Create list/Sorry, something went wrong.）等。词典 548 → 600。
+
+### Verified（真实登录态页面 + 同构引擎）
+- 内置浏览器注入 1.16.1 产物后实测：30 个仓库名全部原样（`Name`、`JD-Auction-Search`、`SmartHomeQuote`、`DNS_Shield`、`Xiaomi-Phone-and-AndroidBox-MIUI-App-Liter` 均未动）；语言名 `TypeScript` / `JavaScript` / `Rust` 原样；元信息行 `TypeScript 1 MIT 许可证 更新于 2026 年 12 月 8 日`；`Achievements` → 成就、`Previous` → 上一页；整页中英混排从 6 处降到 0 处（WordPress / PDF 属中文描述内的合法英文品牌名）。
+- 同构 DOM 走真实引擎：`div.f6` 的 `Updated <relative-time>` 行、编辑资料表单 7 个 label、Save / Cancel、Social accounts 占位提示、`Don't specify` / `Custom` 选项、`Previous` / `Next page` 全部中文。
+- 208 单测全绿（新增「仓库名与标识符不被拆词翻译」1 例、绝对日期模板 3 条断言）；lint / prettier / lint:length / lint:dict / lint:i18n 通过；产物 231.96 KB / 90 模块。
+
 ## [1.16.0] - 2026-12-08
 
 ### Added（仓库列表页补译：占位提示、相对时间、许可证名）

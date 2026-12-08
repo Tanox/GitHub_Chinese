@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Chinese 简体中文
 // @namespace    https://github.com/sutchan/GitHub_Chinese
-// @version      1.16.0
+// @version      1.16.1
 // @description  GitHub页面自动翻译为中文
 // @author       Sut
 // @match        https://github.com/*
@@ -27,7 +27,7 @@
 /**
  * 版本信息模块
  * @file src\userscript\version.js
- * @version 1.16.0
+ * @version 1.16.1
  * @date 2026-12-08
  * @author Sut
  * @description 统一管理 GitHub Chinese 简体中文的版本信息
@@ -38,7 +38,7 @@
  * @type {string}
  * @description 这是项目的单一版本源，所有其他版本号引用都应从此处获取
  */
-const VERSION = '1.16.0';
+const VERSION = '1.16.1';
 
 /**
  * 当前发版日期（YYYY-MM-DD）
@@ -112,7 +112,11 @@ const selectorsConfig = {
     'h1, h2, h3, h4, h5, h6',
     'p, span, a, button',
     'label, strong, em',
-    'li, td, th',
+    'li, td, th, option',
+    // 仓库卡片的元信息行（div.f6 内含「Updated <relative-time>」等），不是 span/p 包裹
+    'div.f6',
+    // GitHub 的相对时间组件：「Updated <relative-time>Dec 8, 2026</relative-time>」
+    'relative-time',
     '.btn, .button',
     '.link, .text',
     '.nav-item, .menu-item',
@@ -727,14 +731,71 @@ const navDictionary = {
   'Edit profile': '编辑个人资料',
   'Change your avatar': '更换头像',
   Other: '其他',
+  Previous: '上一页',
+  'Next page': '下一页',
+  Updated: '更新于',
   Type: '类型',
   Language: '语言',
   Sort: '排序',
   'Find a repository…': '查找仓库…',
   'Find a repository...': '查找仓库...',
   'GNU General Public License v2.0': 'GNU 通用公共许可证 v2.0',
+  'GNU General Public License v3.0': 'GNU 通用公共许可证 v3.0',
   'GNU General Public License': 'GNU 通用公共许可证',
+  'GNU Affero General Public License v3.0': 'GNU Affero 通用公共许可证 v3.0',
+  'GNU Affero General Public License': 'GNU Affero 通用公共许可证',
   'MIT License': 'MIT 许可证',
+  'Select type': '选择类型',
+  'Select language': '选择语言',
+  'Select order': '选择排序',
+  All: '全部',
+  Sources: '源仓库',
+  Forks: '复刻',
+  Archived: '已归档',
+  Mirrors: '镜像',
+  Templates: '模板',
+  'Can be sponsored': '可接受赞助',
+  'Last updated': '最近更新',
+  'Shenzhen, China': '中国 深圳',
+  'Create list': '创建列表',
+  'Sorry, something went wrong.': '抱歉，出了点问题。',
+  "You don't have any lists yet.": '你还没有任何列表。',
+
+  // ===== 语言名（原样保留，避免被 Type / Go 这类短词条拆开） =====
+  TypeScript: 'TypeScript',
+  JavaScript: 'JavaScript',
+  PHP: 'PHP',
+  HTML: 'HTML',
+  CSS: 'CSS',
+  SCSS: 'SCSS',
+  Go: 'Go',
+  Dart: 'Dart',
+  'C++': 'C++',
+  Java: 'Java',
+  Kotlin: 'Kotlin',
+  Swift: 'Swift',
+  Ruby: 'Ruby',
+  Python: 'Python',
+  Shell: 'Shell',
+  Lua: 'Lua',
+
+  // ===== 编辑个人资料表单 =====
+  Bio: '简介',
+  Pronouns: '代词',
+  'Social accounts': '社交账号',
+  Hometown: '家乡',
+  'Display current local time': '显示当前本地时间',
+  "Don't specify": '不指定',
+  Custom: '自定义',
+  'Add a bio': '添加简介',
+  Company: '公司',
+  Location: '位置',
+  'Link to social profile 1': '社交资料链接 1',
+  'Link to social profile 2': '社交资料链接 2',
+  'Link to social profile 3': '社交资料链接 3',
+  'Link to social profile 4': '社交资料链接 4',
+  'You can @mention other users and organizations to link to them.':
+    '你可以 @提及 其他用户和组织，为它们建立链接。',
 
   // ===== 搜索 =====
   'Search or jump to...': '搜索或跳转到...',
@@ -1740,7 +1801,9 @@ const partialTranslator = {
           matches: wordMatches.length,
           regex: wordRegex,
         });
-      } else {
+      } else if (/[^\w\s-]/.test(key)) {
+        // 只有含符号的键（C++、.NET、Node.js）才允许退化成无边界匹配；
+        // 纯字母词退化会把 "TypeScript" 里的 "Type" 拆成「型Script」
         const nonWordRegexKey = `nonword_${key}`;
         let nonWordRegex;
 
@@ -1795,12 +1858,10 @@ const partialTranslator = {
 };
 
 /**
- * 动态文案规则表
- * @file src/userscript/translation-core/patternRules.js
- * @description 与 patternTranslations.js 分工：这里只放「怎么识别、怎么回填」，
- *   那边负责在页面上收集文本节点、按整串匹配。
- *   规则顺序即优先级，靠前的先试——「Updated 7 minutes ago」必须排在裸的
- *   「7 minutes ago」之前，否则前半截会被吞掉。
+ * 模板规则用的日期格式化工具
+ * @file src/userscript/translation-core/patternDates.js
+ * @description 月份缩写/全称与「Dec 3」「Nov 30, 2026」这类日期片段的解析，
+ *   供 patternRules.js 的规则回填时复用。
  */
 
 /** 月份全称与缩写 → 中文月份数字 */
@@ -1830,10 +1891,13 @@ const MONTH_NUMBERS = {
   december: 12,
 };
 
+/** 正则里用的月份名分支：Jan|January|Feb|… */
 const MONTH_NAMES = Object.keys(MONTH_NUMBERS).join('|');
 
-/** 英文类数字串：可含千分位逗号 */
-const NUM = '[\\d,]+';
+/** 月份名（缩写或全称）→ 数字；无法识别返回 null */
+function monthNumber(name) {
+  return MONTH_NUMBERS[String(name).toLowerCase()] || null;
+}
 
 /** 日期里常见的序数后缀去掉后只留数字 */
 function dayNumber(raw) {
@@ -1846,10 +1910,29 @@ function formatMonthDay(text) {
     String(text).trim(),
   );
   if (!m) return null;
-  const month = MONTH_NUMBERS[m[1].toLowerCase()];
+  const month = monthNumber(m[1]);
   if (!month) return null;
   return `${month} 月 ${dayNumber(m[2])} 日`;
 }
+
+/** 「Nov 30, 2026」→「2026 年 11 月 30 日」；无法识别返回 null */
+function formatFullDate(monthName, day, year) {
+  const month = monthNumber(monthName);
+  if (!month) return null;
+  return `${year} 年 ${month} 月 ${dayNumber(day)} 日`;
+}
+
+/**
+ * 动态文案规则表
+ * @file src/userscript/translation-core/patternRules.js
+ * @description 与 patternTranslations.js 分工：这里只放「怎么识别、怎么回填」，
+ *   那边负责在页面上收集文本节点、按整串匹配。
+ *   规则顺序即优先级，靠前的先试——「Updated 7 minutes ago」必须排在裸的
+ *   「7 minutes ago」之前，否则前半截会被吞掉。
+ */
+
+/** 英文类数字串：可含千分位逗号 */
+const NUM = '[\\d,]+';
 
 /** 英文时间单位的单复数 → 中文 */
 const TIME_UNITS = {
@@ -1863,6 +1946,26 @@ const TIME_UNITS = {
 };
 
 const TIME_UNIT_NAMES = Object.keys(TIME_UNITS).join('|');
+
+/** 词级相对时间（GitHub 更早的记录不再给数字，只给这些词） */
+const RELATIVE_WORDS = {
+  yesterday: '昨天',
+  today: '今天',
+  'last week': '上周',
+  'last month': '上个月',
+  'last year': '去年',
+  'just now': '刚刚',
+};
+
+const RELATIVE_WORD_NAMES = Object.keys(RELATIVE_WORDS)
+  .map((w) => w.replace(/ /g, '\\s+'))
+  .join('|');
+
+/** 取出词级相对时间的中文写法（键里的空格允许任意空白） */
+function relativeWord(raw) {
+  const key = String(raw).toLowerCase().replace(/\s+/g, ' ').trim();
+  return RELATIVE_WORDS[key] || null;
+}
 
 /** 相对时间短语：7 minutes ago → 7 分钟前；Updated 1 hour ago → 更新于 1 小时前 */
 function relativeTime(match, amountIndex, unitIndex) {
@@ -1906,7 +2009,7 @@ const PATTERN_RULES = [
     name: 'month-and-year',
     re: new RegExp(`^(${MONTH_NAMES})\\s+(\\d{4})$`, 'i'),
     build: (m) => {
-      const month = MONTH_NUMBERS[m[1].toLowerCase()];
+      const month = monthNumber(m[1]);
       return month ? `${m[2]} 年 ${month} 月` : null;
     },
   },
@@ -1941,14 +2044,40 @@ const PATTERN_RULES = [
     },
   },
   {
+    name: 'updated-date',
+    re: new RegExp(`^Updated\\s+(${MONTH_NAMES})\\s+(\\d{1,2})(?:st|nd|rd|th)?,\\s*(\\d{4})$`, 'i'),
+    build: (m) => {
+      const date = formatFullDate(m[1], m[2], m[3]);
+      return date ? `更新于 ${date}` : null;
+    },
+  },
+  {
+    name: 'full-date',
+    re: new RegExp(`^(${MONTH_NAMES})\\s+(\\d{1,2})(?:st|nd|rd|th)?,\\s*(\\d{4})$`, 'i'),
+    build: (m) => formatFullDate(m[1], m[2], m[3]),
+  },
+  {
     name: 'updated-just-now',
     re: /^Updated\s+just\s+now$/i,
     build: () => '刚刚更新',
   },
   {
+    name: 'updated-relative-word',
+    re: new RegExp(`^Updated\\s+(${RELATIVE_WORD_NAMES})$`, 'i'),
+    build: (m) => {
+      const word = relativeWord(m[1]);
+      return word ? `更新于${word}` : null;
+    },
+  },
+  {
     name: 'relative-time',
     re: new RegExp(`^(\\d+)\\s*(${TIME_UNIT_NAMES})s?\\s*ago$`, 'i'),
     build: (m) => relativeTime(m, 1, 2),
+  },
+  {
+    name: 'relative-word',
+    re: new RegExp(`^(${RELATIVE_WORD_NAMES})$`, 'i'),
+    build: (m) => relativeWord(m[1]),
   },
 ];
 
@@ -2045,6 +2174,35 @@ function translateByPattern(text) {
 }
 
 /**
+ * 标识符识别模块
+ * @file src/userscript/translation-core/identifierGuard.js
+ * @description 判断文本是否属于仓库名 / 分支名 / topic 这类标识符。
+ * 这类文本只认整串精确匹配，不做 Trie 部分匹配，避免被词条拆成中英混排。
+ */
+
+/** 形如 owner/repo 的标识符（"Tanox/OpenPNR" 会被 "Open" 命中去翻成 "Tanox/打开PNR"） */
+const SLASH_IDENTIFIER_PATTERN = /^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+$/;
+
+/** 连字符/下划线连接的多段标识符（"JD-Auction-Search" → "JD-Auction-搜索"，"DNS_Shield" 同理） */
+const DASHED_IDENTIFIER_PATTERN = /^[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)+$/;
+
+/** 驼峰标识符（"SmartHomeQuote" 会被 "Home" 命中去翻成 "Smart首页Quote"）；界面文案极少是这种形态 */
+const CAMEL_IDENTIFIER_PATTERN = /^[A-Z][a-z0-9]*(?:[A-Z][a-z0-9]*)+$/;
+
+/**
+ * 是否为标识符类文本（应跳过部分匹配）
+ * @param {string} text 待判定文本
+ * @returns {boolean}
+ */
+function isIdentifierLikeText(text) {
+  return (
+    SLASH_IDENTIFIER_PATTERN.test(text) ||
+    DASHED_IDENTIFIER_PATTERN.test(text) ||
+    CAMEL_IDENTIFIER_PATTERN.test(text)
+  );
+}
+
+/**
  * 翻译词典管理模块
  * @file src/userscript/translation-core/dictionaryManager.js
  * @version 1.13.34
@@ -2061,12 +2219,6 @@ const MAX_KEY_LENGTH_FOR_CASE_VARIANTS = 100; // 生成大小写变体的最大�
  * 对 README 段落、提交说明这类长文本属于纯浪费；超过上限只做精确匹配。
  */
 const MAX_PARTIAL_MATCH_TEXT_LENGTH = 120;
-
-/**
- * 形如 owner/repo 的标识符（仓库全名、分支名、组织/仓库组合）。
- * 这类文本不做部分匹配：否则 "Tanox/OpenPNR" 会被 "Open" 命中去翻成 "Tanox/打开PNR"。
- */
-const SLASH_IDENTIFIER_PATTERN = /^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+$/;
 
 const dictionaryManager = {
   dictionary: {},
@@ -2156,10 +2308,10 @@ const dictionaryManager = {
     }
 
     // 精确匹配与模板均无结果时，按配置启用 Trie 部分匹配（上下文由本模块注入，避免循环依赖）
-    // 但 owner/repo 形式的标识符只认整串精确匹配，避免把仓库名里的单词拆开翻
+    // 但 owner/repo、连字符标识符与驼峰标识符只认整串精确匹配，避免把仓库名里的单词拆开翻
     if (
       result == null &&
-      !SLASH_IDENTIFIER_PATTERN.test(normalizedText) &&
+      !isIdentifierLikeText(normalizedText) &&
       CONFIG.performance?.enablePartialMatch &&
       normalizedText.length <= MAX_PARTIAL_MATCH_TEXT_LENGTH
     ) {
@@ -3061,9 +3213,11 @@ function isHiddenElement(element) {
   // checkVisibility 是浏览器内建判定，走渲染树的可见性缓存；
   // 旧实现对每个候选元素调用 getComputedStyle，数千元素会强制反复样式计算，
   // 主线程被占满后 GitHub 的懒加载与骨架屏替换无法完成（页面看起来没加载完）
+  // 注意不要传 checkOpacity：GitHub 的下拉弹层用 opacity 淡入，
+  // 动画期间元素被判「隐藏」后就不再翻（SelectMenu 一直停在英文）
   if (typeof element.checkVisibility === 'function') {
     try {
-      return !element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+      return !element.checkVisibility({ checkVisibilityCSS: true });
     } catch (_error) {
       // 参数不被支持时回退到样式判定
     }
@@ -3184,6 +3338,12 @@ const elementSelector = {
     // 复制类与技术类内容仍由 SKIP_CLASS_PATTERNS / SKIP_TAGS 兜住。
 
     if (hasSkipClass(element.className)) {
+      return false;
+    }
+
+    // 仓库名是标识符，整串保留原文：仓库名可能就是一个普通英文单词（如 "Name"），
+    // 一旦被词条精确命中就会变成「名称」，比拆词更荒谬
+    if (element.getAttribute('itemprop') === 'name codeRepository') {
       return false;
     }
 
@@ -3351,7 +3511,10 @@ const elementTranslator = {
       return false;
     }
 
-    if (elementSelector.elementCache.has(element)) {
+    // 缓存带文本快照：GitHub 是 React 页面，元素首次出现时文本可能还是占位或空，
+    // 若无条件缓存会永久跳过后续写回的真实文案（"Previous"、"Achievements" 就这么漏的）
+    const cached = elementSelector.elementCache.get(element);
+    if (cached && cached.text === element.textContent) {
       return false;
     }
 
@@ -3373,6 +3536,12 @@ const elementTranslator = {
     // 留下 "Contribution 设置" 这种半翻结果，反而比不翻更糟。
     if (onlyText && textNodes.length > 1) {
       hasTranslation = this.translateMergedText(textNodes, minLength);
+    }
+
+    // 含子元素时先试整串模板：`Updated <relative-time>Dec 8, 2026</relative-time>` 这类
+    // 句子若先走逐点匹配，"Updated" 会被 "Update" 词条拆成「更新d」，整串模板就再没机会
+    if (!hasTranslation && element.childElementCount > 0) {
+      hasTranslation = this.translatePatternWithChildren(element);
     }
 
     // 仅处理直接文本子节点：子元素本身也在候选集中，由选择器单独命中
@@ -3408,7 +3577,7 @@ const elementTranslator = {
       virtualDomManager.markElementAsTranslated(element);
     }
 
-    elementSelector.elementCache.set(element, true);
+    elementSelector.elementCache.set(element, { text: element.textContent });
 
     return hasTranslation;
   },
@@ -6842,6 +7011,43 @@ const PAGE_MODE_THRESHOLDS = {
 };
 
 /**
+ * 新增节点文本探测
+ * @file src/userscript/page-monitor/domObserver/elementTextProbe.js
+ * @description 判断新插入的元素里是否含有需要翻译的英文文本。
+ *   用于 profile / dashboard / settings 这类「内容按需展开」的页面：
+ *   原先 childList 一律判 false，展开后的表单与列表永远不会被翻译。
+ */
+
+/** 探测节点数量上限，避免超大容器被逐个文本扫描 */
+const MAX_TEXT_PROBE_NODES = 60;
+
+/** NodeFilter.SHOW_TEXT 的常量，个别环境没有 NodeFilter 全局 */
+const SHOW_TEXT_NODE_FILTER = 4;
+
+/**
+ * 新增元素里是否含有需要翻译的英文文本
+ * @param {HTMLElement} element - 新增的元素节点
+ * @param {number} minLength - 该页面的最小文本长度
+ * @returns {boolean} 找到第一段「够长且含拉丁字母」的文本即返回 true
+ */
+function containsTranslatableText(element, minLength) {
+  if (!element || !element.ownerDocument) return false;
+
+  const walker = element.ownerDocument.createTreeWalker(element, SHOW_TEXT_NODE_FILTER);
+  let checked = 0;
+  let node = walker.nextNode();
+
+  while (node && checked < MAX_TEXT_PROBE_NODES) {
+    checked += 1;
+    const text = (node.nodeValue || '').trim();
+    if (text.length >= minLength && /[A-Za-z]/.test(text)) return true;
+    node = walker.nextNode();
+  }
+
+  return false;
+}
+
+/**
  * DOM观察器变化分析模块
  * @file src/userscript/page-monitor/domObserver/mutationAnalyzer.js
  */
@@ -6906,7 +7112,12 @@ function isMutationContentRelated(mutation, pageMode) {
                   element.classList.contains('search-match')
                 );
               default:
-                return false;
+                // profile / dashboard / settings / explore 等：内容常按需展开
+                // （更多仓库、折叠的编辑资料表单），只要新增节点里有可翻译文本就放行
+                return containsTranslatableText(
+                  element,
+                  pageAnalyzer.getMinTextLengthByPageMode(pageMode),
+                );
             }
           }
           return true;
