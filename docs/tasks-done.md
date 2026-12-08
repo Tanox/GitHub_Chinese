@@ -68,6 +68,8 @@
 
 - **T52（2026-12-08，清理，未发版）**：用户要求清理根目录冗余文件。盘点后按「可重建 / 临时 / 已跟踪」三类处理：① `npm run clean:tmp`（`scripts/temp-paths.cjs --clean`）清空 `.tmp/` —— 4.0 MB / 657 项，其中 178 个 `.log`、87 个调试 `.mjs`、48 个 `.txt`、75 个 `gh-i18n-ct-*` 临时工作目录（采集工具 `mkdtemp` 留下的残留，每个含 `collect-history.json` 与 `untranslated-terms.txt`）；② 删除 `.next/`（66.9 MB / 367 文件，构建缓存，`.gitignore` 已覆盖，可随时重建）；③ 删除 `.playwright-cli/`（2026-09-27 的 3 个 `page-*.yml` 快照，早已 gitignore）。同时按仓库规范把 IDE 配置目录补进 `.gitignore`（`/.codebuddy`、`/.workbuddy`），并 `git rm --cached -r .codebuddy` 取消 14 个 memory 文件（13 天记录 + `MEMORY.md`）的跟踪，本地文件与 git 历史均保留。保留项：`node_modules`（503.5 MB，依赖不可重建）、`build/`（已入库的发布产物）、`data/`、`GitHub_Chinese.code-workspace`（唯一工作区配置，按规范永不删除）。清理后根目录仅剩 15 个受控目录与 19 个配置文件，`git status` 干净。
 
+- **T53（2026-12-08，CI 修复，未发版）**：T52 提交后 CI 的 `deploy-pages` job 失败，报 `tar: ./.workbuddy: File removed before we read it`。根因是 `.workbuddy` 自 `fa1d9fe` 起以**符号链接**（→ `.codebuddy`）形式被 git 跟踪，而 T52 把 `.codebuddy` 的 14 个文件取消跟踪后，runner 上软链目标不存在，`upload-pages-artifact` 用 `tar --dereference` 打包时悬空链接直接 exit 1。处置：`git rm --cached .workbuddy` 取消软链跟踪（本地软链仍可用，`.gitignore` 已覆盖 `/.workbuddy`），并在 `deploy-pages` job 检出后加一步 `rm -rf .workbuddy .codebuddy` 做防御；提交后可重建流程不变。
+
 ---
 
 > 完整验收要点与发版记录见 [`CHANGELOG.md`](../CHANGELOG.md) 对应版本小节。本归档文件仅作追溯，不再维护。

@@ -41,6 +41,8 @@ Wiki 已启用（`has_wiki: true`），但 `.wiki.git` 只有在网页端「Crea
 
 > **2026-12-08 根目录清理（T52，未发版）**：用户要求清理根目录冗余文件。用项目自带 `npm run clean:tmp` 清空 `.tmp/`（4.0 MB / 657 项，含 75 个采集工具 `mkdtemp` 残留的 `gh-i18n-ct-*` 目录、178 个 `.log`、87 个调试脚本），删除 `.next/`（66.9 MB 构建缓存）与 `.playwright-cli/`（3 个 9 月旧快照）；另把 IDE 配置目录 `/.codebuddy`、`/.workbuddy` 补进 `.gitignore` 并 `git rm --cached -r .codebuddy`（14 个 memory 文件取消跟踪，本地与历史均保留）。保留 `node_modules`、已入库的 `build/`、`data/` 与唯一的 `GitHub_Chinese.code-workspace`。清理后根目录 15 个目录 + 19 个配置文件，`git status` 干净。详见 `tasks-done.md`。
 
+> **2026-12-08 Pages 部署修复（T53，未发版）**：T52 提交后 CI `deploy-pages` 失败（`tar: ./.workbuddy: File removed before we read it`）。`.workbuddy` 是被 git 跟踪的软链（→ `.codebuddy`），取消 `.codebuddy` 跟踪后 runner 上软链悬空，`upload-pages-artifact` 的 `tar --dereference` 因此 exit 1。已 `git rm --cached .workbuddy` 并在该 job 检出后加 `rm -rf .workbuddy .codebuddy` 防御步骤。详见 `tasks-done.md`。
+
 ---
 
 > 登记格式：`- [ ] **编号** 任务描述 ｜ 优先级 ｜ 状态`。任务完成后从本清单移除，并在 `docs/tasks-done.md` 补一条交付记录。

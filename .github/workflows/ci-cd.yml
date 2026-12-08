@@ -233,6 +233,11 @@ jobs:
     - name: 检出代码
       uses: actions/checkout@v4
 
+    # .workbuddy 是指向 .codebuddy 的本地 IDE 软链接（不入库）。
+    # upload-pages-artifact 以 --dereference 打包，悬空软链会导致归档失败，故先清掉。
+    - name: 清理 IDE 软链
+      run: rm -rf .workbuddy .codebuddy
+
     - name: 配置 Pages
       uses: actions/configure-pages@v5
 
