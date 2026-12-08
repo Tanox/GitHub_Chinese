@@ -10,7 +10,7 @@
 
 ### 报告问题
 
-通过 [GitHub Issues](https://github.com/Tanox/GitHub_Chinese/issues) 提交，使用 [.github/ISSUE_TEMPLATE/bug_report.md](.github/ISSUE_TEMPLATE/bug_report.md) 模板，包含：问题描述、复现步骤、期望 / 实际行为、环境信息（浏览器、Tampermonkey、用户脚本版本、操作系统）与必要截图。
+通过 [GitHub Issues](https://github.com/sutchan/GitHub_Chinese/issues) 提交，使用 [.github/ISSUE_TEMPLATE/bug_report.md](.github/ISSUE_TEMPLATE/bug_report.md) 模板，包含：问题描述、复现步骤、期望 / 实际行为、环境信息（浏览器、Tampermonkey、用户脚本版本、操作系统）与必要截图。
 
 安全漏洞请勿公开提交，按 [.github/SECURITY.md](.github/SECURITY.md) 的流程私下报告。
 
@@ -29,7 +29,7 @@
 ## 快速上手
 
 ```bash
-git clone https://github.com/Tanox/GitHub_Chinese.git
+git clone https://github.com/sutchan/GitHub_Chinese.git
 cd GitHub_Chinese
 npm ci
 npm test        # lint → 行数门禁 → 构建 → 单测
@@ -87,7 +87,7 @@ export const miscActionsDictionary = {
 
 ## 获取帮助
 
-- 查看 [GitHub Issues](https://github.com/Tanox/GitHub_Chinese/issues) 是否有类似问题，或创建新 Issue
+- 查看 [GitHub Issues](https://github.com/sutchan/GitHub_Chinese/issues) 是否有类似问题，或创建新 Issue
 - 文档入口：[docs/README.md](docs/README.md)（文档地图、术语表、权威来源分工）
 - 支持渠道与联系方式见 [.github/SUPPORT.md](.github/SUPPORT.md)
 

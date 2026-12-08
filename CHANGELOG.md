@@ -1,6 +1,11 @@
 # Changelog
 ## [未发布]
 
+### Changed（仓库归属统一 sutchan 与站点 canonical 修正）
+- 仓库 owner 已由 `Tanox` 变更为 `sutchan`（repo id `1066105048` 不变，旧名仅靠 301 重定向）。全仓 `Tanox/GitHub_Chinese` 共 73 处统一为 `sutchan/GitHub_Chinese`：`README.md`（4 个 badge 与安装 / 克隆 / 链接表）、`llms.txt`、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`package.json`（`repository`/`bugs`/`homepage`）、`scripts/build/build.cjs`（`@namespace`/`@updateURL`/`@downloadURL`/`@homepage`）、`src/userscript/config/index.js`（`scriptUrl`）、`tests/integration/api.integration.mjs`、`docs/{project,development,seo-geo,tasks}.md`、`docs/releases/*`、`docs/wiki/*`。`CHANGELOG` 中两处历史条目按「历史不可篡改」保留原貌，是仓库内唯一残留。
+- 站点 canonical 修正：`src/app/layout.tsx`、`src/app/robots.ts`、`src/app/sitemap.ts` 的 `NEXT_PUBLIC_SITE_URL` 兜底值由已返回 404 的 `https://tanox.github.io/GitHub_Chinese` 改为 Pages 实际绑定的自定义域名 `https://github.ewuse.com`，`metadataBase`、`sitemap.xml`、`robots.txt` 不再指向死链；`docs/development.md` 环境变量示例同步。
+- 用户脚本产物按新脚本头重建，`@namespace` / `@updateURL` / `@downloadURL` / `@homepage` 与 `config.scriptUrl` 均指向 `sutchan`；旧安装仍可通过 301 继续检查更新。
+
 ### Changed（结构性重构 REF-1~REF-8）
 - 用户脚本产物体积 200.86 KB → 190.74 KB（−5.0%），纳入模块 92 → 83；来源：删除零引用的 `utils/tools/autoUpdater.js` 与 `utils/tools/index.js`、移除 `build.cjs` 的 `EXTRA_ENTRIES`、拆解 `utils/utils.js` 桶导出（8 处调用改为直接 import，剔除 12 个零使用导出，删除 `stringUtils.js` / `domUtils.js` / `urlUtils.js` / `string/object.js`）。
 - 重复实现收敛：`describeError` 统一到 `lib/collect-errors.js`；`delay` 统一到 `utils/functionUtils.js`；页面卸载事件注册抽为 `core/pageLifecycle.js`；Node 侧文本提取规则抽为 `lib/extract-shared.js`（浏览器侧 `extract-page-text.js` 仍内联，受 `page.evaluate` 序列化约束）。

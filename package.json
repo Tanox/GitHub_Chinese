@@ -54,12 +54,12 @@
   "license": "GPL-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Tanox/GitHub_Chinese.git"
+    "url": "https://github.com/sutchan/GitHub_Chinese.git"
   },
   "bugs": {
-    "url": "https://github.com/Tanox/GitHub_Chinese/issues"
+    "url": "https://github.com/sutchan/GitHub_Chinese/issues"
   },
-  "homepage": "https://github.com/Tanox/GitHub_Chinese#readme",
+  "homepage": "https://github.com/sutchan/GitHub_Chinese#readme",
   "engines": {
     "node": ">=22.22.2"
   },

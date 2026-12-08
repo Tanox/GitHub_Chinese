@@ -1,6 +1,6 @@
 # 仓库页 SEO / GEO 优化方案
 
-最后更新：2026-12-07 · 适用范围：`github.com/Tanox/GitHub_Chinese` 的仓库主页、README、Topics、Release、Wiki 与社交预览图
+最后更新：2026-12-07 · 适用范围：`github.com/sutchan/GitHub_Chinese` 的仓库主页、README、Topics、Release、Wiki 与社交预览图
 
 > **术语**：SEO = 搜索引擎优化（Google / Bing / 百度对 `github.com` 页面的收录与排名）；GEO = 生成式引擎优化（ChatGPT / 豆包 / Perplexity / Copilot 等 AI 引擎理解、引用并复述本项目的能力）。
 > **本文是这套优化的唯一权威正文**；README 与仓库设置只执行，不另立规则。
@@ -33,7 +33,7 @@
 
 ## 3. 基线快照（优化前，2026-12-07 实测）
 
-数据来源：GitHub REST `search/repositories`（`repo:Tanox/GitHub_Chinese`）、`list_releases`、仓库根目录文件清单、README 全文。
+数据来源：GitHub REST `search/repositories`（`repo:sutchan/GitHub_Chinese`）、`list_releases`、仓库根目录文件清单、README 全文。
 
 | 项 | 优化前状态 | 判定 |
 |----|------------|------|
@@ -62,6 +62,20 @@
 | `translate github ui to chinese` | 1 | 否 | — |
 
 **结论（决定策略）**：「github 汉化」这类头部词长期被 4 万星的 `maboloshi/github-chinese` 等竞品占据，本项目 7 星，短期不可能靠 star 权重进前 10。可行的路径是**长尾词 + 主题页 + AI 引用**：把 `topic:github-translation` 这类小池子做深（当前已第 2），让 description / Topics / README 覆盖「离线」「不破坏布局」「Next.js 工作台」等差异化长尾，用 GEO 争取被 AI 直接推荐。
+
+### 3.2 站点域名与索引一致性（2026-12-08 实测）
+
+仓库 owner 已由 `Tanox` 变更为 `sutchan`（同一 repo id `1066105048`，旧名靠 301 重定向）。这直接改变了所有绝对地址，其中最简单的误判出现在 GitHub Pages：
+
+| 项 | 实测结果 | 判定 |
+|----|----------|------|
+| Pages 自定义域名 | `github.ewuse.com`（`https_pages: false`、`build_type: workflow`、`has_wiki` 无关） | 配置仍在，但 `github.ewuse.com` 的 DNS **A/CNAME 记录不存在**，域名不可解析 |
+| `https://sutchan.github.io/GitHub_Chinese/` | 301 → `http://github.ewuse.com/` | 因自定义域名生效，默认域被强制跳转到不可达地址 |
+| `https://tanox.github.io/GitHub_Chinese/` | 404 | 旧用户名域已失效，代码里的兜底值直接死链 |
+| `NEXT_PUBLIC_SITE_URL` 兜底值 | 原为 `https://tanox.github.io/GitHub_Chinese`（`layout.tsx` / `robots.ts` / `sitemap.ts` 三处） | `metadataBase`、`sitemap.xml`、`robots.txt` 全部指向 404 域，**搜索引擎抓到的是死网页** |
+| 代码内兜底现状 | 已改为 `https://github.ewuse.com` | 与 Pages 唯一的 canonical 配置一致；域名 DNS 修好后无需再改代码 |
+
+**结论与动作**：Pages 站点当前整体不可访问，`sitemap.xml` / `robots.txt` / OG 绝对地址均无法被爬虫取得，属于「元信息不准确」的硬伤，已修正三处代码与 `development.md` 的环境变量示例。**域名解析需在 `ewuse.com` 的 DNS 后台补一条 `github` 子域 CNAME（指向 `sutchan.github.io`）**，或删除 Pages 自定义域名退回 `https://sutchan.github.io/GitHub_Chinese`；两者都会立刻恢复索引入口，属站点设置动作，登记为 SEO-4 待办。
 
 ## 4. 实施清单（三层）
 
@@ -94,7 +108,7 @@
 
 | # | 动作 | 说明 |
 |---|------|------|
-| C1 | 补全 7 条历史 Release 说明：一段「本版做了什么」+ 安装指引 + 变更链接（改指 `Tanox/GitHub_Chinese`） | 消除空说明与失效链接 |
+| C1 | 补全 7 条历史 Release 说明：一段「本版做了什么」+ 安装指引 + 变更链接（改指 `sutchan/GitHub_Chinese`） | 消除空说明与失效链接 |
 | C2 | 为 v1.13.35 准备结构化 Release 文案（默认存草稿，发版口径不变） | 版本信号与 CHANGELOG 对齐 |
 | C3 | Wiki 三页：安装指南 / 常见问题 / 词典与贡献 | 承载长尾检索，减轻 README 负担 |
 
@@ -148,7 +162,7 @@ AI 引擎抽取内容时偏好「标题即问题、段首即答案、事实可�
 | README 结构完整度 | 人工核对 §5 的 11 项 | 6/11 | 11/11 |
 | README 内部链接可访问率 | 抽查 20 条相对链接 | 未测 | 100% |
 | GitHub 站内搜索命中 | `search_repositories` 分别搜 5 组关键词，记录本项目是否进前 10 及位次 | 5 组中命中 2 组（第 3 / 第 2） | 命中 ≥3 组，且 `github-translation` 主题页保持前 3 |
-| 外部收录 | Google `site:github.com/Tanox/GitHub_Chinese`；Bing 同 | 待测（收录有延迟） | 有收录且标题/描述正确 |
+| 外部收录 | Google `site:github.com/sutchan/GitHub_Chinese`；Bing 同 | 待测（收录有延迟） | 有收录且标题/描述正确 |
 | AI 复述准确度 | 5 条固定提示词（见 7.2）在 2 个以上 AI 引擎提问，按 4 项事实打分 | 待测 | ≥3 项事实正确的回答占比 ≥ 80% |
 
 ### 7.2 AI 复述测试提示词（固定，便于前后对比）
@@ -167,7 +181,7 @@ AI 引擎抽取内容时偏好「标题即问题、段首即答案、事实可�
 - **T+3 天**：清查外部收录（Google / Bing）。
 - **T+7 天**：跑 §7.2 的 AI 复述测试，与基线对比，结论写回本文 §8。
 
-## 8. 优化前后对比（2026-12-07 实施后实测）
+## 8. 优化前后对比（2026-12-07 实施后实测，2026-12-08 补 owner 与域名一致性）
 
 | 指标 | 优化前 | 优化后 | 说明 |
 |------|--------|--------|------|
@@ -179,6 +193,8 @@ AI 引擎抽取内容时偏好「标题即问题、段首即答案、事实可�
 | README 相对链接有效率 | 未测 | **63 条，0 失效** | 脚本扫描 md 相对链接 |
 | 站内搜索（best match） | 第 3 / 第 2 | **第 2 / 第 2** | `github chinese translation userscript` 由第 3 升至第 2；`topic:github-translation` 稳居第 2；`github 汉化` 仍在前 10 外（高星竞品占位） |
 | 社交预览图 | 默认灰图 | 图已入库 `docs/assets/social-preview.jpg`（1280×640 / 74.9 KB），**待网页上传** | GitHub 无 social preview API：Settings → Social preview → Edit |
+| 站点 canonical（Pages） | `https://tanox.github.io/GitHub_Chinese`（已 404） | **`https://github.ewuse.com`**（Pages 唯一 canonical 配置） | `layout.tsx` / `robots.ts` / `sitemap.ts` 兜底值统一；域名 DNS 未解析，站点恢复可达前 sitemap 仍不可抓（见 §3.2 与 SEO-4） |
+| 全仓旧 owner 引用 | 75 处 / 23 文件指向 `Tanox` | **1 处**（仅 CHANGELOG 历史条目，按规范不改） | README / llms.txt / Releases / Wiki / package.json / 脚本头模板 / `scriptUrl` 全部改为 `sutchan`，产物重建 |
 | AI 复述准确度 | 未测 | T+7 待测 | 用 §7.2 的 5 条固定提示词，按 4 项事实打分 |
 
 **结论**：可自动化的一项已全部落地（description / topics / wiki 开关 / 文档与配图）；剩下的三项是平台不提供写入接口、只能网页点两次的操作（Wiki 首建、社交预览上传、7 条 Release 替换），文案与素材均已就绪。

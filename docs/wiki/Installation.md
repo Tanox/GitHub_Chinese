@@ -14,14 +14,14 @@ Violentmonkey 同样可用；Greasemonkey（Firefox）在 4.x 之后对 `@grant`
 
 ### 2. 安装脚本
 
-点击 <https://github.com/Tanox/GitHub_Chinese/raw/refs/heads/main/build/GitHub_zh-cn.user.js>，脚本管理器会弹出安装确认页，点「安装」。
+点击 <https://github.com/sutchan/GitHub_Chinese/raw/refs/heads/main/build/GitHub_zh-cn.user.js>，脚本管理器会弹出安装确认页，点「安装」。
 
 安装地址指向仓库内的构建产物，因此仓库的 `build/GitHub_zh-cn.user.js` 必须入库；只改 `src/` 不会影响已安装版本。
 
 ### 3. 验证
 
 - 打开 <https://github.com> ，左侧导航与按钮应显示中文
-- 脚本管理器面板里能看到「GitHub Chinese 简体中文」，版本与 [Releases](https://github.com/Tanox/GitHub_Chinese/releases) 一致
+- 脚本管理器面板里能看到「GitHub Chinese 简体中文」，版本与 [Releases](https://github.com/sutchan/GitHub_Chinese/releases) 一致
 - 右下角出现绿色浮动按钮，点击可打开配置面板
 
 ## 二、装了但没效果：排查顺序

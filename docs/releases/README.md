@@ -15,7 +15,7 @@
 硬约束：
 
 - 不写"性能大幅提升"这类无法验证的形容；给数字或命令。
-- 所有链接必须指向 `Tanox/GitHub_Chinese`，不得残留旧仓库 `sutchan/GitHub_i18n` 的链接。
+- 所有链接必须指向 `sutchan/GitHub_Chinese`，不得残留旧仓库 `sutchan/GitHub_i18n` 的链接。
 - 版本号与 `src/userscript/version.js` 一致；tag 为 `v<版本>`。
 - 未发布版本不得提前打 tag 或创建 Release（发版口径见 `docs/development.md` §8）。
 

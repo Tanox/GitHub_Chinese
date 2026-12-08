@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         GitHub Chinese 简体中文
-// @namespace    https://github.com/Tanox/GitHub_Chinese
+// @namespace    https://github.com/sutchan/GitHub_Chinese
 // @version      1.13.35
 // @description  GitHub页面自动翻译为中文
 // @author       Sut
@@ -16,10 +16,10 @@
 // @connect      github.com
 // @run-at       document-idle
 // @noframes
-// @updateURL    https://raw.githubusercontent.com/Tanox/GitHub_Chinese/main/build/GitHub_zh-cn.user.js
-// @downloadURL  https://raw.githubusercontent.com/Tanox/GitHub_Chinese/main/build/GitHub_zh-cn.user.js
+// @updateURL    https://raw.githubusercontent.com/sutchan/GitHub_Chinese/main/build/GitHub_zh-cn.user.js
+// @downloadURL  https://raw.githubusercontent.com/sutchan/GitHub_Chinese/main/build/GitHub_zh-cn.user.js
 // @license      GPL-2.0
-// @homepage     https://github.com/Tanox/GitHub_Chinese
+// @homepage     https://github.com/sutchan/GitHub_Chinese
 // ==/UserScript==
 
 (function() {
@@ -159,7 +159,7 @@ const CONFIG = {
   updateCheck: {
     enabled: true,
     intervalHours: 24,
-    scriptUrl: 'https://github.com/Tanox/GitHub_Chinese/raw/main/build/GitHub_zh-cn.user.js',
+    scriptUrl: 'https://github.com/sutchan/GitHub_Chinese/raw/main/build/GitHub_zh-cn.user.js',
     autoUpdateVersion: true,
   },
   performance: performanceConfig,

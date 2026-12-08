@@ -32,7 +32,7 @@
 | Git 钩子 | `npm ci` 触发 `prepare: husky` 安装 `.husky/pre-commit` | 提交前自动执行 `lint-staged` |
 
 ```bash
-git clone https://github.com/Tanox/GitHub_Chinese.git
+git clone https://github.com/sutchan/GitHub_Chinese.git
 cd GitHub_Chinese
 npm ci
 npm run dev        # http://localhost:3000
@@ -49,7 +49,7 @@ npm run dev        # http://localhost:3000
 | `COLLECT_TRUSTED_IP_HEADER` | 仅在可信边缘（Cloudflare / EdgeOne / Nginx）之后设置，如 `cf-connecting-ip` | 未配置→不信任任何代理头 |
 | `COLLECT_API_TOKEN` | 配置后 `collect` / `batch-collect` / `dictionary/suggest` 三个 API 路由要求 `Authorization: Bearer <token>`（恒定时间比对）；未配置→不鉴权（仅限流保护） | 未配置→不鉴权 |
 | `GHZH_LLM_KEY` | 词典建议的可选 LLM 增强（OpenAI 兼容接口）；无密钥或调用失败均降级跳过，仅走翻译记忆 | 未配置→仅翻译记忆 |
-| `NEXT_PUBLIC_SITE_URL` | 覆盖 `metadataBase` 绝对地址 | `https://tanox.github.io/GitHub_Chinese` |
+| `NEXT_PUBLIC_SITE_URL` | 覆盖 `metadataBase` 绝对地址 | `https://github.ewuse.com` |
 | `NEXT_PUBLIC_BUILD_ID` | 构建时自动注入的 `yymmddhhmm`（10 位）build 编号，页脚按 `V<版本>· build <编号>` 展示 | 缺失→`createBuildId()` 即时生成 |
 
 ---

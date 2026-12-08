@@ -2,10 +2,10 @@
 
 把 GitHub 全站界面一键变成简体中文的浏览器用户脚本——**本地词典、离线翻译、不改动页面布局**。
 
-[![License: GPL-2.0](https://img.shields.io/github/license/Tanox/GitHub_Chinese?color=blue)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/Tanox/GitHub_Chinese?display_name=tag&color=green)](https://github.com/Tanox/GitHub_Chinese/releases)
-[![Stars](https://img.shields.io/github/stars/Tanox/GitHub_Chinese?color=yellow)](https://github.com/Tanox/GitHub_Chinese/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/Tanox/GitHub_Chinese)](https://github.com/Tanox/GitHub_Chinese/commits/main)
+[![License: GPL-2.0](https://img.shields.io/github/license/sutchan/GitHub_Chinese?color=blue)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/sutchan/GitHub_Chinese?display_name=tag&color=green)](https://github.com/sutchan/GitHub_Chinese/releases)
+[![Stars](https://img.shields.io/github/stars/sutchan/GitHub_Chinese?color=yellow)](https://github.com/sutchan/GitHub_Chinese/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/sutchan/GitHub_Chinese)](https://github.com/sutchan/GitHub_Chinese/commits/main)
 
 ![GitHub Chinese 简体中文：GitHub 全站界面，一键汉化](docs/assets/social-preview.jpg)
 
@@ -72,7 +72,7 @@ GitHub Chinese 简体中文换一种做法：**只翻译界面文案**。仓库�
 
 ### 2. 安装脚本
 
-点击 **[一键安装](https://github.com/Tanox/GitHub_Chinese/raw/refs/heads/main/build/GitHub_zh-cn.user.js)**，在脚本管理器中确认「安装」。
+点击 **[一键安装](https://github.com/sutchan/GitHub_Chinese/raw/refs/heads/main/build/GitHub_zh-cn.user.js)**，在脚本管理器中确认「安装」。
 
 > 安装地址指向仓库内的构建产物，因此 `build/GitHub_zh-cn.user.js` **必须纳入版本控制**；只改 `src/` 不会影响已安装的脚本，需重新构建。
 
@@ -82,7 +82,7 @@ GitHub Chinese 简体中文换一种做法：**只翻译界面文案**。仓库�
 
 ## 使用示例
 
-1. 打开 `https://github.com/Tanox/GitHub_Chinese`：左侧导航、Star / Fork 按钮、仓库信息区变为中文，仓库名与 README 正文保持原文。
+1. 打开 `https://github.com/sutchan/GitHub_Chinese`：左侧导航、Star / Fork 按钮、仓库信息区变为中文，仓库名与 README 正文保持原文。
 2. 进入某个仓库的 Issues 列表：列表标题、筛选器、状态标签（Open / Closed）显示为中文，Issue 标题与正文不动。
 3. 点击右下角浮动按钮：面板出现「基本设置 / 性能设置 / 更新设置 / 性能监控 / 关于」，可关闭「部分匹配」观察差异——关闭后只做整串命中，句子内的单个词不再替换。
 4. 从仓库页跳到 Pull Request 页面：地址变化由路径监听捕获，新页面内容自动翻译，无需手动刷新。
@@ -133,7 +133,7 @@ GitHub Chinese 简体中文换一种做法：**只翻译界面文案**。仓库�
 ## 命名与兼容性说明
 
 - **产品名**：GitHub Chinese 简体中文（文档与界面统一使用此名）。
-- **仓库名**：`github.com/Tanox/GitHub_Chinese`；全局变量仍保留 `window.GitHub_i18n` 以兼容历史安装。
+- **仓库名**：`github.com/sutchan/GitHub_Chinese`；全局变量仍保留 `window.GitHub_i18n` 以兼容历史安装。
 - **用户脚本文件名**：`GitHub_zh-cn.user.js`（自 v1.9.43 起由 `GitHub_i18n.user.js` 更名）。
 
 ## 词典采集工作台
@@ -205,7 +205,7 @@ docs/                        # 项目规范文档（唯一权威正文，入口 
 ## 参与开发
 
 ```bash
-git clone https://github.com/Tanox/GitHub_Chinese.git
+git clone https://github.com/sutchan/GitHub_Chinese.git
 cd GitHub_Chinese
 npm ci
 npm test        # lint → 长度门禁 → 构建 → 单测（含产物冒烟）
@@ -231,9 +231,9 @@ npm test        # lint → 长度门禁 → 构建 → 单测（含产物冒烟�
 
 | 资源 | 链接 |
 |------|------|
-| 安装（最新产物） | [build/GitHub_zh-cn.user.js](https://github.com/Tanox/GitHub_Chinese/raw/refs/heads/main/build/GitHub_zh-cn.user.js) |
-| 版本记录 | [CHANGELOG.md](CHANGELOG.md) · [Releases](https://github.com/Tanox/GitHub_Chinese/releases) |
-| 问题反馈 | [Issues](https://github.com/Tanox/GitHub_Chinese/issues) · [Bug 模板](.github/ISSUE_TEMPLATE/bug_report.md) |
+| 安装（最新产物） | [build/GitHub_zh-cn.user.js](https://github.com/sutchan/GitHub_Chinese/raw/refs/heads/main/build/GitHub_zh-cn.user.js) |
+| 版本记录 | [CHANGELOG.md](CHANGELOG.md) · [Releases](https://github.com/sutchan/GitHub_Chinese/releases) |
+| 问题反馈 | [Issues](https://github.com/sutchan/GitHub_Chinese/issues) · [Bug 模板](.github/ISSUE_TEMPLATE/bug_report.md) |
 | 功能建议 | [Feature 模板](.github/ISSUE_TEMPLATE/feature_request.md) |
 | 安全漏洞 | [.github/SECURITY.md](.github/SECURITY.md)（请勿公开提交） |
 | 支持与联系 | [.github/SUPPORT.md](.github/SUPPORT.md) |

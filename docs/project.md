@@ -399,7 +399,7 @@ npm test                  # lint → lint:length → build → test:unit
 | 属性 | 值 |
 |------|------|
 | **项目名称** | GitHub Chinese 简体中文 |
-| **仓库** | https://github.com/Tanox/GitHub_Chinese |
+| **仓库** | https://github.com/sutchan/GitHub_Chinese |
 | **当前版本** | 1.13.35 |
 | **核心语言** | JavaScript (ES6+) / TypeScript |
 | **目标平台** | 浏览器用户脚本 + Next.js 采集工作台 |

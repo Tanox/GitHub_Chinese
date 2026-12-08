@@ -1,6 +1,6 @@
 # 项目任务清单（Task Registry）
 
-> 版本：**v1.13.35** ｜ 更新日期：2026-12-07 ｜ 单一来源：`docs/tasks.md`
+> 版本：**v1.13.35** ｜ 更新日期：2026-12-08 ｜ 单一来源：`docs/tasks.md`
 > 本文件**仅登记未完成任务**；已交付任务一律归档至 [`docs/tasks-done.md`](./tasks-done.md)（含里程碑索引与验收留痕）。
 
 ---
@@ -9,7 +9,9 @@
 
 > 优先级：P0 / P1 / P2 / P3；工作量：S（<0.5d）/ M（0.5–2d）/ L（>2d）。
 
-_暂无未完成任务。_
+### SEO-4 修复 Pages 自定义域名解析 ｜ P1 ｜ 待域名后台操作
+
+GitHub Pages 仍绑定自定义域名 `github.ewuse.com`，但该子域在 DNS 中**不存在**（`ewuse.com` 的 A 记录指向 `123.207.17.15`，无 `github` 子域记录），导致 `sutchan.github.io/GitHub_Chinese` 被 301 到不可达地址、站点整体打不开，`sitemap.xml` 与 `robots.txt` 爬虫无法取得。二选一：① 在 `ewuse.com` 的 DNS 后台为 `github` 添加 CNAME → `sutchan.github.io`，并开启 Pages 的 HTTPS；② 删除 Pages 自定义域名（`PUT /repos/sutchan/GitHub_Chinese/pages` 置空 `cname`），退回 `https://sutchan.github.io/GitHub_Chinese`。验收：站点 200 可达，`/sitemap.xml` 与 `/robots.txt` 返回的绝对地址与 canonical 一致。代码侧兜底值已对齐 `https://github.ewuse.com`（见 `docs/seo-geo.md` §3.2）。
 
 ### SEO-1 上传仓库社交预览图 ｜ P1 ｜ 待网页操作
 
@@ -17,7 +19,7 @@ _暂无未完成任务。_
 
 ### SEO-2 创建 Wiki 首个页面 ｜ P1 ｜ 待网页操作
 
-Wiki 已启用（`has_wiki: true`），但 `.wiki.git` 只有在网页端「Create the first page」后才初始化。步骤：打开 `https://github.com/Tanox/GitHub_Chinese/wiki` → Create the first page → 页面标题 `Home` → 粘贴 `docs/wiki/Home.md` 内容 → Save。之后即可 clone wiki 仓库，把 `docs/wiki/` 下另外三页批量推送。
+Wiki 已启用（`has_wiki: true`），但 `.wiki.git` 只有在网页端「Create the first page」后才初始化。步骤：打开 `https://github.com/sutchan/GitHub_Chinese/wiki` → Create the first page → 页面标题 `Home` → 粘贴 `docs/wiki/Home.md` 内容 → Save。之后即可 clone wiki 仓库，把 `docs/wiki/` 下另外三页批量推送。
 
 ### SEO-3 替换 7 条历史 Release 说明 ｜ P2 ｜ 待网页操作
 

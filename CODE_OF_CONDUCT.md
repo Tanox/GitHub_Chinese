@@ -36,7 +36,7 @@
 
 ## 执行
 
-滥用、骚扰或其他不可接受行为可向项目维护者报告：通过 [GitHub Issues](https://github.com/Tanox/GitHub_Chinese/issues) 联系，或在涉及敏感信息时按 [.github/SECURITY.md](.github/SECURITY.md) 的私下渠道报告。
+滥用、骚扰或其他不可接受行为可向项目维护者报告：通过 [GitHub Issues](https://github.com/sutchan/GitHub_Chinese/issues) 联系，或在涉及敏感信息时按 [.github/SECURITY.md](.github/SECURITY.md) 的私下渠道报告。
 
 所有投诉都将被及时、公平地审查与调查。维护者有义务尊重事件报告者的隐私与安全。
 

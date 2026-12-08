@@ -11,7 +11,7 @@
 
 ## 事实
 
-- 仓库：<https://github.com/Tanox/GitHub_Chinese>
+- 仓库：<https://github.com/sutchan/GitHub_Chinese>
 - 当前版本：1.13.35（产物 `build/GitHub_zh-cn.user.js`，随源码入库）
 - 许可证：GPL-2.0
 - 主要语言：JavaScript（ES Modules）+ 原生 DOM
@@ -23,7 +23,7 @@
 ## 安装
 
 1. 安装 Tampermonkey 或 Violentmonkey。
-2. 打开 <https://github.com/Tanox/GitHub_Chinese/raw/refs/heads/main/build/GitHub_zh-cn.user.js> 并确认安装。
+2. 打开 <https://github.com/sutchan/GitHub_Chinese/raw/refs/heads/main/build/GitHub_zh-cn.user.js> 并确认安装。
 3. 刷新任意 GitHub 页面。
 
 ## 不做什么
@@ -33,10 +33,10 @@
 
 ## 链接
 
-- 文档索引与术语表：<https://github.com/Tanox/GitHub_Chinese/blob/main/docs/README.md>
-- 变更记录：<https://github.com/Tanox/GitHub_Chinese/blob/main/CHANGELOG.md>
-- 贡献指南：<https://github.com/Tanox/GitHub_Chinese/blob/main/CONTRIBUTING.md>
-- 行为准则：<https://github.com/Tanox/GitHub_Chinese/blob/main/CODE_OF_CONDUCT.md>
-- 安全策略：<https://github.com/Tanox/GitHub_Chinese/blob/main/.github/SECURITY.md>
-- 架构说明：<https://github.com/Tanox/GitHub_Chinese/blob/main/docs/architecture.md>
-- 仓库页 SEO/GEO 方案：<https://github.com/Tanox/GitHub_Chinese/blob/main/docs/seo-geo.md>
+- 文档索引与术语表：<https://github.com/sutchan/GitHub_Chinese/blob/main/docs/README.md>
+- 变更记录：<https://github.com/sutchan/GitHub_Chinese/blob/main/CHANGELOG.md>
+- 贡献指南：<https://github.com/sutchan/GitHub_Chinese/blob/main/CONTRIBUTING.md>
+- 行为准则：<https://github.com/sutchan/GitHub_Chinese/blob/main/CODE_OF_CONDUCT.md>
+- 安全策略：<https://github.com/sutchan/GitHub_Chinese/blob/main/.github/SECURITY.md>
+- 架构说明：<https://github.com/sutchan/GitHub_Chinese/blob/main/docs/architecture.md>
+- 仓库页 SEO/GEO 方案：<https://github.com/sutchan/GitHub_Chinese/blob/main/docs/seo-geo.md>

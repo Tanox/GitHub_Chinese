@@ -40,11 +40,11 @@
 
 ### 遇到误译怎么报？
 
-开 [Issue](https://github.com/Tanox/GitHub_Chinese/issues/new/choose)，附三样东西：页面 URL、被误译的原文、期望译法。能截图更好。
+开 [Issue](https://github.com/sutchan/GitHub_Chinese/issues/new/choose)，附三样东西：页面 URL、被误译的原文、期望译法。能截图更好。
 
 ### 安全漏洞怎么报？
 
-不要公开提交。按 [SECURITY.md](https://github.com/Tanox/GitHub_Chinese/blob/main/.github/SECURITY.md) 的私下渠道报告。
+不要公开提交。按 [SECURITY.md](https://github.com/sutchan/GitHub_Chinese/blob/main/.github/SECURITY.md) 的私下渠道报告。
 
 ## 许可
 

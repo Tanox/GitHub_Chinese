@@ -5,19 +5,19 @@
 ## 快速安装
 
 1. 安装脚本管理器：[Tampermonkey（Chrome/Edge）](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) · [Firefox](https://addons.mozilla.org/firefox/addon/tampermonkey/) · [Safari](https://apps.apple.com/app/tampermonkey/id1482490089)
-2. 打开[一键安装链接](https://github.com/Tanox/GitHub_Chinese/raw/refs/heads/main/build/GitHub_zh-cn.user.js)，在脚本管理器中确认安装
+2. 打开[一键安装链接](https://github.com/sutchan/GitHub_Chinese/raw/refs/heads/main/build/GitHub_zh-cn.user.js)，在脚本管理器中确认安装
 3. 刷新任意 GitHub 页面即可看到中文界面
 
 ## 页面导航
 
 | 页面 | 内容 |
 |------|------|
-| [Installation](https://github.com/Tanox/GitHub_Chinese/wiki/Installation) | 安装、验证、更新与卸载，以及装不上的排查顺序 |
-| [FAQ](https://github.com/Tanox/GitHub_Chinese/wiki/FAQ) | 翻译范围、性能、误译处理、开关说明 |
-| [Dictionary-Contribution](https://github.com/Tanox/GitHub_Chinese/wiki/Dictionary-Contribution) | 词典结构、归属规则、加词流程与校验命令 |
-| [仓库 README](https://github.com/Tanox/GitHub_Chinese#readme) | 功能总览、工作原理、项目结构、开发命令 |
-| [Releases](https://github.com/Tanox/GitHub_Chinese/releases) | 版本记录与安装包 |
-| [Issues](https://github.com/Tanox/GitHub_Chinese/issues) | 问题反馈与功能建议 |
+| [Installation](https://github.com/sutchan/GitHub_Chinese/wiki/Installation) | 安装、验证、更新与卸载，以及装不上的排查顺序 |
+| [FAQ](https://github.com/sutchan/GitHub_Chinese/wiki/FAQ) | 翻译范围、性能、误译处理、开关说明 |
+| [Dictionary-Contribution](https://github.com/sutchan/GitHub_Chinese/wiki/Dictionary-Contribution) | 词典结构、归属规则、加词流程与校验命令 |
+| [仓库 README](https://github.com/sutchan/GitHub_Chinese#readme) | 功能总览、工作原理、项目结构、开发命令 |
+| [Releases](https://github.com/sutchan/GitHub_Chinese/releases) | 版本记录与安装包 |
+| [Issues](https://github.com/sutchan/GitHub_Chinese/issues) | 问题反馈与功能建议 |
 
 ## 项目事实
 
