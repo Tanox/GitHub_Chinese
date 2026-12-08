@@ -16,6 +16,12 @@ const MAX_KEY_LENGTH_FOR_CASE_VARIANTS = 100; // 生成大小写变体的最大�
  */
 const MAX_PARTIAL_MATCH_TEXT_LENGTH = 120;
 
+/**
+ * 形如 owner/repo 的标识符（仓库全名、分支名、组织/仓库组合）。
+ * 这类文本不做部分匹配：否则 "Tanox/OpenPNR" 会被 "Open" 命中去翻成 "Tanox/打开PNR"。
+ */
+const SLASH_IDENTIFIER_PATTERN = /^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)+$/;
+
 import { CONFIG } from '../config/index.js';
 import { mergeAllDictionaries } from '../../dictionaries/index.js';
 import { CacheManager } from '../core/cacheManager.js';
@@ -104,8 +110,10 @@ export const dictionaryManager = {
     }
 
     // 精确匹配仍无结果时，按配置启用 Trie 部分匹配（上下文由本模块注入，避免循环依赖）
+    // 但 owner/repo 形式的标识符只认整串精确匹配，避免把仓库名里的单词拆开翻
     if (
       result == null &&
+      !SLASH_IDENTIFIER_PATTERN.test(normalizedText) &&
       CONFIG.performance?.enablePartialMatch &&
       normalizedText.length <= MAX_PARTIAL_MATCH_TEXT_LENGTH
     ) {

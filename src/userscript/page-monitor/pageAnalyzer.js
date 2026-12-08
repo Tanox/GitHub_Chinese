@@ -129,6 +129,13 @@ export const pageAnalyzer = {
       }
     }
 
+    // 弹窗、下拉菜单与命令面板经 Primer Portal 挂载，不在上述任何区域里：
+    // 不显式纳入的话，点开菜单后的新文案即便触发翻译也只会在关键区域里打转
+    const portalRoot = document.getElementById('__primerPortalRoot__');
+    if (portalRoot && portalRoot.childElementCount > 0) {
+      elements.push(portalRoot);
+    }
+
     if (elements.length === 0) {
       const genericSelectors = ['#js-pjax-container', '.application-main', 'main', 'body'];
       for (const selector of genericSelectors) {

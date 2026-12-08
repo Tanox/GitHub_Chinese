@@ -61,6 +61,15 @@ export const navDictionary = {
   Explore: '探索',
   Marketplace: '应用市场',
 
+  // ===== 全局导航面板（汉堡菜单） =====
+  Home: '首页',
+  Feed: '动态',
+  'All issues': '全部问题',
+  'All pull requests': '全部拉取请求',
+  'All repositories': '全部仓库',
+  'Top repositories': '常用仓库',
+  'Show more': '显示更多',
+
   // ===== 搜索 =====
   'Search or jump to...': '搜索或跳转到...',
   Search: '搜索',
