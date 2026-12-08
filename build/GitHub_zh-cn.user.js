@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Chinese 简体中文
 // @namespace    https://github.com/sutchan/GitHub_Chinese
-// @version      1.16.1
+// @version      1.16.2
 // @description  GitHub页面自动翻译为中文
 // @author       Sut
 // @match        https://github.com/*
@@ -27,7 +27,7 @@
 /**
  * 版本信息模块
  * @file src\userscript\version.js
- * @version 1.16.1
+ * @version 1.16.2
  * @date 2026-12-08
  * @author Sut
  * @description 统一管理 GitHub Chinese 简体中文的版本信息
@@ -38,7 +38,7 @@
  * @type {string}
  * @description 这是项目的单一版本源，所有其他版本号引用都应从此处获取
  */
-const VERSION = '1.16.1';
+const VERSION = '1.16.2';
 
 /**
  * 当前发版日期（YYYY-MM-DD）
@@ -824,11 +824,21 @@ const repoDictionary = {
   // ===== 仓库页面 =====
   Code: '代码',
   Discussions: '讨论',
-  Actions: 'Actions',
+  Actions: '操作',
+  Agents: '智能体',
   Wiki: '维基',
   Security: '安全',
+  'Security and quality': '安全与质量',
   Insights: '洞察',
   Projects: '项目',
+
+  // ===== 许可证串（仓库页右侧栏 About 与 Code 页底部；MIT 写法由 nav 分册的 `MIT License` 覆盖）=====
+  'Apache-2.0 license': 'Apache-2.0 许可证',
+  'GPL-2.0 license': 'GPL-2.0 许可证',
+  'GPL-3.0 license': 'GPL-3.0 许可证',
+  'AGPL-3.0 license': 'AGPL-3.0 许可证',
+  'BSD-3-Clause license': 'BSD-3-Clause 许可证',
+  'MPL-2.0 license': 'MPL-2.0 许可证',
 
   // ===== 仓库操作 =====
   'Use this template': '使用此模板',

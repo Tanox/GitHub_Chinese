@@ -1,4 +1,16 @@
 # Changelog
+## [1.16.2] - 2026-12-08
+
+### Fixed（仓库页顶部菜单与许可证串漏翻）
+- `Actions` 词条被写成自映射 `Actions: 'Actions'`，等于没翻，仓库页标签一直显示英文；改为「操作」。
+- `Agents`（GitHub 新增的 Copilot 智能体入口）无词条，补「智能体」。
+- `Security and quality` 无整串词条，被 Trie 部分匹配拆成「安全 and quality」；补整串「安全与质量」，整串精确命中优先于逐词拆分。
+- 许可证串含连字符会被标识符保护挡住部分匹配，`GPL-2.0 license` 等一直英文；逐条补整串：`Apache-2.0 license`、`GPL-2.0 license`、`GPL-3.0 license`、`AGPL-3.0 license`、`BSD-3-Clause license`、`MPL-2.0 license`。`MIT license` 由既有的 `MIT License` 词条经大小写不敏感查询覆盖，不再重复登记。
+
+### Verified（登录态仓库页实测）
+- 注入 1.16.2 产物后顶部菜单实测：代码 / 问题 / 拉取请求 / 智能体 / 操作 / 项目 / 维基 / 安全与质量 / 洞察 / 设置，次级标签行为准则 / 贡献指南 / GPL-2.0 许可证 / 安全 全部中文；`README` 按惯例保留原文。
+- 208 单测、词典 608 唯一键、行数门禁、翻译抽样、Prettier、ESLint 通过；产物 232.41 KB。
+
 ## [1.16.1] - 2026-12-08
 
 ### Fixed（全功能审查发现的回归与漏翻）
