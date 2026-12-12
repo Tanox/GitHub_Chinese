@@ -65,7 +65,7 @@ table.terms {
   font-size: .65rem;
   font-weight: 700;
   background: var(--brand-soft);
-  color: var(--brand-strong);
+  color: var(--brand-ink);
   border: 1px solid rgba(46, 164, 79, .2);
 }
 
@@ -87,6 +87,6 @@ table.terms {
 
 .badge.translated {
   background: var(--brand-soft);
-  color: var(--brand-strong);
+  color: var(--brand-ink);
   border-color: rgba(46, 164, 79, .2);
 }

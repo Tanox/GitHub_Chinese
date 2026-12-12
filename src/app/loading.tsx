@@ -7,7 +7,7 @@
 
 export default function Loading() {
   return (
-    <div id='loading-root' className='content-inner'>
+    <main id='loading-root' className='content-inner'>
       <div className='card'>
         <div className='card-head'>
           <h2 className='card-title'>加载中…</h2>
@@ -18,11 +18,11 @@ export default function Loading() {
           aria-label='加载中'
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={100}
+          aria-valuetext='加载中'
         >
           <div className='progress-fill' style={{ width: '100%' }}></div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -92,3 +92,29 @@ test('diffDictionaries 计算新增/删除/变更', () => {
   assert.deepEqual(d.removed, [{ term: 'x', translation: '9' }]);
   assert.deepEqual(d.changed, [{ term: 'b', prev: '2', curr: 'y' }]);
 });
+
+test('原型键加固：__proto__ 词条不被 setter 吞掉，对外仍返回普通对象', () => {
+  // 注意：对象字面量 { __proto__: 'x' } 会改写原型，必须用 JSON 解析构造自带 __proto__ 键的输入
+  const flat = JSON.parse('{"__proto__":"原型词条","normal":"普通词条"}');
+
+  const parsed = parseImportedDictionary(JSON.stringify(flat));
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.count, 2, '两个词条都应被解析，__proto__ 不得静默丢失');
+  assert.equal(Object.prototype.hasOwnProperty.call(parsed.data, '__proto__'), true);
+  assert.equal(parsed.data['__proto__'], '原型词条');
+
+  const patch = buildDictionaryPatch({}, flat);
+  assert.equal(Object.prototype.hasOwnProperty.call(patch.added, '__proto__'), true);
+  assert.equal(patch.added['__proto__'], '原型词条');
+
+  // 直接构造带 __proto__ 键的补丁，单独验证 applyPatch 的合并目标安全
+  const directPatch = { added: JSON.parse('{"__proto__":"补丁词条"}'), updated: {} };
+  const applied = applyPatch({}, directPatch);
+  assert.equal(Object.prototype.hasOwnProperty.call(applied, '__proto__'), true);
+  assert.equal(applied['__proto__'], '补丁词条');
+
+  // 返回值原型保持普通对象，既有行为不变
+  for (const obj of [parsed.data, patch.added, patch.updated, applied]) {
+    assert.equal(Object.getPrototypeOf(obj), Object.prototype);
+  }
+});

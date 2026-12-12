@@ -109,19 +109,27 @@ export async function waitForHydration(
 /**
  * 滚动触发懒加载，结束后回到顶部（T13）
  * @param {import('puppeteer-core').Page} page - puppeteer 页面对象
- * @param {{ steps?: number }} [options] - 滚动步数
+ * @param {{ steps?: number, pauseMs?: number }} [options] - 滚动步数与每步停顿
  */
-export async function autoScroll(page, { steps = SCROLL_STEPS } = {}) {
-  await page.evaluate(async (scrollSteps) => {
-    const height = document.body.scrollHeight;
-    for (let i = 1; i <= scrollSteps; i += 1) {
-      window.scrollTo(0, (height * i) / scrollSteps);
-      await new Promise((resolve) => {
-        setTimeout(resolve, SCROLL_PAUSE_MS);
-      });
-    }
-    window.scrollTo(0, 0);
-  }, steps);
+export async function autoScroll(page, { steps = SCROLL_STEPS, pauseMs = SCROLL_PAUSE_MS } = {}) {
+  // 修复：page.evaluate 的回调会被序列化到浏览器上下文执行，无法访问 Node 侧模块常量。
+  // 原先回调内直接引用 SCROLL_PAUSE_MS 会抛 ReferenceError，使每个 URL 在 scroll 阶段
+  // 落入 collectBatch 的 catch 被记为 FETCH_FAILED，导致整批采集拿不到任何文本。
+  // 与 extractPageText（T26 同类修复）一致：所有依赖值一律通过参数显式传入。
+  await page.evaluate(
+    async (scrollSteps, scrollPauseMs) => {
+      const height = document.body.scrollHeight;
+      for (let i = 1; i <= scrollSteps; i += 1) {
+        window.scrollTo(0, (height * i) / scrollSteps);
+        await new Promise((resolve) => {
+          setTimeout(resolve, scrollPauseMs);
+        });
+      }
+      window.scrollTo(0, 0);
+    },
+    steps,
+    pauseMs,
+  );
 }
 
 /** HTTP 429 限流状态码（退避触发条件） */

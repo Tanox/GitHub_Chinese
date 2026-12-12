@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Chinese 简体中文
 // @namespace    https://github.com/sutchan/GitHub_Chinese
-// @version      1.17.0
+// @version      1.17.1
 // @description  GitHub页面自动翻译为中文
 // @author       Sut
 // @match        https://github.com/*
@@ -27,8 +27,8 @@
 /**
  * 版本信息模块
  * @file src\userscript\version.js
- * @version 1.17.0
- * @date 2026-12-08
+ * @version 1.17.1
+ * @date 2026-12-09
  * @author Sut
  * @description 统一管理 GitHub Chinese 简体中文的版本信息
  */
@@ -38,14 +38,14 @@
  * @type {string}
  * @description 这是项目的单一版本源，所有其他版本号引用都应从此处获取
  */
-const VERSION = '1.17.0';
+const VERSION = '1.17.1';
 
 /**
  * 当前发版日期（YYYY-MM-DD）
  * @type {string}
  * @description 用户脚本元数据与文档使用；工作台页脚改由构建流程注入 build 编号展示。
  */
-const BUILD_DATE = '2026-12-08';
+const BUILD_DATE = '2026-12-09';
 
 /**
  * 性能相关配置
@@ -840,8 +840,30 @@ const repoDictionary = {
   'BSD-3-Clause license': 'BSD-3-Clause 许可证',
   'MPL-2.0 license': 'MPL-2.0 许可证',
 
+  // ===== 仓库设置侧栏 =====
+  General: '常规',
+  Collaborators: '协作者',
+  Moderation: '审核',
+  Rulesets: '规则集',
+  Branches: '分支',
+  Tags: '标签',
+  Webhooks: 'Webhook',
+  Planning: '规划',
+  Environments: '环境',
+  Pages: 'Pages',
+  'Advanced Security': '高级安全',
+  'Deploy keys': '部署密钥',
+  'Secrets and variables': '密钥和变量',
+  'GitHub Apps': 'GitHub 应用',
+
   // ===== 仓库操作 =====
   'Use this template': '使用此模板',
+  Rename: '重命名',
+  'Template repository': '模板仓库',
+  Releases: '发行版本',
+  'Enable release immutability': '启用发行版本不可变',
+  'Social preview': '社交预览',
+  'Download template': '下载模板',
   'Generate new repository': '生成新仓库',
   'Use this template to create a new repository': '使用此模板创建新仓库',
   'Include all branches': '包含所有分支',
@@ -2376,7 +2398,9 @@ const dictionaryManager = {
 
       Object.keys(newDictionary).forEach((key) => {
         const value = newDictionary[key];
-        if (value && !value.startsWith('待翻译: ')) {
+        // 与 init() 的同类守卫保持一致：外部注入的数字/对象等非字符串值会让 startsWith
+        // 抛错，被外层 catch 静默吞掉后，本次更新剩余词条既进不了哈希表也进不了 Trie。
+        if (typeof value === 'string' && value && !value.startsWith('待翻译: ')) {
           this.dictionaryHash.set(key, value);
           if (key.length <= MAX_KEY_LENGTH_FOR_CASE_VARIANTS) {
             this.dictionaryHash.set(key.toLowerCase(), value);
@@ -2746,7 +2770,7 @@ class VirtualDomManager {
    */
   // eslint-disable-next-line class-methods-use-this -- 状态来自模块级单一事实源，无需实例状态
   get isPageUnloading() {
-    return isPageUnloadingNow();
+    return isPageUnloading();
   }
 
   /**
@@ -4336,7 +4360,7 @@ function startCacheCleanupTimer(translationCore) {
 const translationCore = {
   /** 页面是否正在卸载（只读，单一来源为 core/pageLifecycle） */
   get isPageUnloading() {
-    return isPageUnloadingNow();
+    return isPageUnloading();
   },
   cacheCleanupTimer: null,
   unloadHandler: null,
@@ -6493,7 +6517,7 @@ const pageMonitorState = {
 
   /** 页面是否正在卸载（只读，单一来源为 core/pageLifecycle） */
   get isPageUnloading() {
-    return isPageUnloadingNow();
+    return isPageUnloading();
   },
 
   startCacheCleanupTimer() {
@@ -6735,6 +6759,7 @@ const domObserverConfig = {
 
     if (!CONFIG.performance?.ignoreCharacterDataMutations) {
       baseConfig.characterData = true;
+      baseConfig.characterDataOldValue = true;
     }
 
     const complexPages = ['wiki', 'issues', 'pullRequests', 'markdown'];
@@ -7160,6 +7185,10 @@ function isElementIgnored(target, elementCheckCache, pageMode) {
  * @returns {boolean} 是否重要
  */
 function isElementImportant(target, elementCheckCache, pageMode) {
+  if (target.nodeType !== Node.ELEMENT_NODE) {
+    return false;
+  }
+
   if (pageMode && pageAnalyzer.shouldSkipElementByPageMode(target, pageMode)) {
     return false;
   }
@@ -7356,7 +7385,7 @@ function calculateMutationWeights(mutation, pageMode, elementCheckCaches) {
     }
 
     if (mutation.type === 'attributes') {
-      const importantAttributes = ['id', 'class', 'href', 'title'];
+      const importantAttributes = CONFIG.performance?.importantAttributes || ['title'];
       if (importantAttributes.includes(mutation.attributeName)) {
         importantChanges++;
         if (importantChanges >= 3) {
@@ -7479,9 +7508,10 @@ function shouldTriggerTranslation(mutations, inputPageMode) {
 }
 
 function detectImportantChanges(mutations, pageMode) {
+  const importantCache = new WeakMap();
   for (const mutation of mutations) {
     if (mutation.target && mutation.target.nodeType === Node.ELEMENT_NODE) {
-      if (isElementImportant(mutation.target, [], new WeakMap(), pageMode)) {
+      if (isElementImportant(mutation.target, importantCache, pageMode)) {
         return true;
       }
     }

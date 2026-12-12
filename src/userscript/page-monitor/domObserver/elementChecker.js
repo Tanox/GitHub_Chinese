@@ -65,6 +65,10 @@ export function isElementIgnored(target, elementCheckCache, pageMode) {
  * @returns {boolean} 是否重要
  */
 export function isElementImportant(target, elementCheckCache, pageMode) {
+  if (target.nodeType !== Node.ELEMENT_NODE) {
+    return false;
+  }
+
   if (pageMode && pageAnalyzer.shouldSkipElementByPageMode(target, pageMode)) {
     return false;
   }

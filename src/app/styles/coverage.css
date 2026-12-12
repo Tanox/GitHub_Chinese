@@ -33,7 +33,7 @@
 .file-rate {
   font-family: var(--mono);
   font-weight: 700;
-  color: var(--brand-strong);
+  color: var(--brand-ink);
 }
 
 .file-detail {
@@ -56,7 +56,7 @@
 .conflict-value {
   font-family: var(--mono);
   font-size: .72rem;
-  color: var(--brand-strong);
+  color: var(--brand-ink);
   background: var(--brand-soft);
   border: 1px solid var(--border-soft);
   border-radius: 999px;

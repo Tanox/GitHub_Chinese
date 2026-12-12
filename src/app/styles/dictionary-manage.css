@@ -173,13 +173,15 @@
 }
 
 @media (max-width: 640px) {
-  .dict-thead,
+  /* 窄屏不再隐藏中文值（译文是词库管理的核心信息），改为在键下方换行展示 */
+  .dict-thead, .dict-tr { grid-template-columns: 44px 1fr 44px; }
+  .dict-thead .c-val { display: none; } /* 表头省略值列标题，避免多占一行 */
   .dict-tr {
-    grid-template-columns: 48px 1fr 48px;
+    grid-template-areas: 'sel key rev' 'sel val rev';
+    row-gap: .2rem;
   }
-
-  .dict-thead .c-val,
-  .dict-tr .c-val {
-    display: none;
-  }
+  .dict-tr .c-sel { grid-area: sel; align-self: start; }
+  .dict-tr .c-key { grid-area: key; }
+  .dict-tr .c-val { grid-area: val; color: var(--muted); } /* 弱化颜色，但仍可被朗读 */
+  .dict-tr .c-rev { grid-area: rev; align-self: start; }
 }

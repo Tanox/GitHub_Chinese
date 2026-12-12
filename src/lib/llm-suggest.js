@@ -33,8 +33,10 @@ export async function llmSuggest(term, opts = {}) {
 
   const endpoint = opts.endpoint ?? process.env.GHZH_LLM_ENDPOINT ?? DEFAULT_ENDPOINT;
   const model = opts.model ?? process.env.GHZH_LLM_MODEL ?? DEFAULT_MODEL;
-  const timeoutMs =
-    opts.timeoutMs ?? (Number(process.env.GHZH_LLM_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS);
+  // 与 api-guard 的 positiveInt 一致做正值校验：负数/NaN/Infinity 会让 AbortSignal.timeout
+  // 抛 RangeError 并被下方 catch 吞成 null，造成「配了密钥却始终无建议」的静默失效。
+  const rawTimeout = opts.timeoutMs ?? Number(process.env.GHZH_LLM_TIMEOUT_MS);
+  const timeoutMs = Number.isFinite(rawTimeout) && rawTimeout > 0 ? rawTimeout : DEFAULT_TIMEOUT_MS;
 
   try {
     const resp = await fetch(endpoint, {

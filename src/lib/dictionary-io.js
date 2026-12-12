@@ -68,23 +68,25 @@ export function parseImportedDictionary(text) {
   } catch {
     return { ok: false, error: 'JSON 解析失败' };
   }
-  const out = {};
+  // 防御原型键：普通对象 {} 写入 k === '__proto__' 时会被 Object.prototype 的 setter
+  // 吞掉，词条静默丢失。用无原型对象承载，返回时展开为普通对象以保持对外行为不变。
+  const safe = Object.create(null);
   if (Array.isArray(parsed)) {
     for (const item of parsed) {
       if (item && typeof item === 'object' && 'key' in item && 'value' in item) {
-        out[String(item.key)] = String(item.value);
+        safe[String(item.key)] = String(item.value);
       }
     }
   } else if (parsed && typeof parsed === 'object') {
     for (const k of Object.keys(parsed)) {
-      out[k] = String(parsed[k]);
+      safe[k] = String(parsed[k]);
     }
   } else {
     return { ok: false, error: '不支持的词典格式' };
   }
-  const count = Object.keys(out).length;
+  const count = Object.keys(safe).length;
   if (count === 0) return { ok: false, error: '未解析到任何词条' };
-  return { ok: true, data: out, count };
+  return { ok: true, data: { ...safe }, count };
 }
 
 /**
@@ -94,17 +96,20 @@ export function parseImportedDictionary(text) {
  * @returns {{ added: Record<string, string>, updated: Record<string, string> }}
  */
 export function buildDictionaryPatch(base, incoming) {
-  const patch = { added: {}, updated: {} };
+  // 防御原型键：added/updated 均以无原型对象累加，避免 '__proto__' 词条被 setter 吞掉；
+  // 返回时展开为普通对象，保持对外返回值原型不变。
+  const added = Object.create(null);
+  const updated = Object.create(null);
   const b = base || {};
   const i = incoming || {};
   for (const [k, v] of Object.entries(i)) {
     if (Object.prototype.hasOwnProperty.call(b, k)) {
-      if (b[k] !== v) patch.updated[k] = v;
+      if (b[k] !== v) updated[k] = v;
     } else {
-      patch.added[k] = v;
+      added[k] = v;
     }
   }
-  return patch;
+  return { added: { ...added }, updated: { ...updated } };
 }
 
 /**
@@ -114,10 +119,12 @@ export function buildDictionaryPatch(base, incoming) {
  * @returns {Record<string, string>}
  */
 export function applyPatch(base, patch) {
-  const next = { ...(base || {}) };
+  // 防御原型键：以无原型对象作为合并目标，避免补丁里的 '__proto__' 词条被 setter 吞掉；
+  // 返回时展开为普通对象，保持对外返回值原型与不可变性不变。
+  const next = Object.assign(Object.create(null), base || {});
   for (const [k, v] of Object.entries(patch.added || {})) next[k] = v;
   for (const [k, v] of Object.entries(patch.updated || {})) next[k] = v;
-  return next;
+  return { ...next };
 }
 
 /**

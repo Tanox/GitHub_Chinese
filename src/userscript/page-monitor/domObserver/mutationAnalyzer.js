@@ -107,7 +107,7 @@ export function calculateMutationWeights(mutation, pageMode, elementCheckCaches)
     }
 
     if (mutation.type === 'attributes') {
-      const importantAttributes = ['id', 'class', 'href', 'title'];
+      const importantAttributes = CONFIG.performance?.importantAttributes || ['title'];
       if (importantAttributes.includes(mutation.attributeName)) {
         importantChanges++;
         if (importantChanges >= 3) {

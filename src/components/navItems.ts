@@ -25,5 +25,12 @@ export const NAV_ITEMS: NavItem[] = [
 /** 页眉顶栏导航（包含全部 5 个项目板块） */
 export const HEADER_NAV_ITEMS = NAV_ITEMS;
 
-/** 页脚导航（如果为空，可作为灵活扩展项） */
-export const FOOTER_NAV_ITEMS: NavItem[] = [];
+/**
+ * 页脚导航：长页面滚动到底部后提供高频入口，与顶栏共用同一份 NavItem 定义，避免标签/路径漂移。
+ * 只精选 3 项，避免页脚与顶栏 5 项完全重复造成视觉噪音。
+ */
+export const FOOTER_NAV_ITEMS: NavItem[] = [
+  NAV_ITEMS[1], // 项目概览
+  NAV_ITEMS[2], // 覆盖率
+  NAV_ITEMS[4], // 词库管理
+];

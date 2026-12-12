@@ -9,7 +9,7 @@ import Link from 'next/link';
 
 export default function NotFound() {
   return (
-    <div id='not-found-root' className='content-inner'>
+    <main id='not-found-root' className='content-inner'>
       <section className='card'>
         <h2 className='section-title'>页面不存在</h2>
         <p className='section-desc'>你访问的页面可能已被移动或删除。</p>
@@ -19,6 +19,6 @@ export default function NotFound() {
           </Link>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

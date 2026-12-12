@@ -16,6 +16,8 @@
   --brand: #2ea44f;
   --brand-strong: #2c974b;
   --brand-soft: #dafbe1;
+  /* 无障碍：品牌绿上承载文字时使用的深色，白字 5.08:1 / 浅绿底 4.56:1，均达 WCAG AA */
+  --brand-ink: #1a7f37;
   --rail: #1c2128;
   --rail-2: #21262d;
   --rail-ink: #e6edf3;

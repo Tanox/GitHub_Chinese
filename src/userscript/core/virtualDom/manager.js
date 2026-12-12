@@ -5,7 +5,7 @@
  * @description 节点创建/查询与翻译状态判定；清理策略与生命周期钩子拆分到同目录子模块
  */
 import { CONFIG } from '../../config/index.js';
-import { isPageUnloading as isPageUnloadingNow } from '../pageLifecycle.js';
+import { isPageUnloading } from '../pageLifecycle.js';
 import { CLEANUP_INTERVAL_MS, MAX_NODES_DEFAULT } from './constants.js';
 import { collectStaleNodeIds, removeNodes } from './cleanup.js';
 import { getOrCreateNode } from './nodes.js';
@@ -30,7 +30,7 @@ export class VirtualDomManager {
    */
   // eslint-disable-next-line class-methods-use-this -- 状态来自模块级单一事实源，无需实例状态
   get isPageUnloading() {
-    return isPageUnloadingNow();
+    return isPageUnloading();
   }
 
   /**

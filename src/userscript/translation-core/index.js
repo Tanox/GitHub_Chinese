@@ -4,7 +4,7 @@
  */
 import { CONFIG } from '../config/index.js';
 import { ErrorHandler } from '../core/errorHandler/index.js';
-import { isPageUnloading as isPageUnloadingNow } from '../core/pageLifecycle.js';
+import { isPageUnloading } from '../core/pageLifecycle.js';
 import { pageModeDetector } from '../core/pageModeDetector.js';
 import { dictionaryManager } from './dictionaryManager.js';
 import { elementTranslator } from './elementTranslator/index.js';
@@ -16,7 +16,7 @@ import { setupPageUnloadHandler, startCacheCleanupTimer } from './lifecycle.js';
 export const translationCore = {
   /** 页面是否正在卸载（只读，单一来源为 core/pageLifecycle） */
   get isPageUnloading() {
-    return isPageUnloadingNow();
+    return isPageUnloading();
   },
   cacheCleanupTimer: null,
   unloadHandler: null,

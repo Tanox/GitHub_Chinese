@@ -19,6 +19,8 @@
 import express from 'express';
 import { collectFromUrls, processRawData } from '../../src/lib/collector-core.js';
 import { closeBrowserPool } from '../../src/lib/browser-pool.js';
+import { MAX_COLLECT_URLS } from '../../src/lib/request-body/index.js';
+import { CollectErrorCode } from '../../src/lib/collect-codes.js';
 import { logger } from '../../src/utils/logger.js';
 import { createTokenAuth } from './auth.js';
 
@@ -106,7 +108,20 @@ app.post(
       Array.isArray(req.body?.cookies) && req.body.cookies.length > 0
         ? req.body.cookies
         : envCookies;
-    return collectFromUrls(Array.isArray(req.body?.urls) ? req.body.urls : [], { signal, cookies });
+    const urls = Array.isArray(req.body?.urls) ? req.body.urls : [];
+    // 与 Next 路由 extractUrls 的 T27 上限对齐：直连本服务也要受同一约束。
+    // collector-core 虽然后置校验，但会先逐条 guardUrl 并产出大量 error 事件；
+    // 入口前置拦截可避免超量请求放大 CPU 与 SSE 输出，且错误仍走 SSE error 契约。
+    if (urls.length > MAX_COLLECT_URLS) {
+      return (async function* () {
+        yield {
+          type: 'error',
+          message: `单次最多抓取 ${MAX_COLLECT_URLS} 个 URL，已收到 ${urls.length} 个`,
+          code: CollectErrorCode.INPUT_INVALID,
+        };
+      })();
+    }
+    return collectFromUrls(urls, { signal, cookies });
   }),
 );
 

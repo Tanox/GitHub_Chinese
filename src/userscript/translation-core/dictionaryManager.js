@@ -170,7 +170,9 @@ export const dictionaryManager = {
 
       Object.keys(newDictionary).forEach((key) => {
         const value = newDictionary[key];
-        if (value && !value.startsWith('待翻译: ')) {
+        // 与 init() 的同类守卫保持一致：外部注入的数字/对象等非字符串值会让 startsWith
+        // 抛错，被外层 catch 静默吞掉后，本次更新剩余词条既进不了哈希表也进不了 Trie。
+        if (typeof value === 'string' && value && !value.startsWith('待翻译: ')) {
           this.dictionaryHash.set(key, value);
           if (key.length <= MAX_KEY_LENGTH_FOR_CASE_VARIANTS) {
             this.dictionaryHash.set(key.toLowerCase(), value);

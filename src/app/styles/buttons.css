@@ -29,14 +29,16 @@
 }
 
 .btn-primary {
-  background: var(--brand);
+  background: var(--brand-ink);
   border-color: var(--brand-strong);
   color: #fff;
   box-shadow: 0 1px 0 rgba(27, 31, 36, .1), 0 4px 14px rgba(46, 164, 79, .25);
 }
 
 .btn-primary:hover {
-  background: var(--brand-strong);
+  background: var(--brand-ink);
+  /* hover 不再降低对比度：改用阴影增强反馈，白字始终为 5.08:1 */
+  box-shadow: 0 1px 0 rgba(27, 31, 36, .1), 0 6px 18px rgba(26, 127, 55, .35);
 }
 
 .btn-copy {
@@ -44,11 +46,11 @@
   padding: .45rem .9rem;
   background: var(--brand-soft);
   border-color: rgba(46, 164, 79, .25);
-  color: var(--brand-strong);
+  color: var(--brand-ink);
 }
 
 .btn-copy.is-copied {
-  background: var(--brand);
+  background: var(--brand-ink);
   border-color: var(--brand-strong);
   color: #fff;
 }

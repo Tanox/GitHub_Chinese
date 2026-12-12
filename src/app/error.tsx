@@ -28,7 +28,7 @@ export default function Error({ error, reset }: ErrorProps) {
     : error.message;
 
   return (
-    <div className='content-inner' id='error-boundary'>
+    <main className='content-inner' id='error-boundary'>
       <section className='card'>
         <h2 className='section-title'>出错了</h2>
         <p className='section-desc'>工作台在处理请求时遇到问题，可重试恢复。</p>
@@ -41,6 +41,6 @@ export default function Error({ error, reset }: ErrorProps) {
           </button>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

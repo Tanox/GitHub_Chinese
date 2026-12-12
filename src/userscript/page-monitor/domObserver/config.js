@@ -90,6 +90,7 @@ export const domObserverConfig = {
 
     if (!CONFIG.performance?.ignoreCharacterDataMutations) {
       baseConfig.characterData = true;
+      baseConfig.characterDataOldValue = true;
     }
 
     const complexPages = ['wiki', 'issues', 'pullRequests', 'markdown'];

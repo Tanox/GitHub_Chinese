@@ -54,9 +54,10 @@ export function shouldTriggerTranslation(mutations, inputPageMode) {
 }
 
 export function detectImportantChanges(mutations, pageMode) {
+  const importantCache = new WeakMap();
   for (const mutation of mutations) {
     if (mutation.target && mutation.target.nodeType === Node.ELEMENT_NODE) {
-      if (isElementImportant(mutation.target, [], new WeakMap(), pageMode)) {
+      if (isElementImportant(mutation.target, importantCache, pageMode)) {
         return true;
       }
     }

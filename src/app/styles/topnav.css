@@ -57,6 +57,10 @@
   flex: 1;
   overflow-x: auto;
   scrollbar-width: thin;
+  /* 横向滚动容器会同时裁剪纵向溢出：留出内边距，避免键盘焦点圈与激活下划线被切掉 */
+  padding-block: .35rem;
+  /* 键盘 Tab 滚动进视野时与容器边缘留出间距，不让链接贴边 */
+  scroll-padding-inline: .5rem;
 }
 
 .topnav-link {
@@ -80,7 +84,7 @@
 
 .topnav-link.active {
   background: var(--brand-soft);
-  color: var(--brand-strong);
+  color: var(--brand-ink);
   font-weight: 700;
   box-shadow: inset 0 0 0 1px rgba(46, 164, 79, .3);
 }
