@@ -1,6 +1,6 @@
 # API 接口文档
 
-> 版本：**v1.13.36** ｜ 版本权威源：`src/userscript/version.js`
+> 版本：**v1.17.1** ｜ 版本权威源：`src/userscript/version.js`
 > 本文件是工作台与自托管采集服务 **HTTP API 契约的唯一权威正文**；机器可读契约见 [openapi.yaml](./openapi.yaml)（OpenAPI 3.1）。鉴权 / 限流的环境变量见 [development.md §1.1](./development.md)，自托管服务部署见 [collect-service.md](./collect-service.md)。
 
 ## 目录

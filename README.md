@@ -9,7 +9,7 @@
 
 ![GitHub Chinese 简体中文：GitHub 全站界面，一键汉化](docs/assets/social-preview.jpg)
 
-> 当前版本：**v1.17.0**（版本单一来源：`src/userscript/version.js`）
+> 当前版本：**v1.17.1**（版本单一来源：`src/userscript/version.js`）
 
 ## 快速事实
 
@@ -17,12 +17,12 @@
 |----|------|
 | 项目类型 | 浏览器**用户脚本**（Tampermonkey / Violentmonkey / Greasemonkey） |
 | 解决的问题 | GitHub 界面没有官方简体中文，英文界面阅读成本高 |
-| 翻译方式 | 内置本地词典（458 条界面词条）+ Trie 部分匹配，翻译过程**不联网** |
+| 翻译方式 | 内置本地词典（628 条界面词条）+ Trie 部分匹配，翻译过程**不联网** |
 | 覆盖范围 | `github.com` 与 `docs.github.com` 的仓库、Issues、Pull Request、设置、通知、Codespaces、Explore、Wiki、Actions、Projects 等页面 |
 | 运行时依赖 | 无。只需浏览器 + 脚本管理器 |
 | 技术栈 | JavaScript (ES Modules) + 原生 DOM；另附 Next.js 16 词典采集工作台 |
 | 许可证 | [GPL-2.0](LICENSE) |
-| 当前版本 | v1.17.0，产物为仓库内 `build/GitHub_zh-cn.user.js`（随源码同步入库） |
+| 当前版本 | v1.17.1，产物为仓库内 `build/GitHub_zh-cn.user.js`（随源码同步入库） |
 
 ## 目录
 
@@ -90,11 +90,9 @@ GitHub Chinese 简体中文换一种做法：**只翻译界面文案**，再对 
 
 想验证"只翻译界面、不动代码"：打开任意文件页，代码块与文件名保持英文，而上方分支选择器、按钮与提示文字为中文。
 
-想验证"只翻译界面、不动代码"：打开任意文件页，代码块与文件名保持英文，而上方分支选择器、按钮与提示文字为中文。
-
 ## 工作原理
 
-1. **词典查表**：`dictionaryManager` 初始化时合并 8 个分册（458 条词条），构建哈希表与 Trie；查询顺序为「精确命中 → 大小写不敏感 → 部分匹配」。
+1. **词典查表**：`dictionaryManager` 初始化时合并 8 个分册（628 条词条），构建哈希表与 Trie；查询顺序为「精确命中 → 大小写不敏感 → 部分匹配」。
 2. **元素选择**：`elementSelector` 只挑出"自身直接文本节点且可见"的元素，跳过 `markdown-body` / `blob-code` / 编辑器等内容型容器，避免把用户内容当界面文案。
 3. **正文补译**：`contentTranslator` 单独遍历 `.markdown-body` 的文本节点，跳过 `pre` / `code` / 高亮片段与链接地址，逐节点走同一份词典；已处理节点记在 `WeakSet`，DOM 更新只补新内容。
 4. **原地改写**：`elementTranslator` 直接改文本节点的 `nodeValue`，不移动、不摘除、不重排任何元素；隐藏判定用 `Element.checkVisibility()`（不支持时回退样式判定）。

@@ -1,6 +1,6 @@
 # GitHub Chinese 简体中文架构文档
 
-> 版本：**v1.13.35** ｜ 版本权威源：`src/userscript/version.js`
+> 版本：**v1.17.1** ｜ 版本权威源：`src/userscript/version.js`
 
 ## 1. 系统整体架构概述
 
@@ -137,8 +137,8 @@ GitHub Chinese 简体中文是一个浏览器用户脚本，旨在为 GitHub 提
 - 提供配置界面和用户交互功能
 
 #### 2.4.2 组件组成
-- **configUI/**：配置界面模块（`index.js` 主入口 + `store.js` 配置持久化 + `renderer.js` 面板渲染 + `bootstrap.js` 浮动按钮与菜单命令）
-  - 浮动设置按钮 (右下角固定)
+- **configUI/**：配置界面模块（`index.js` 主入口 + `store.js` 配置持久化 + `renderer.js` 面板渲染 + `bootstrap.js` 浮动按钮与菜单命令 + `dragController.js` 浮动按钮拖拽）
+  - 浮动设置按钮（右下角，可自由拖动并记忆位置，见 `dragController.js`）
   - 配置面板 (响应式设计)
   - 性能监控面板
   - 关于信息面板

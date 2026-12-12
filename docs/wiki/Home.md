@@ -21,9 +21,9 @@
 
 ## 项目事实
 
-- 当前版本：1.13.35（产物 `build/GitHub_zh-cn.user.js`，随源码入库）
+- 当前版本：1.17.1（产物 `build/GitHub_zh-cn.user.js`，随源码入库）
 - 生效域名：`github.com`、`docs.github.com`
-- 词典规模：8 个分册 / 458 条界面词条
+- 词典规模：8 个分册 / 628 条界面词条
 - 许可证：GPL-2.0
 - 技术栈：JavaScript（ES Modules）+ 原生 DOM；另附 Next.js 16 词典采集工作台
 - 翻译方式：内置词典查表，翻译过程不联网、不上传页面内容

@@ -1,6 +1,6 @@
 # 项目规范
 
-> 版本：**v1.13.35** ｜ 版本权威源：`src/userscript/version.js`
+> 版本：**v1.17.1** ｜ 版本权威源：`src/userscript/version.js` ｜ 指标快照：2026-12-09
 
 ## 项目概述
 
@@ -202,23 +202,23 @@ npm test                  # lint → lint:length → build → test:unit
 
 ### 当前版本与双链路
 
-- 当前版本 **v1.13.35**（2026-11-08）。
+- 当前版本 **v1.17.1**（2026-12-09）。
 - 双链路：① 用户脚本引擎（核心交付物 `build/GitHub_zh-cn.user.js`，Tampermonkey / Greasemonkey）；② 词典采集工作台（Next.js 16 App Router，五页 `/`、`/overview`、`/coverage`、`/dictionary`、`/dictionary/manage`）。两链路仅共享词典数据。
 
 ### 量化指标
 
-量化指标随发版由对应命令实算，**禁止手填**（最近实算：2026-12-07 用户脚本结构重构（T42）完成后；每次发版重新实算）：
+量化指标随发版由对应命令实算，**禁止手填**（最近实算：2026-12-09 审查治理；每次发版重新实算，或以 `/overview` 页服务端实时统计为准）：
 
 | 指标 | 数值 | 采集方式 |
 |------|------|---------|
-| `src/` 源码文件数 | 175 | 递归统计 `.js/.cjs/.mjs/.ts/.tsx/.css` |
-| `src/` 源码总行数 | 12982 | 同上，按非空行计数 |
-| 用户脚本源码规模 | 67 文件 / 5113 行 | `src/userscript/**/*.js`（非空行，含注释） |
-| 用户脚本纳入模块数 | 83 | `node scripts/build/build.cjs` 输出 |
+| `src/` 源码文件数 | 184 | 递归统计 `.js/.cjs/.mjs/.ts/.tsx/.css` |
+| `src/` 源码总行数 | 14370 | 同上，按非空行计数 |
+| 用户脚本源码规模 | 75 文件 / 6126 行 | `src/userscript/**/*.js`（非空行，含注释） |
+| 用户脚本纳入模块数 | 91 | `node scripts/build/build.cjs` 输出 |
 | 用户脚本孤立模块数 | 2（`utils/logger.js`、`utils/tools/dictionaryStats.js`，均为工作台侧活代码） | 同上 |
 | 构建期循环引用 | 0 | 同上 |
-| 用户脚本产物大小 | 192.88 KB（build.cjs 输出） | `build/GitHub_zh-cn.user.js` |
-| 翻译词典词条数 | 458 | `mergeAllDictionaries()` 合并计数（`npm run lint:dict`） |
+| 用户脚本产物大小 | 239.51 KB（build.cjs 输出） | `build/GitHub_zh-cn.user.js` |
+| 翻译词典词条数 | 628 | `mergeAllDictionaries()` 合并计数（`npm run lint:dict`） |
 | 词典分册数 | 8（nav / repo / pr / issue / miscOrganization / miscMarketing / miscActions / explore） | `src/dictionaries/registry.js` |
 | 词典跨分册重复键 | 0 | `npm run lint:dict` |
 | 翻译抽样回归 | 18 条通过 | `npm run lint:i18n` |
@@ -228,13 +228,13 @@ npm test                  # lint → lint:length → build → test:unit
 | 代码检查 | 0 error / 0 warning | `npm run lint` |
 | 类型检查 | 通过（strict 模式，0 错误） | `npm run typecheck` |
 | 产物校验 | 通过（build.cjs 生成成功，vm 编译校验通过） | `npm run build:userscript` |
-| 单元测试 | 186 用例全部通过（含 a11y 自动化） | `node --test` |
+| 单元测试 | 221 用例全部通过（221 通过 / 0 跳过，含 a11y 自动化） | `node --test` |
 | 超长代码文件（>200 行） | 0（含 CSS，行数门禁覆盖 js/cjs/mjs/ts/tsx/css） | `npm run lint:length` |
 | Next 构建 | 通过（同上一次全流水线绿灯） | `npm run build:web` |
 
 > 工作台「项目概览」页（`/overview`）已把多数指标改为服务端实时统计，不再依赖本文档的手工数字。
 
-> ✅ 上述「类型检查」「单元测试」「Next 构建」指标已全部转绿（以 v1.13.30 为准）；早期版本记录的 4 个 TS 错误与 lint error 已在后续迭代中修复，量化数字以 `/overview` 页服务端实时统计与门禁实跑结果为准。
+> ✅ 上述「类型检查」「单元测试」「Next 构建」指标已全部转绿（以 v1.17.1 实跑为准）；早期版本记录的 4 个 TS 错误与 lint error 已在后续迭代中修复，量化数字以 `/overview` 页服务端实时统计与门禁实跑结果为准。
 
 ### 已完成能力
 
@@ -377,13 +377,22 @@ npm test                  # lint → lint:length → build → test:unit
 - **Feat（词典助手页 + 持久化）**：新增 `GET /api/dictionary/suggest` 接口与「词典助手」页（`/dictionary`，`DictionaryHelper` 客户端岛），支持输入词条获取建议、采纳后存 `localStorage` 待入库并导出 JSON；导航新增「词典助手」项；新页面纳入 a11y 走查。
 - 单元测试 `tests/translation-suggest.test.mjs` 覆盖引擎（10 用例）；全量单测 73 用例（72 通过 / 1 跳过 / 0 失败）。
 
+## 4.15 v1.17.1 · 审查治理（代码审查 / 文档校准 / 设计改进）
+
+前后端并行审查 + 低风险改进的一轮治理，详见 [CHANGELOG.md](../CHANGELOG.md) v1.17.1 与 `docs/tasks-done.md`。
+
+- **审查发现**：后端 11 项、前端 14 项（按严重 / 中等 / 建议分级），覆盖采集内核安全边界、翻译引擎健壮性、可访问性对比度、响应式与语义地标等。
+- **已修复的高价值项**：`page-navigation.js` autoScroll 序列化闭包导致整批采集 0 文本的严重 bug、词库管理页窄屏译文不可见、预览表空状态误导、品牌绿对比度低于 WCAG AA 等。
+- **文档校准**：全量文档头版本行对齐 v1.17.1；量化指标实算刷新（184 文件 / 14370 行 / 608 词条 / 216 用例 / 238.72 KB 产物 / 91 模块）；清除 README 重复段落与 wiki 过时数字；补全浮动按钮拖拽与页脚导航描述。
+- **保留为后续建议**：api-guard 分布式限流 / 受信任 IP 分桶、SSRF DNS rebinding 防护、原型 ARIA tabs 键盘导航、userscript 生命周期拆分（均需架构决策或较大改动面）。
+
 ## 版本与文档同步清单
 
 发版同步的唯一权威清单见 [development.md §8](./development.md)（含单一版本源、`package.json` / `package-lock.json`、文档与原型展示位、CHANGELOG、按文件惰性更新的头注释与产物重建）。
 
 ## 路线图（Roadmap）
 
-> 当前采集链路（v1.12.6）已具备「粘贴/批量 URL → Headless 抓取 → 词典匹配 → 报告/趋势」主干能力，其中 **T12 提取精准化、T13 SPA/动态适配、T14 单页鲁棒性、T15 并发限流已落地**（详见本文「迭代记录」）；**T26（`extractPageText` 经 `page.evaluate` 序列化丢失辅助、整批提取 0 文本回归）已在 v1.10.2 修复**；**覆盖率度量（T17）+ 覆盖率/缺口看板（T22）已交付**；T19–T25 数据层（审阅/合并/历史/导入导出/搜索批量）已就绪，T21 的 UI 接入与 localStorage 持久化已由 v1.12.6「词典助手」页交付；剩 T19–T25 其余工作台 UI 接入，以及 T18 采集源扩展。
+> 当前采集链路（v1.17.1）已具备「粘贴/批量 URL → Headless 抓取 → 词典匹配 → 报告/趋势」主干能力，其中 **T12 提取精准化、T13 SPA/动态适配、T14 单页鲁棒性、T15 并发限流已落地**（详见本文「迭代记录」）；**T26（`extractPageText` 经 `page.evaluate` 序列化丢失辅助、整批提取 0 文本回归）已在 v1.10.2 修复**，同源的 `autoScroll` 序列化闭包问题已在 v1.17.1 修复并补回归测试；**覆盖率度量（T17）+ 覆盖率/缺口看板（T22）已交付**；T19–T25 数据层（审阅/合并/历史/导入导出/搜索批量）已就绪，T21 的 UI 接入与 localStorage 持久化已由 v1.12.6「词典助手」页交付；剩 T18 采集源扩展，以及本轮审查中需架构决策的限流 / SSRF 加固项。
 >
 > **活动任务以 [docs/tasks.md](./tasks.md) 为唯一清单（含 P1–P3 优先级与 S/M/L 工作量标签、验收要点）；变更记录以 [CHANGELOG.md](../CHANGELOG.md) 为唯一归处。**
 
@@ -401,7 +410,7 @@ npm test                  # lint → lint:length → build → test:unit
 |------|------|
 | **项目名称** | GitHub Chinese 简体中文 |
 | **仓库** | https://github.com/sutchan/GitHub_Chinese |
-| **当前版本** | 1.13.35 |
+| **当前版本** | 1.17.1 |
 | **核心语言** | JavaScript (ES6+) / TypeScript |
 | **目标平台** | 浏览器用户脚本 + Next.js 采集工作台 |
 | **默认署名** | Sut |

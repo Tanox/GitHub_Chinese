@@ -1,6 +1,6 @@
 # 项目任务清单（Task Registry）
 
-> 版本：**v1.17.0** ｜ 更新日期：2026-12-08 ｜ 单一来源：`docs/tasks.md`
+> 版本：**v1.17.1** ｜ 更新日期：2026-12-12 ｜ 单一来源：`docs/tasks.md`
 > 本文件**仅登记未完成任务**；已交付任务一律归档至 [`docs/tasks-done.md`](./tasks-done.md)（含里程碑索引与验收留痕）。
 
 ---
@@ -42,6 +42,14 @@ Wiki 已启用（`has_wiki: true`），但 `.wiki.git` 只有在网页端「Crea
 > **2026-12-08 根目录清理（T52，未发版）**：用户要求清理根目录冗余文件。用项目自带 `npm run clean:tmp` 清空 `.tmp/`（4.0 MB / 657 项，含 75 个采集工具 `mkdtemp` 残留的 `gh-i18n-ct-*` 目录、178 个 `.log`、87 个调试脚本），删除 `.next/`（66.9 MB 构建缓存）与 `.playwright-cli/`（3 个 9 月旧快照）；另把 IDE 配置目录 `/.codebuddy`、`/.workbuddy` 补进 `.gitignore` 并 `git rm --cached -r .codebuddy`（14 个 memory 文件取消跟踪，本地与历史均保留）。保留 `node_modules`、已入库的 `build/`、`data/` 与唯一的 `GitHub_Chinese.code-workspace`。清理后根目录 15 个目录 + 19 个配置文件，`git status` 干净。详见 `tasks-done.md`。
 
 > **2026-12-08 Pages 部署修复（T53，未发版）**：T52 提交后 CI `deploy-pages` 失败（`tar: ./.workbuddy: File removed before we read it`）。`.workbuddy` 是被 git 跟踪的软链（→ `.codebuddy`），取消 `.codebuddy` 跟踪后 runner 上软链悬空，`upload-pages-artifact` 的 `tar --dereference` 因此 exit 1。已 `git rm --cached .workbuddy` 并在该 job 检出后加 `rm -rf .workbuddy .codebuddy` 防御步骤。详见 `tasks-done.md`。
+
+> **2026-12-09 审查治理（T54，v1.17.1）**：用户要求「审查代码 / 更新文档 / 改进设计」三方面具体成果。前端 + 后端并行审查共识别 25 项问题，落地 12 处低风险改进——修复 autoScroll 序列化闭包导致整批采集 0 文本的严重 bug（补 3 例回归单测）、dictionaryManager 类型守卫、llm-suggest 超时值校验、collect-service 数量上限、dictionary-io 原型键加固（补 1 例）、品牌绿对比度达 WCAG AA、词库管理页窄屏译文可见、预览表空状态、三个兜底页语义地标与不确定态进度、页脚导航与顶栏滚动裁剪。文档侧全量校准版本行与实算指标。216 单测全绿、门禁全过、版本 7 槽位一致。Open 清单仍为三条平台无 API 动作（SEO-1 / SEO-2 / SEO-4），未变化。详见 `tasks-done.md` 与 `CHANGELOG.md` v1.17.1。
+
+> **2026-12-11 菜单与增量触发链路修复（T55，并入 v1.17.1）**：仓库页顶部 tab 全英文未翻。排除词典（608 键全命中）与选择器/跳过规则后，定位三处运行时崩溃：打包剥离 import 不解析 `import as` 别名致 `isPageUnloadingNow` ReferenceError（3 处改回原名导入）、observer 快捷路径数组误作 WeakMap 抛 TypeError（改复用单个 WeakMap）、Text 节点访问 classList 抛错（补 ELEMENT_NODE 守卫）；另补 `characterDataOldValue`、属性权重列表同源配置。新增 `tests/observer-trigger.test.mjs` 3 例，全量 219 单测绿，门禁与产物重建通过。受 GitHub CSP / 混合内容限制，Issues 等页未能浏览器复验；首页菜单别名修复后实测 10/10 全翻。Open 清单仍为三条平台无 API 动作，未变化。详见 `tasks-done.md` 与 `CHANGELOG.md` v1.17.1。
+
+> **2026-12-12 设置页词条补齐（T56，并入 v1.17.1）**：用户四张截图反馈汉堡菜单 / 头像下拉 / 页脚 / Settings 页全英文。词典探针核对前三类词条均已收录，漏翻主因是 T55 链路崩溃；本轮补齐 Settings 侧栏 14 项 + 正文短标题 6 项共 20 条缺失词条。jsdom 复刻菜单结构跑 `translate()`，37/38 命中（`Pages` 保留原文）；两句长说明按离线策略跳过。219 单测绿、词典 628 唯一键、门禁与产物重建通过。受内置浏览器 profile 与 CSP / 混合内容限制，未能真实页面复验。Open 清单仍为三条平台无 API 动作，未变化。详见 `tasks-done.md` 与 `CHANGELOG.md` v1.17.1。
+
+> **2026-12-12 菜单链路回归测试加固（T57，并入 v1.17.1）**：逐项复核截图 1–4 全部菜单词条覆盖，确认均已收录（`MCP registry` 由 explore 分册覆盖，`Pages` 保留原文），未新增词条；撤销一处大小写不敏感跨分册重复键。新增 `tests/menu-structure.test.mjs` 复刻 `<a><span><svg/></span><span>Issues</span></a>` 真实结构，锁定图标 span 不进候选、文本 span 命中词典、图标节点不被摘除；菜单用例增多后拆出独立文件守 200 行门禁。221 单测绿、词典 628 唯一键、长度 / i18n / 版本 7 槽位 / ESLint 通过，产物重建 239.51 KB / 91 模块。受内置浏览器 profile 与 CSP / 混合内容限制，未能真实页面复验。Open 清单仍为三条平台无 API 动作，未变化。详见 `tasks-done.md` 与 `CHANGELOG.md` v1.17.1。
 
 ---
 

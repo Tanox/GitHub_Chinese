@@ -1,4 +1,29 @@
 # Changelog
+## [1.17.1] - 2026-12-09
+
+### Fixed（代码审查发现的缺陷修复）
+- **仓库设置页侧栏与正文短词条补齐**：用户反馈 Settings 页顶部 tab、左侧设置侧栏（General / Collaborators / Moderation / Rulesets / Branches / Tags / Webhooks / Planning / Environments / Pages / Advanced Security / Deploy keys / Secrets and variables / GitHub Apps）与正文短标题（Rename / Template repository / Releases / Enable release immutability / Social preview / Download template）未翻。词典探针核对：汉堡菜单 / 头像下拉 / 页脚词条均已收录，漏翻主因是上一轮链路崩溃（见下条）；本轮补齐设置页 20 条缺失短词条。jsdom 复刻菜单结构跑翻译链路，37/38 命中（`Pages` 作为 GitHub Pages 专有名词有意保留原文）；两句长说明文案按离线词典策略跳过，不逐条收录。
+- **仓库页菜单与增量翻译触发链路崩溃（严重）**：自定义打包按行剥离 `import` 时不解析 `import { x as y }` 别名，3 个卸载状态 getter 引用未声明的 `isPageUnloadingNow`，首屏初始化在缓存预热阶段抛 `ReferenceError` 被静默吞掉，后续定时器 / getter 反复报错；改为直接导入原名 `isPageUnloading`。observer 快捷路径把数组当 WeakMap 传给 `isElementImportant`（数组无 `.has` 抛 `TypeError`），小批量变更永不触发翻译；改为复用单个 `WeakMap`。`isElementImportant` 未判节点类型，characterData 变更的 Text 节点访问 `classList` 抛错，补 `ELEMENT_NODE` 守卫。observer 配置补 `characterDataOldValue` 以读取文本旧值；属性触发权重列表与 observer filter 同源读取配置。新增 `tests/observer-trigger.test.mjs` 3 用例。
+- **菜单结构回归测试加固**：新增 `tests/menu-structure.test.mjs`，复刻汉堡菜单 / 头像下拉 / 仓库 tab 的真实 DOM 结构（`<a><span><svg/></span><span>Issues</span></a>`），锁定图标 span 不进入候选、文本 span 命中词典且图标节点不被摘除或替换；覆盖下拉菜单 `Profile` / `Pull requests` 词条命中。
+- **采集整批 0 文本（严重）**：`src/lib/page-navigation.js` 的 `autoScroll` 在 `page.evaluate` 回调里直接引用 Node 侧模块常量 `SCROLL_PAUSE_MS` / `SCROLL_STEPS`；回调被序列化进浏览器上下文后变量不存在、抛 `ReferenceError`，异常沿采集链路冒泡，使每个 URL 都被记为 `FETCH_FAILED`。改为新增 `pauseMs` 选项，两个依赖值全部经 `evaluate` 参数显式传入。新增 `tests/auto-scroll-evaluate.test.mjs`（3 用例：静态层断言回调源码不含闭包常量、行为层用 `node:vm` 隔离沙箱复现滚动、防护层反证旧写法必抛错）。
+- 词典健壮性：`translation-core/dictionaryManager.js` 的 `updateDictionary` 补 `typeof value === 'string'` 守卫（与同文件 `init()` 对齐），避免非法值被外层 `catch` 静默吞掉后整批词条丢失；`lib/llm-suggest.js` 的 `GHZH_LLM_TIMEOUT_MS` 加 `Number.isFinite && >0` 校验，非法值回退 10s，修掉"配了密钥却始终无建议"的静默失效。
+- 安全边界：`server/collect-service/index.js` 的 `/api/batch-collect` 入口补 `MAX_COLLECT_URLS=20` 前置拦截（与 Next 路由对齐），超量请求以 SSE `error`（code=3001）返回，避免先逐条 `guardUrl` 放大 CPU 与 SSE 输出；`lib/dictionary-io.js` 的 `parseImportedDictionary` / `buildDictionaryPatch` / `applyPatch` 改用 `Object.create(null)` 累加词条，防御 `__proto__` 键被原型 setter 吞掉导致词条静默丢失（返回时展开回普通对象，对外行为不变），并补 1 个回归用例。
+
+### Changed（可访问性与设计改进）
+- **对比度达标（WCAG AA）**：新增 `--brand-ink: #1a7f37` 令牌，把主按钮 / 复制按钮 / 激活导航 / 状态徽标 / 步骤徽章 / 词条徽标 / 冲突值等"绿字压浅底"前景色统一替换。白字对比度 3.21:1 → **5.08:1**，`#1a7f37` 压 `#dafbe1` 3.35:1 → **4.56:1**，均过 4.5:1；背景色、边框、图标填充保持不变。
+- **移动端译文可见**：词库管理页 ≤640px 原直接 `display:none` 隐藏中文值列，改为 `grid-template-areas` 两行布局，桌面端零影响。
+- **空状态可理解**：`PreviewTable.tsx` 词条为空时不再 `return null`，改为保留卡片骨架的空状态（0 词条徽标 + 指向「数据中心」的操作指引 + `aria-labelledby`），消除"标题在但内容空"的渲染失败误判。
+- **语义地标与进度语义**：`error.tsx` / `loading.tsx` / `not-found.tsx` 三页根元素 `div` → 语义化 `<main>`（经核查 RootLayout 无 main、Shell 的 main 只由 5 个 page 渲染，特殊文件激活时替换 page 子树，无双 main 风险）；loading 进度条去掉与「加载中」矛盾的 `aria-valuenow={100}`，改不确定态 `aria-valuetext='加载中'`。
+- **导航可用性**：`navItems.ts` 的 `FOOTER_NAV_ITEMS` 填入 3 个高频入口（项目概览 / 覆盖率 / 词库管理），激活页脚既有条件渲染；`topnav.css` 给横向滚动导航补 `padding-block` / `scroll-padding-inline`，避免焦点圈与激活下划线被 `overflow` 裁剪。
+
+### Docs（文档准确性校准）
+- 全量 17 份文档头版本行对齐 v1.17.1（原散落 v1.13.35 / 1.13.36 / 1.16.0）；`project.md` 量化指标按实算刷新（184 文件 / 14317 行 / 608 词条 / 216 用例 / 238 KB 产物），当前版本、路线图、项目信息表同步。
+- 修正过时描述：`architecture.md` 浮动按钮「右下角固定」→「可拖动并记忆位置」并补 `dragController.js`；README 与 wiki 词典数 458 → 608、删除 README 重复段落；`project.md` 补 4.15 审查治理记录；`tasks-done.md` 补本轮归档。历史版本号与审计快照按规则保留不改。
+
+### Verified（全量门禁）
+- 221 单测全绿（0 失败，基线 216 → +5：observer-trigger 3 例、menu-structure 2 例）；词典 628 唯一键；对比度经 sRGB 亮度公式复算达标；lint / lint:length / lint:dict / lint:i18n / typecheck / build:web / 版本 7 槽位一致 / 产物重建全部通过。
+- 审查另识别 25 项待办（严重 3 / 中等 6 / 建议 16），其中 api-guard 分布式限流、SSRF DNS rebinding 防护、原型 ARIA tabs 键盘导航、userscript 生命周期拆分等需架构决策或较大改动面，保留为后续建议。
+
 ## [1.17.0] - 2026-12-08
 
 ### Added（右下角入口按钮可自由拖动）

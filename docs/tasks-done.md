@@ -1,6 +1,6 @@
 # 已交付任务归档（Task Archive）
 
-> 版本：**v1.16.0** ｜ 更新日期：2026-12-08
+> 版本：**v1.17.1** ｜ 更新日期：2026-12-09
 > 本文件归档 `docs/tasks.md` 中**已交付**的任务，便于追溯。
 > 活跃任务清单见 [`docs/tasks.md`](./tasks.md)（唯一权威来源）。
 
@@ -35,6 +35,9 @@
 | T46 | 头像下拉菜单与贡献图例补漏：id 跳过规则收紧为以编号结尾（`/-\d+$/`），修掉 React useId（`_r_10_--label`）被判为技术 id 导致带编号菜单项永不翻译；词典 +26 条 | v1.14.3 |
 | T47 | 统计类动态文案翻译：7 条模板规则（贡献数 / 提交数 / 仓库数 / 日期 / 月份年份）、跨子元素整串替换并排除 sr-only 文本、链接与按钮不覆盖；词典 +4 条 | v1.15.0 |
 | T48 | 仓库列表页补漏：placeholder 属性翻译（`input` / `textarea`，标记防重写）、相对时间模板 3 条（`Updated N unit ago` / `Updated just now` / 裸相对时间）、规则表拆到 `patternRules.js`、整串词条修掉 `Starred` →「星标red」；词典 +12 条 | v1.16.0 |
+| T54 | 审查治理（前端 + 后端并行）：修复 autoScroll 序列化闭包导致整批采集 0 文本的严重 bug 并补回归测试、词典健壮性 / 超时值 / 采集数量上限 / `__proto__` 键加固、品牌绿对比度达 WCAG AA、移动端译文可见、空状态与语义地标改进、页脚导航与顶栏滚动裁剪修复；全量文档版本行与量化指标校准 | v1.17.1 |
+| T55 | 仓库页菜单与增量翻译触发链路修复：消除打包丢失 `import as` 别名导致的 `isPageUnloadingNow` ReferenceError（3 处改回原名导入）；修掉 observer 快捷路径数组误作 WeakMap、Text 节点访问 classList 两处 TypeError；补 `characterDataOldValue`，属性权重列表与观察 filter 同源；新增 observer-trigger 3 例回归 | v1.17.1 |
+| T56 | 仓库设置页侧栏与正文短词条补齐：General / Collaborators / Moderation / Rulesets / Branches / Tags / Webhooks / Planning / Environments / Pages / Advanced Security / Deploy keys / Secrets and variables / GitHub Apps 及 Rename / Template repository / Releases / Enable release immutability / Social preview / Download template 共 20 条；jsdom 复刻菜单链路 37/38 命中，`Pages` 保留原文；两句长说明按离线策略跳过 | v1.17.1 |
 
 ---
 
@@ -69,6 +72,9 @@
 - **T52（2026-12-08，清理，未发版）**：用户要求清理根目录冗余文件。盘点后按「可重建 / 临时 / 已跟踪」三类处理：① `npm run clean:tmp`（`scripts/temp-paths.cjs --clean`）清空 `.tmp/` —— 4.0 MB / 657 项，其中 178 个 `.log`、87 个调试 `.mjs`、48 个 `.txt`、75 个 `gh-i18n-ct-*` 临时工作目录（采集工具 `mkdtemp` 留下的残留，每个含 `collect-history.json` 与 `untranslated-terms.txt`）；② 删除 `.next/`（66.9 MB / 367 文件，构建缓存，`.gitignore` 已覆盖，可随时重建）；③ 删除 `.playwright-cli/`（2026-09-27 的 3 个 `page-*.yml` 快照，早已 gitignore）。同时按仓库规范把 IDE 配置目录补进 `.gitignore`（`/.codebuddy`、`/.workbuddy`），并 `git rm --cached -r .codebuddy` 取消 14 个 memory 文件（13 天记录 + `MEMORY.md`）的跟踪，本地文件与 git 历史均保留。保留项：`node_modules`（503.5 MB，依赖不可重建）、`build/`（已入库的发布产物）、`data/`、`GitHub_Chinese.code-workspace`（唯一工作区配置，按规范永不删除）。清理后根目录仅剩 15 个受控目录与 19 个配置文件，`git status` 干净。
 
 - **T53（2026-12-08，CI 修复，未发版）**：T52 提交后 CI 的 `deploy-pages` job 失败，报 `tar: ./.workbuddy: File removed before we read it`。根因是 `.workbuddy` 自 `fa1d9fe` 起以**符号链接**（→ `.codebuddy`）形式被 git 跟踪，而 T52 把 `.codebuddy` 的 14 个文件取消跟踪后，runner 上软链目标不存在，`upload-pages-artifact` 用 `tar --dereference` 打包时悬空链接直接 exit 1。处置：`git rm --cached .workbuddy` 取消软链跟踪（本地软链仍可用，`.gitignore` 已覆盖 `/.workbuddy`），并在 `deploy-pages` job 检出后加一步 `rm -rf .workbuddy .codebuddy` 做防御；提交后可重建流程不变。
+- **T55（2026-12-11，菜单/触发链路修复，并入 v1.17.1）**：用户反馈仓库页顶部 tab（Code / Issues / Pull requests / Agents / Actions / Projects / Wiki / Security and quality / Insights / Settings）全英文未翻。排查先排除词典（合并后 608 键、10 词条全命中）与选择器/跳过规则，定位到三处运行时崩溃：① 打包器按行剥离 `import` 不解析 `import { x as y }` 别名，产物里 3 个卸载状态 getter 引用未声明的 `isPageUnloadingNow`，初始化在缓存预热阶段抛 `ReferenceError` 被自身 `catch` 吞掉，后续定时器 / getter 反复报错——3 处 import 与调用改回原名 `isPageUnloading`；② `trigger.js` 快捷路径把数组当 WeakMap 传入 `isElementImportant`，数组无 `.has` 抛 `TypeError`，小批量变更永不触发翻译——改为循环内复用单个 `WeakMap`；③ `elementChecker.js` 未判节点类型，characterData 变更的 Text 节点访问 `classList` 抛错——补 `ELEMENT_NODE` 守卫；另补 observer `characterDataOldValue` 以读取文本旧值，属性触发权重列表与观察 filter 同源读取配置。回归：新增 `tests/observer-trigger.test.mjs` 3 例（Text 节点不抛错、混合 Element/Text 变更触发、issues 普通元素不触发）；全量 219 单测绿，词典 / 文件长度 / i18n / 版本槽位 / 构建门禁通过，产物重建 238.9 KB。受限：GitHub 页面 CSP 与混合内容拦截本地 http 脚本注入，Issues 等页未能在浏览器复验；首页菜单链路在别名修复后实测 10/10 全翻。
+- **T56（2026-12-12，设置页词条补齐，并入 v1.17.1）**：用户四张截图反馈汉堡菜单 / 头像下拉 / 页脚 / Settings 页全英文。词典探针核对：前三类词条均已收录，漏翻主因是 T55 链路崩溃；本轮补齐 Settings 侧栏 14 项 + 正文短标题 6 项共 20 条缺失词条。jsdom 复刻 `<a><span>图标</span><span>文本</span></a>` 结构跑 `translate()`，37/38 命中（`Pages` 作为 GitHub Pages 专有名词有意保留）。两句长说明（社交预览上传提示 / 图片尺寸提示）按离线词典策略跳过。门禁：219 单测绿、词典 628 唯一键、长度 / i18n / 版本 7 槽位通过，产物重建 239.51 KB。受限：内置浏览器独立 profile 未装脚本，且 GitHub CSP / 混合内容拦截本地 http 注入与回环 fetch，未能在真实页面复验；链路正确性以 jsdom 探针与单测为准。
+- **T57（2026-12-12，菜单链路回归测试加固，并入 v1.17.1）**：复核截图 1–4 全部菜单词条在 8 个分册中的覆盖情况，逐项比对确认汉堡菜单 / 头像下拉 / 页脚 / Settings 侧栏与正文短标题均已收录（`MCP registry` 由 `explore.js` 覆盖；`Pages` 作为专有名词有意保留原文），未新增词条；过程中发现并撤销一处大小写不敏感的跨分册重复键。新增 `tests/menu-structure.test.mjs`，复刻真实菜单 DOM 结构 `<a><span><svg/></span><span>Issues</span></a>`，锁定图标 span 不进入候选、文本 span 命中词典、图标节点不被摘除或替换，并覆盖下拉 `Profile` / `Pull requests` 词条命中；原 `element-translator.test.mjs` 用例增多后超 200 行，按职责拆出独立文件守长度门禁。链路侧复核：选择器清单含 `span`、跳过规则（skip tag/class/id、itemprop、user label）不误伤裸 span、模板匹配在含 `a/button` 时放行逐节点匹配。门禁：221 单测绿（219 + menu-structure 2 例）、词典 628 唯一键、长度 / i18n / 版本 7 槽位 / ESLint 通过，产物重建 239.51 KB / 91 模块。受限：真实页面复验仍受内置浏览器 profile 与 CSP / 混合内容限制，链路正确性以 jsdom 单测为准。
 
 ---
 
