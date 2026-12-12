@@ -84,8 +84,9 @@ export async function* runDictionaryProcessor(rawTermsFile, { signal } = {}) {
   let timer = null;
 
   const pushLine = (line, type, code) => {
-    if (!line.trim()) return;
-    queue.push({ type, message: line, code });
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    queue.push({ type, message: trimmed, code });
   };
 
   const terminate = (message) => {
@@ -95,7 +96,9 @@ export async function* runDictionaryProcessor(rawTermsFile, { signal } = {}) {
     queue.push({ type: 'error', message, code: CollectErrorCode.SUBPROCESS_FAILED });
     try {
       child.kill('SIGKILL');
-    } catch {}
+    } catch {
+      // 进程可能已退出，kill 抛错属于预期，忽略即可
+    }
   };
 
   // 客户端取消：立即终止子进程并结束事件流（C1）
@@ -170,7 +173,9 @@ export async function* runDictionaryProcessor(rawTermsFile, { signal } = {}) {
     if (!finished) {
       try {
         child.kill('SIGKILL');
-      } catch {}
+      } catch {
+        // 进程可能已退出，kill 抛错属于预期，忽略即可
+      }
     }
   }
 }

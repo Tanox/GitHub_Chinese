@@ -35,8 +35,8 @@
 
 - 文档索引与术语表：<https://github.com/sutchan/GitHub_Chinese/blob/main/docs/README.md>
 - 变更记录：<https://github.com/sutchan/GitHub_Chinese/blob/main/CHANGELOG.md>
-- 贡献指南：<https://github.com/sutchan/GitHub_Chinese/blob/main/CONTRIBUTING.md>
-- 行为准则：<https://github.com/sutchan/GitHub_Chinese/blob/main/CODE_OF_CONDUCT.md>
+- 贡献指南：<https://github.com/sutchan/GitHub_Chinese/blob/main/.github/CONTRIBUTING.md>
+- 行为准则：<https://github.com/sutchan/GitHub_Chinese/blob/main/.github/CODE_OF_CONDUCT.md>
 - 安全策略：<https://github.com/sutchan/GitHub_Chinese/blob/main/.github/SECURITY.md>
 - 架构说明：<https://github.com/sutchan/GitHub_Chinese/blob/main/docs/architecture.md>
 - 仓库页 SEO/GEO 方案：<https://github.com/sutchan/GitHub_Chinese/blob/main/docs/seo-geo.md>

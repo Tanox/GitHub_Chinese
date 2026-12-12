@@ -1,6 +1,6 @@
 # 安装部署指南
 
-> 版本：**v1.17.1** ｜ 版本权威源：`src/userscript/version.js`
+> 版本：**v1.17.2** ｜ 版本权威源：`src/userscript/version.js`
 > 本文件是**安装与多环境部署的唯一权威正文**。环境变量全表见 [development.md §1.1](./development.md)；npm 命令以 `package.json` 的 `scripts` 为准（镜像见 [development.md §2](./development.md)）；自托管采集服务的专属部署见 [collect-service.md](./collect-service.md)；API 验证方法见 [api.md](./api.md)。
 
 ## 目录

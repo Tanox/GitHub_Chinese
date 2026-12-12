@@ -43,6 +43,7 @@ export function createPerformanceMonitoringSection() {
   const stats = [
     { key: 'duration', label: '总耗时', unit: 'ms', id: 'github-i18n-stat-duration' },
     { key: 'elements', label: '翻译项', unit: '', id: 'github-i18n-stat-elements' },
+    { key: 'texts', label: '译文条', unit: '', id: 'github-i18n-stat-texts' },
     { key: 'cacheRate', label: '命中率', unit: '%', id: 'github-i18n-stat-cache-rate' },
   ];
 
@@ -179,7 +180,8 @@ export function exportPerformanceStats() {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    // 延迟回收：blob URL 需在浏览器完成下载请求期间保持有效，立即回收在部分浏览器会导致下载失败
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     return exportData;
   }

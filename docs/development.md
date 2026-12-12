@@ -1,6 +1,6 @@
 # 开发流程规范
 
-> 版本：**v1.17.1** ｜ 版本权威源：`src/userscript/version.js`
+> 版本：**v1.17.2** ｜ 版本权威源：`src/userscript/version.js`
 
 本文是**分支策略、提交信息、代码审查流程、质量门禁、测试与发布流程的唯一权威正文**。编码风格与命名见 [coding-style.md](./coding-style.md)，文档权威来源分工见 [docs/README.md](./README.md)。
 
@@ -327,4 +327,4 @@ Version: v1.13.22
 - [architecture.md](./architecture.md) — 架构设计
 - [project.md](./project.md) — 项目结构与指标
 - [code-review/PROCESS.md](./code-review/PROCESS.md) — 审查流程细则
-- [../CONTRIBUTING.md](../CONTRIBUTING.md) — 贡献入口
+- [../.github/CONTRIBUTING.md](../.github/CONTRIBUTING.md) — 贡献入口

@@ -1,6 +1,6 @@
 # 项目规范
 
-> 版本：**v1.17.1** ｜ 版本权威源：`src/userscript/version.js` ｜ 指标快照：2026-12-09
+> 版本：**v1.17.2** ｜ 版本权威源：`src/userscript/version.js` ｜ 指标快照：2026-12-09
 
 ## 项目概述
 
@@ -202,22 +202,22 @@ npm test                  # lint → lint:length → build → test:unit
 
 ### 当前版本与双链路
 
-- 当前版本 **v1.17.1**（2026-12-09）。
+- 当前版本 **v1.17.2**（2026-12-12）。
 - 双链路：① 用户脚本引擎（核心交付物 `build/GitHub_zh-cn.user.js`，Tampermonkey / Greasemonkey）；② 词典采集工作台（Next.js 16 App Router，五页 `/`、`/overview`、`/coverage`、`/dictionary`、`/dictionary/manage`）。两链路仅共享词典数据。
 
 ### 量化指标
 
-量化指标随发版由对应命令实算，**禁止手填**（最近实算：2026-12-09 审查治理；每次发版重新实算，或以 `/overview` 页服务端实时统计为准）：
+量化指标随发版由对应命令实算，**禁止手填**（最近实算：2026-12-12 代码审查治理；每次发版重新实算，或以 `/overview` 页服务端实时统计为准）：
 
 | 指标 | 数值 | 采集方式 |
 |------|------|---------|
-| `src/` 源码文件数 | 184 | 递归统计 `.js/.cjs/.mjs/.ts/.tsx/.css` |
-| `src/` 源码总行数 | 14370 | 同上，按非空行计数 |
-| 用户脚本源码规模 | 75 文件 / 6126 行 | `src/userscript/**/*.js`（非空行，含注释） |
+| `src/` 源码文件数 | 185 | 递归统计 `.js/.cjs/.mjs/.ts/.tsx/.css` |
+| `src/` 源码总行数 | 14441 | 同上，按非空行计数 |
+| 用户脚本源码规模 | 75 文件 / 6128 行 | `src/userscript/**/*.js`（非空行，含注释） |
 | 用户脚本纳入模块数 | 91 | `node scripts/build/build.cjs` 输出 |
 | 用户脚本孤立模块数 | 2（`utils/logger.js`、`utils/tools/dictionaryStats.js`，均为工作台侧活代码） | 同上 |
 | 构建期循环引用 | 0 | 同上 |
-| 用户脚本产物大小 | 239.51 KB（build.cjs 输出） | `build/GitHub_zh-cn.user.js` |
+| 用户脚本产物大小 | 239.75 KB（build.cjs 输出） | `build/GitHub_zh-cn.user.js` |
 | 翻译词典词条数 | 628 | `mergeAllDictionaries()` 合并计数（`npm run lint:dict`） |
 | 词典分册数 | 8（nav / repo / pr / issue / miscOrganization / miscMarketing / miscActions / explore） | `src/dictionaries/registry.js` |
 | 词典跨分册重复键 | 0 | `npm run lint:dict` |
@@ -410,7 +410,7 @@ npm test                  # lint → lint:length → build → test:unit
 |------|------|
 | **项目名称** | GitHub Chinese 简体中文 |
 | **仓库** | https://github.com/sutchan/GitHub_Chinese |
-| **当前版本** | 1.17.1 |
+| **当前版本** | 1.17.2 |
 | **核心语言** | JavaScript (ES6+) / TypeScript |
 | **目标平台** | 浏览器用户脚本 + Next.js 采集工作台 |
 | **默认署名** | Sut |

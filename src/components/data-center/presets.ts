@@ -5,10 +5,7 @@
  * @description 文本粘贴 / 批量 URL 采集入口的快捷预设与共享常量，从 DataCenter.tsx 抽离以避免单文件超 200 行
  */
 
-/** URL 前缀，用于过滤有效采集地址 */
-export const URL_PREFIX = 'http';
-
-/** 预设 GitHub 常用页面与样例文本 */
+/** 预设 GitHub 常用页面与样例文本；URL 合法形态由 parse-urls.ts 校验 */
 export const PRESETS = [
   {
     name: 'GitHub 首页 (Home)',

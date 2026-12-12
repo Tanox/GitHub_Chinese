@@ -8,7 +8,8 @@
 
 import React, { useState } from 'react';
 import type { TermEntry } from '@/hooks/useCollector';
-import { PRESETS, URL_PREFIX } from './data-center/presets';
+import { PRESETS } from './data-center/presets';
+import { parseUrls } from './data-center/parse-urls';
 import { downloadTermsAsJson } from './data-center/download-terms';
 
 interface DataCenterProps {
@@ -31,6 +32,10 @@ export default function DataCenter({
 
   const hasInput = inputValue.trim().length > 0;
   const isManual = activeTab === 'manual';
+  // 文本/URL 两种模式共用归一化规则：URL 模式下解析出的有效地址列表
+  const urlList = isManual ? [] : parseUrls(inputValue);
+  // URL 模式没有任何合法地址时不允许提交，避免把空数组发给后端返回 400
+  const canStart = !isProcessing && (isManual ? hasInput : urlList.length > 0);
 
   const handleApplyPreset = (preset: (typeof PRESETS)[number]) => {
     setActiveTab(preset.type);
@@ -38,16 +43,12 @@ export default function DataCenter({
   };
 
   const handleStart = () => {
-    if (!hasInput) return;
+    if (!canStart) return;
     if (isManual) {
       onStartCollect(inputValue);
       return;
     }
-    const urls = inputValue
-      .split('\n')
-      .map((url) => url.trim())
-      .filter((url) => url.startsWith(URL_PREFIX));
-    onStartBatchCollect(urls);
+    onStartBatchCollect(urlList);
   };
 
   return (
@@ -120,7 +121,7 @@ export default function DataCenter({
             {inputValue.trim()
               ? isManual
                 ? `${inputValue.split('\n').filter(Boolean).length} 行`
-                : `${inputValue.split('\n').filter((u) => u.trim().startsWith(URL_PREFIX)).length} 个有效 URL`
+                : `${urlList.length} 个有效 URL`
               : '空'}
           </span>
         </div>
@@ -162,7 +163,16 @@ export default function DataCenter({
               type='button'
               className={`btn btn-primary ${isProcessing ? 'loading' : ''}`}
               onClick={handleStart}
-              disabled={isProcessing || !hasInput}
+              disabled={!canStart}
+              title={
+                isProcessing
+                  ? '正在处理中…'
+                  : isManual
+                    ? '开始清洗分析粘贴的文本'
+                    : urlList.length === 0
+                      ? '请输入至少一个 http(s) 开头的 GitHub URL（每行一个）'
+                      : '启动批量自动抓取'
+              }
             >
               {isProcessing
                 ? '⚡ 正在智能处理中...'

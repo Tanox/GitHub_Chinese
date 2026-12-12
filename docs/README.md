@@ -1,6 +1,6 @@
 # 文档索引
 
-> 版本：**v1.17.1** ｜ 版本权威源：`src/userscript/version.js`
+> 版本：**v1.17.2** ｜ 版本权威源：`src/userscript/version.js`
 
 `docs/` 是本项目规范文档的**唯一权威正文**（原 `openspec/` 已于 v1.12.1 合并移除，不再维护第二份索引或副本）。
 
@@ -14,7 +14,7 @@
 |------|----------|
 | `src/`、`server/`、`scripts/`、`tests/` | 编码风格全部章节（[coding-style.md](./coding-style.md)） |
 | `prototype/*.html`（自包含静态原型） | §14 语义化 id、§15 页脚展示、§11 可访问性；其余 JS/CSS 规则参照执行 |
-| `docs/`、根 `README.md`、`CONTRIBUTING.md`、`.github/` 文档 | 本文件的 SSOT 纪律与 §1.4 文档编写规范 |
+| `docs/`、根 `README.md`、`.github/CONTRIBUTING.md`、`.github/` 文档 | 本文件的 SSOT 纪律与 §1.4 文档编写规范 |
 | 提交 / 分支 / PR / 审查 / 发版流程 | [development.md](./development.md)、[code-review/](./code-review/) |
 | `build/` 产物、`node_modules/`、`.next/`、`.tmp/` 生成内容 | **不适用**（构建或工具生成，不手工编辑） |
 
@@ -70,7 +70,7 @@
 | 代码审查标准 / 清单 / 流程 / 配置 | [code-review/](./code-review/) | 四个文件分工见下表 |
 | 版本变更记录 | [../CHANGELOG.md](../CHANGELOG.md) | 历史记录不可篡改 |
 | 项目入口与快速上手 | [../README.md](../README.md) | 面向使用者 |
-| 贡献入口 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | 只做导航，不重复规范 |
+| 贡献入口 | [../.github/CONTRIBUTING.md](../.github/CONTRIBUTING.md) | 只做导航，不重复规范 |
 | npm 命令 | `package.json` 的 `scripts` | 命令表由 [development.md §2](./development.md) 镜像 |
 | CI 作业 | `.github/workflows/ci-cd.yml` | 文档只描述，不复制 YAML |
 | 审查者分配 | `.github/CODEOWNERS` | 文档只描述，不复制配置 |
@@ -90,7 +90,6 @@
 ```
 README.md              使用者入口（安装 / 功能 / 结构 / 命令）
 CHANGELOG.md           版本变更记录
-CONTRIBUTING.md        贡献入口（引用 docs/）
 docs/
 ├── README.md          本索引 + 术语表 + SSOT
 ├── project.md         项目结构与量化指标
@@ -110,7 +109,7 @@ docs/
 ├── collect-history.json  采集历史数据（由 scripts/collect-history.cjs 写入）
 └── untranslated-terms.txt 待翻译词条（由 scripts/collect-dict.cjs 写入）
 prototype/             prototype.html / wireframes.html / app.html（自包含静态预览）
-.github/               CI、PR / Issue 模板、CODEOWNERS、SECURITY、SUPPORT
+.github/               CI、PR / Issue 模板、CODEOWNERS、SECURITY、SUPPORT、CONTRIBUTING、CODE_OF_CONDUCT
 ```
 
 ## 4. 统一术语表

@@ -30,7 +30,7 @@ export interface ProjectMetrics {
   artifactKB: number;
 }
 
-/** 单次采集记录（由 `collect-dict.cjs` 写入 data/collect-history.json） */
+/** 单次采集记录（由 `collect-dict.cjs` 写入 docs/collect-history.json） */
 export interface CollectRecord {
   /** ISO 时间戳 */
   time: string;

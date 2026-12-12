@@ -24,3 +24,26 @@ test('extractUrls 保留合法 URL 字符串', () => {
   assert.equal(result.ok, true);
   assert.deepEqual(result.urls, ['https://github.com/explore', 'http://example.com']);
 });
+
+test('extractUrls 去除每项首尾空白后保留', () => {
+  const result = extractUrls({
+    urls: ['  https://github.com/explore  ', '\thttp://example.com\t'],
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.urls, ['https://github.com/explore', 'http://example.com']);
+});
+
+test('extractUrls 去重重复 URL，仅保留首次出现', () => {
+  const result = extractUrls({
+    urls: ['https://github.com', 'https://github.com/', 'https://github.com'],
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.urls, ['https://github.com', 'https://github.com/']);
+});
+
+test('extractUrls 超出上限时拒绝并提示数量', () => {
+  const urls = Array.from({ length: 21 }, (_, i) => `https://github.com/page-${i}`);
+  const result = extractUrls({ urls });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /20/);
+});

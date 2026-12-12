@@ -1,6 +1,6 @@
 # 全面重构方案（REF）
 
-> 版本：**v1.17.1** ｜ 版本权威源：`src/userscript/version.js`
+> 版本：**v1.17.2** ｜ 版本权威源：`src/userscript/version.js`
 
 本文件是本次**结构性重构**的唯一方案正文，记录诊断证据、目标结构、阶段任务与验收基线。
 任务执行状态以 [tasks.md](./tasks.md) 为准；编码与流程约束仍以 [coding-style.md](./coding-style.md)、

@@ -1,6 +1,6 @@
 # 已交付任务归档（Task Archive）
 
-> 版本：**v1.17.1** ｜ 更新日期：2026-12-09
+> 版本：**v1.17.2** ｜ 更新日期：2026-12-12
 > 本文件归档 `docs/tasks.md` 中**已交付**的任务，便于追溯。
 > 活跃任务清单见 [`docs/tasks.md`](./tasks.md)（唯一权威来源）。
 
@@ -38,6 +38,9 @@
 | T54 | 审查治理（前端 + 后端并行）：修复 autoScroll 序列化闭包导致整批采集 0 文本的严重 bug 并补回归测试、词典健壮性 / 超时值 / 采集数量上限 / `__proto__` 键加固、品牌绿对比度达 WCAG AA、移动端译文可见、空状态与语义地标改进、页脚导航与顶栏滚动裁剪修复；全量文档版本行与量化指标校准 | v1.17.1 |
 | T55 | 仓库页菜单与增量翻译触发链路修复：消除打包丢失 `import as` 别名导致的 `isPageUnloadingNow` ReferenceError（3 处改回原名导入）；修掉 observer 快捷路径数组误作 WeakMap、Text 节点访问 classList 两处 TypeError；补 `characterDataOldValue`，属性权重列表与观察 filter 同源；新增 observer-trigger 3 例回归 | v1.17.1 |
 | T56 | 仓库设置页侧栏与正文短词条补齐：General / Collaborators / Moderation / Rulesets / Branches / Tags / Webhooks / Planning / Environments / Pages / Advanced Security / Deploy keys / Secrets and variables / GitHub Apps 及 Rename / Template repository / Releases / Enable release immutability / Social preview / Download template 共 20 条；jsdom 复刻菜单链路 37/38 命中，`Pages` 保留原文；两句长说明按离线策略跳过 | v1.17.1 |
+| T58 | README 精简 + 采集工作台健壮性修复 + 构建警告治理：README 257 → 149 行；`extractUrls` 逐项 trim / 去重；批量 URL 空列表前端前置拦截；词典清洗日志 trim 统一；`engines` 收紧主版本区间；补 3 例请求体回归 | v1.17.2 |
+| T59 | 治理文档迁入 `.github/`：`CODE_OF_CONDUCT.md`、`CONTRIBUTING.md` 由根目录 `git mv` 迁入（保留历史），`SECURITY.md` 本已就位；文件内部与外部引用（README / llms.txt / docs / wiki）全部同步为 `.github/` 路径，历史条目与基线快照保留原貌 | v1.17.2 |
+| T60 | 全量代码审查与治理：修复性能面板译文条数元素缺失（UI 漏显）；直连采集服务复用统一 URL 归一化；词条导出委托统一下载入口；移除 `data/` 过期历史副本；修正两处注释路径漂移；补 URL 上限回归用例；复核源码 ≤200 行、语义化 id 与安全红线 | v1.17.2 |
 
 ---
 
@@ -75,6 +78,15 @@
 - **T55（2026-12-11，菜单/触发链路修复，并入 v1.17.1）**：用户反馈仓库页顶部 tab（Code / Issues / Pull requests / Agents / Actions / Projects / Wiki / Security and quality / Insights / Settings）全英文未翻。排查先排除词典（合并后 608 键、10 词条全命中）与选择器/跳过规则，定位到三处运行时崩溃：① 打包器按行剥离 `import` 不解析 `import { x as y }` 别名，产物里 3 个卸载状态 getter 引用未声明的 `isPageUnloadingNow`，初始化在缓存预热阶段抛 `ReferenceError` 被自身 `catch` 吞掉，后续定时器 / getter 反复报错——3 处 import 与调用改回原名 `isPageUnloading`；② `trigger.js` 快捷路径把数组当 WeakMap 传入 `isElementImportant`，数组无 `.has` 抛 `TypeError`，小批量变更永不触发翻译——改为循环内复用单个 `WeakMap`；③ `elementChecker.js` 未判节点类型，characterData 变更的 Text 节点访问 `classList` 抛错——补 `ELEMENT_NODE` 守卫；另补 observer `characterDataOldValue` 以读取文本旧值，属性触发权重列表与观察 filter 同源读取配置。回归：新增 `tests/observer-trigger.test.mjs` 3 例（Text 节点不抛错、混合 Element/Text 变更触发、issues 普通元素不触发）；全量 219 单测绿，词典 / 文件长度 / i18n / 版本槽位 / 构建门禁通过，产物重建 238.9 KB。受限：GitHub 页面 CSP 与混合内容拦截本地 http 脚本注入，Issues 等页未能在浏览器复验；首页菜单链路在别名修复后实测 10/10 全翻。
 - **T56（2026-12-12，设置页词条补齐，并入 v1.17.1）**：用户四张截图反馈汉堡菜单 / 头像下拉 / 页脚 / Settings 页全英文。词典探针核对：前三类词条均已收录，漏翻主因是 T55 链路崩溃；本轮补齐 Settings 侧栏 14 项 + 正文短标题 6 项共 20 条缺失词条。jsdom 复刻 `<a><span>图标</span><span>文本</span></a>` 结构跑 `translate()`，37/38 命中（`Pages` 作为 GitHub Pages 专有名词有意保留）。两句长说明（社交预览上传提示 / 图片尺寸提示）按离线词典策略跳过。门禁：219 单测绿、词典 628 唯一键、长度 / i18n / 版本 7 槽位通过，产物重建 239.51 KB。受限：内置浏览器独立 profile 未装脚本，且 GitHub CSP / 混合内容拦截本地 http 注入与回环 fetch，未能在真实页面复验；链路正确性以 jsdom 探针与单测为准。
 - **T57（2026-12-12，菜单链路回归测试加固，并入 v1.17.1）**：复核截图 1–4 全部菜单词条在 8 个分册中的覆盖情况，逐项比对确认汉堡菜单 / 头像下拉 / 页脚 / Settings 侧栏与正文短标题均已收录（`MCP registry` 由 `explore.js` 覆盖；`Pages` 作为专有名词有意保留原文），未新增词条；过程中发现并撤销一处大小写不敏感的跨分册重复键。新增 `tests/menu-structure.test.mjs`，复刻真实菜单 DOM 结构 `<a><span><svg/></span><span>Issues</span></a>`，锁定图标 span 不进入候选、文本 span 命中词典、图标节点不被摘除或替换，并覆盖下拉 `Profile` / `Pull requests` 词条命中；原 `element-translator.test.mjs` 用例增多后超 200 行，按职责拆出独立文件守长度门禁。链路侧复核：选择器清单含 `span`、跳过规则（skip tag/class/id、itemprop、user label）不误伤裸 span、模板匹配在含 `a/button` 时放行逐节点匹配。门禁：221 单测绿（219 + menu-structure 2 例）、词典 628 唯一键、长度 / i18n / 版本 7 槽位 / ESLint 通过，产物重建 239.51 KB / 91 模块。受限：真实页面复验仍受内置浏览器 profile 与 CSP / 混合内容限制，链路正确性以 jsdom 单测为准。
+- **T58（2026-12-12，README 精简 / 工作台修复 / 构建警告治理，未发版）**：
+  - **README 精简**：257 → 149 行。合并「快速事实」与「核心功能」两张重复表，压缩「使用示例」「常见问题」「工作台说明」「高保真原型」等冗余段落；保留安装三步、能力清单、工作原理、开发命令表、相关链接、许可证与 SEO 关键词尾注；写死的模块数 / 产物大小 / 单测数不再维护，指标以 `/overview` 服务端实时统计为准。
+  - **采集工作台健壮性修复**：① `request-body/index.js` 的 `extractUrls` 逐项去空白、剔除非字符串 / 纯空白项并按字符串去重，避免重复 URL 重复抓取；② 新增 `src/components/data-center/parse-urls.ts` 纯函数（trim → 校验 `https?://` 形态 → 去重保留首次出现），提交批量采集与输入计数共用同一套归一化规则；③ `DataCenter.tsx` 在 URL 模式没有任何合法地址时禁用提交按钮并给出标题提示，避免把空数组发给后端返回 400；④ `dictionary-processor.js` 的 `pushLine` 统一 trim 日志消息（stdout 与 stderr 路径一致），两处空 `catch` 补静默说明。补 `tests/request-body.test.mjs` 3 例回归（trim 后保留 / 去重 / 混合非字符串项）。
+  - **构建警告治理**：`package.json` `engines.node` 由 `">=22.22.2"` 收紧为 `">=22.22.2 <23"`，锁定 22 主版本，消除 Vercel「无界区间会在新 Node 大版本发布时自动跟随升级」的警告。另一条 `npm warn Unknown env config "cache-dir"` 根因在部署平台注入的环境变量使用了 npm 已废弃的 `cache-dir` 键（正确键为 `cache`）；仓库内已全量扫描确认无 `cache-dir` / `cache` 配置项，该告警无法在仓库侧根除，需在 Vercel 项目环境变量 / 全局 npmrc 中移除或改名对应项。
+  - **门禁**：typecheck 0 错、ESLint 0 错、长度门禁 / 词典 628 唯一键 / 翻译抽样通过、Next 生产构建成功无警告、全量 223 单测绿（221 + 新增 3 例）、产物校验通过。受限：`cache-dir` 告警未能在本地 / CI 复现，其根除位置在平台侧；本轮未切版本、未发 Release。
+
+- **T59（2026-12-12，治理文档迁入 .github/，未发版）**：按 GitHub 社区健康文件约定，把 `CODE_OF_CONDUCT.md`、`CONTRIBUTING.md` 由根目录 `git mv` 迁入 `.github/`（保留 git 历史）；`SECURITY.md` 本就在 `.github/`，无需移动。链接同步分两层——① 文件内部：`.github/CONTRIBUTING.md` 的同目录模板 / SECURITY / SUPPORT 引用去掉 `.github/` 前缀，`docs/` 路径补 `../docs/` 前缀，`LICENSE` 改 `../LICENSE`；`.github/CODE_OF_CONDUCT.md` 的 SECURITY 链接改为同目录 `SECURITY.md`。② 外部引用：`README.md`（2 处相对链接）、`llms.txt`（3 个绝对 URL）、`docs/development.md`、`docs/README.md`（索引表 + 目录树 + 范围表）、`docs/wiki/Dictionary-Contribution.md` 全部改为 `.github/` 路径。`CHANGELOG.md` 历史条目与 `docs/seo-geo.md` 基线快照按「历史不可篡改」原则保留原貌；代码 / 脚本 / 测试 / 配置经全仓扫描无硬编码这些文件路径。门禁：ESLint / 长度 / 词典 628 唯一键 / 翻译抽样 / typecheck / Next 生产构建 / 全量 223 单测 / 产物 validate 3 例 / 版本 7 槽位一致（1.17.1）全部通过；本轮未切版本、未发 Release。
+
+- **T60（2026-12-12，全量代码审查与治理，并入 v1.17.2）**：逐段审查后端三路由、api-guard / url-guard / request-body / SSE / 采集核心 / 浏览器池与信号量 / 子进程桥接 / 词典管理 / userscript 元素翻译 / 版本检查器 / 独立采集服务鉴权。落地修复：① `perfPanel.js` 补 `github-i18n-stat-texts` 统计项——此前更新逻辑读取该 id 但创建数组漏配，译文条数（`textsTranslated`）在面板恒不显示；② `server/collect-service/index.js` 的 `/api/batch-collect` 复用 `extractUrls` 统一归一化（trim / 剔非字符串 / 去重 / 上限 20），与 Next 路由同口径，非法项不启浏览器；③ `download-terms.ts` 委托 `@/lib/download-json` 统一下载入口，消除重复 Blob 逻辑；④ 两处导出 Blob URL 改为延迟到下一个任务回收，避免 `click()` 后立即回收在部分浏览器取消下载；⑤ 移除 `data/collect-history.json` 过期副本（权威件 `docs/collect-history.json`，旧副本无独有数据、无代码引用）；⑥ 修正 `project-metrics.ts`、`collect-history.cjs` 注释路径 `data/` → `docs/`；⑦ `request-body.test.mjs` 补 URL 数量上限回归用例。复核结论：源码最大 199 行（≤200 门禁）；id 全部 kebab-case 语义化；无 `eval` / `new Function` / `javascript:` / `any` / `ts-ignore` 红线命中；React 列表 key、useEffect 清理、SSRF / 鉴权 / 超时 / 竞态防护齐备。门禁：224 单测全绿（223 + 上限用例）、集成测试 10 例绿、词典 628 唯一键、lint / typecheck / 长度 / i18n / Next 构建 / 产物 validate 3 例 / 版本 7 槽位一致通过。受限：`npm audit` 走 npmmirror 镜像、审计端点 404 未实现，依赖漏洞以 CI 默认 registry 审计为准；真实 GitHub 页面复验仍受内置浏览器 profile 与 CSP / 混合内容限制。
 
 ---
 

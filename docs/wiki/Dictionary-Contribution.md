@@ -46,4 +46,4 @@ npm run lint:i18n   # 用真实词典跑 18 条抽样
 - PR 描述里贴出：原文、旧译、新译、涉及页面
 - 合并前须 `npm test` 全绿（lint → 行数门禁 → 构建 → 单测）
 
-详见 [CONTRIBUTING.md](https://github.com/sutchan/GitHub_Chinese/blob/main/CONTRIBUTING.md)。
+详见 [CONTRIBUTING.md](https://github.com/sutchan/GitHub_Chinese/blob/main/.github/CONTRIBUTING.md)。

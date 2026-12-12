@@ -1,4 +1,19 @@
 # Changelog
+## [1.17.2] - 2026-12-12
+
+### Fixed（代码审查发现的缺陷修复）
+- **性能监控面板译文条数未渲染（UI 缺失）**：`src/userscript/ui/components/perfPanel.js` 更新统计时读取 `github-i18n-stat-texts` 元素，但创建统计项数组时漏配该 id，导致 `textsTranslated`（译文条数）在面板上恒为 `null`、从不显示。补入「译文条」统计项，与数据源字段对齐；面板导出的 Blob URL 改为延迟到下一个任务回收，避免 `click()` 后立即回收在部分浏览器取消下载。
+- **直连采集服务绕过统一 URL 归一化**：`server/collect-service/index.js` 的 `/api/batch-collect` 此前仅判断数量上限，未复用 `extractUrls`（逐项 trim、剔除非字符串 / 空串、去重、上限 20）。直连服务现与 Next 路由走同一套入口校验：非法项不启动浏览器，错误仍以 SSE `error`（code=3001）返回，避免超量请求放大 CPU 与 SSE 输出。
+- **词条导出复用统一下载入口**：`src/components/data-center/download-terms.ts` 原先自带一份 Blob 下载与 URL 回收逻辑，改为委托 `@/lib/download-json` 统一入口，消除重复实现；下载 URL 同样延迟回收。
+
+### Changed（冗余清理与注释校准）
+- **移除过期历史副本**：`data/collect-history.json` 为旧副本，权威历史件是 `docs/collect-history.json`；旧副本 3 条记录的时间戳全部被权威件覆盖、无独有数据、无代码引用，已从版本控制移除。
+- **注释路径漂移修正**：`src/lib/project-metrics.ts` 与 `scripts/collect-history.cjs` 注释中写的 `data/collect-history.json` 与实际路径不符，改为 `docs/collect-history.json`。
+- **补充回归用例**：`tests/request-body.test.mjs` 新增 URL 数量上限用例（超过 20 个时拒绝并提示数量），与入口前置拦截契约对齐。
+
+### Verified（全量门禁）
+- 224 单测全绿（基线 223 + 上限用例 1）；集成测试 10 例全绿（真实起服务校验 `/api/collect`、`/api/batch-collect`、`/api/dictionary/suggest` 与 5 个页面 axe）；词典 628 唯一键、翻译抽样 18 条通过；lint / typecheck / 长度门禁 / Next 生产构建 / 产物 validate 3 例 / 版本 7 槽位一致全部通过。
+
 ## [1.17.1] - 2026-12-09
 
 ### Fixed（代码审查发现的缺陷修复）

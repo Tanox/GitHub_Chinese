@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub Chinese 简体中文
 // @namespace    https://github.com/sutchan/GitHub_Chinese
-// @version      1.17.1
+// @version      1.17.2
 // @description  GitHub页面自动翻译为中文
 // @author       Sut
 // @match        https://github.com/*
@@ -27,8 +27,8 @@
 /**
  * 版本信息模块
  * @file src\userscript\version.js
- * @version 1.17.1
- * @date 2026-12-09
+ * @version 1.17.2
+ * @date 2026-12-12
  * @author Sut
  * @description 统一管理 GitHub Chinese 简体中文的版本信息
  */
@@ -38,14 +38,14 @@
  * @type {string}
  * @description 这是项目的单一版本源，所有其他版本号引用都应从此处获取
  */
-const VERSION = '1.17.1';
+const VERSION = '1.17.2';
 
 /**
  * 当前发版日期（YYYY-MM-DD）
  * @type {string}
  * @description 用户脚本元数据与文档使用；工作台页脚改由构建流程注入 build 编号展示。
  */
-const BUILD_DATE = '2026-12-09';
+const BUILD_DATE = '2026-12-12';
 
 /**
  * 性能相关配置
@@ -4935,6 +4935,7 @@ function createPerformanceMonitoringSection() {
   const stats = [
     { key: 'duration', label: '总耗时', unit: 'ms', id: 'github-i18n-stat-duration' },
     { key: 'elements', label: '翻译项', unit: '', id: 'github-i18n-stat-elements' },
+    { key: 'texts', label: '译文条', unit: '', id: 'github-i18n-stat-texts' },
     { key: 'cacheRate', label: '命中率', unit: '%', id: 'github-i18n-stat-cache-rate' },
   ];
 
@@ -5071,7 +5072,8 @@ function exportPerformanceStats() {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    // 延迟回收：blob URL 需在浏览器完成下载请求期间保持有效，立即回收在部分浏览器会导致下载失败
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     return exportData;
   }

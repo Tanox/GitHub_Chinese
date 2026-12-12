@@ -19,7 +19,17 @@ export function extractUrls(body) {
     return { ok: false, error: '没有提供有效的 URL 列表' };
   }
 
-  const urls = raw.filter((item) => typeof item === 'string' && item.trim() !== '');
+  // 逐项去空白、剔除非字符串/纯空白项；同一条 URL 只保留首次出现，避免重复抓取
+  const seen = new Set();
+  const urls = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const trimmed = item.trim();
+    if (trimmed === '' || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    urls.push(trimmed);
+  }
+
   if (urls.length === 0) {
     return { ok: false, error: 'URL 列表中没有有效的字符串项' };
   }
